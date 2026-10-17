@@ -22,6 +22,7 @@ from app.api.routes import (
     students,
     syllabus,
     system,
+    vision,
 )
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -95,6 +96,7 @@ def create_app() -> FastAPI:
         exam_tools,
         ml,
         notes,
+        vision,
     ):
         app.include_router(module.router)
     return app

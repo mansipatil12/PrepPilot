@@ -1617,6 +1617,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vision/handwritten-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Handwritten Notes
+         * @description Read a photo of handwritten notes and check which key terms of the topic you covered.
+         *
+         *     Shows each computer-vision stage: acquisition (the photo), preprocessing (greyscale,
+         *     threshold, deskew), feature extraction (word boxes and recognition by Tesseract) and
+         *     analysis (fuzzy key-term matching). The photo isn't stored unless `save_photo` is true.
+         *     Returns `ocr_unavailable` (503) if the server has no OCR engine installed.
+         */
+        post: operations["read_handwritten_notes_vision_handwritten_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1908,6 +1933,27 @@ export interface components {
             assessment_scores: components["schemas"]["ScorePoint"][];
             /** Mastery Trend */
             mastery_trend: components["schemas"]["MasteryPoint"][];
+        };
+        /** Body_read_handwritten_notes_vision_handwritten_notes_post */
+        Body_read_handwritten_notes_vision_handwritten_notes_post: {
+            /**
+             * Image
+             * @description A JPEG or PNG photo of your notes.
+             */
+            image: string;
+            /** Topic Id */
+            topic_id?: string | null;
+            /**
+             * Key Terms
+             * @description Your own key terms, separated by commas or lines.
+             */
+            key_terms?: string | null;
+            /**
+             * Save Photo
+             * @description Keep the photo and its text as a study material.
+             * @default false
+             */
+            save_photo?: boolean;
         };
         /** Body_upload_material_materials_post */
         Body_upload_material_materials_post: {
@@ -2524,12 +2570,94 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HandwrittenOut */
+        HandwrittenOut: {
+            /** Stages */
+            stages: components["schemas"]["VisionStageOut"][];
+            /**
+             * Text
+             * @description Recognised text, one line per line of writing.
+             */
+            text: string;
+            /** Words */
+            words: components["schemas"]["OcrWordOut"][];
+            /**
+             * Mean Confidence
+             * @description Average word confidence; null if none.
+             */
+            mean_confidence: number | null;
+            /** Low Confidence Threshold */
+            low_confidence_threshold: number;
+            /**
+             * Skew Angle Degrees
+             * @description Rotation applied to level the writing.
+             */
+            skew_angle_degrees: number;
+            /** Image Width */
+            image_width: number;
+            /** Image Height */
+            image_height: number;
+            topic: components["schemas"]["VisionTopicRef"] | null;
+            /**
+             * Terms From
+             * @enum {string}
+             */
+            terms_from: "typed" | "topic" | "none";
+            /** Covered Terms */
+            covered_terms: components["schemas"]["KeyTermMatchOut"][];
+            /** Missing Terms */
+            missing_terms: components["schemas"]["KeyTermMatchOut"][];
+            /**
+             * Coverage
+             * @description Share of key terms covered; null with no terms.
+             */
+            coverage: number | null;
+            /** Match Threshold */
+            match_threshold: number;
+            /** Engine */
+            engine: string;
+            /**
+             * Stored
+             * @description True only if you chose to save the photo.
+             */
+            stored: boolean;
+            /**
+             * Material Id
+             * @description The saved study material, if stored.
+             */
+            material_id: string | null;
+            /**
+             * Labels
+             * @description Privacy and accuracy notes to show with the result.
+             */
+            labels: string[];
+        };
         /** HealthOut */
         HealthOut: {
             /** Status */
             status: string;
             /** Database */
             database: string;
+        };
+        /** KeyTermMatchOut */
+        KeyTermMatchOut: {
+            /** Term */
+            term: string;
+            /**
+             * Source
+             * @description Where the term came from: "you", "topic name", "topic description", "revision pack (AI) · file", "revision pack (rule-based) · file" or "frequent words · file".
+             */
+            source: string;
+            /**
+             * Score
+             * @description Best fuzzy-match similarity (0-1) in the recognised text.
+             */
+            score: number;
+            /**
+             * Matched Text
+             * @description The recognised words that matched, if covered.
+             */
+            matched_text: string | null;
         };
         /** LaterAccuracy */
         LaterAccuracy: {
@@ -2948,6 +3076,23 @@ export interface components {
             evidence: string[];
             /** Topic Id */
             topic_id?: string | null;
+        };
+        /** OcrWordOut */
+        OcrWordOut: {
+            /** Text */
+            text: string;
+            /**
+             * Confidence
+             * @description Tesseract's confidence in this word, 0-100.
+             */
+            confidence: number;
+            /**
+             * Line
+             * @description 0-based line number, top to bottom.
+             */
+            line: number;
+            /** Low Confidence */
+            low_confidence: boolean;
         };
         /** OptionOut */
         OptionOut: {
@@ -4641,6 +4786,39 @@ export interface components {
              */
             live?: boolean;
             provenance: components["schemas"]["Provenance"];
+        };
+        /** VisionStageOut */
+        VisionStageOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "original" | "greyscale" | "thresholded" | "deskewed" | "words";
+            /**
+             * Cv Stage
+             * @description Which of the four computer-vision stages this image belongs to.
+             * @enum {string}
+             */
+            cv_stage: "acquisition" | "preprocessing" | "feature_extraction";
+            /** Title */
+            title: string;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Image Png Base64
+             * @description A small PNG preview (max 480 px wide), base64.
+             */
+            image_png_base64: string;
+        };
+        /** VisionTopicRef */
+        VisionTopicRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** WeeklyReviewOut */
         WeeklyReviewOut: {
@@ -7780,6 +7958,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_handwritten_notes_vision_handwritten_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_handwritten_notes_vision_handwritten_notes_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandwrittenOut"];
                 };
             };
             /** @description Validation Error */

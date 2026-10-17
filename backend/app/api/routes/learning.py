@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -314,7 +315,10 @@ async def upload_material(
     """Upload a PDF, .txt or .md file. The original is always kept, even if text can't be read."""
     topic = get_owned_or_404(db, Topic, topic_id, user) if topic_id else None
     data = await file.read()
-    material = materials_svc.upload(db, user.id, file.filename or "upload", data, topic)
+    # Text extraction (and OCR of scanned pages) is blocking work, so keep it off the event loop.
+    material = await run_in_threadpool(
+        materials_svc.upload, db, user.id, file.filename or "upload", data, topic
+    )
     return materials_svc.material_out(material)
 
 

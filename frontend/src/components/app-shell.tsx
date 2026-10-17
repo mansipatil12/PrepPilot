@@ -19,6 +19,7 @@ const NAV = [
   { href: "/resources", label: "Learn" },
   { href: "/materials", label: "Materials" },
   { href: "/ask", label: "Ask my notes" },
+  { href: "/handwritten", label: "Handwritten notes" },
   { href: "/mistakes", label: "Mistakes" },
   { href: "/mock-tests", label: "Mock tests" },
   { href: "/past-papers", label: "Past papers" },
