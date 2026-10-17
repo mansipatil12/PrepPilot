@@ -1,0 +1,46 @@
+|--- time_spent_seconds <= 63.50
+|   |--- prior_accuracy_topic <= 0.64
+|   |   |--- confidence <= 2.00
+|   |   |   |--- question_difficulty <= 1.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- question_difficulty >  1.50
+|   |   |   |   |--- class: 0
+|   |   |--- confidence >  2.00
+|   |   |   |--- time_spent_seconds <= 39.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- time_spent_seconds >  39.50
+|   |   |   |   |--- class: 1
+|   |--- prior_accuracy_topic >  0.64
+|   |   |--- time_spent_seconds <= 41.50
+|   |   |   |--- baseline_mastery <= 0.71
+|   |   |   |   |--- class: 1
+|   |   |   |--- baseline_mastery >  0.71
+|   |   |   |   |--- class: 1
+|   |   |--- time_spent_seconds >  41.50
+|   |   |   |--- confidence <= 2.00
+|   |   |   |   |--- class: 1
+|   |   |   |--- confidence >  2.00
+|   |   |   |   |--- class: 1
+|--- time_spent_seconds >  63.50
+|   |--- baseline_mastery <= 0.64
+|   |   |--- confidence <= 2.00
+|   |   |   |--- time_spent_seconds <= 139.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- time_spent_seconds >  139.50
+|   |   |   |   |--- class: 0
+|   |   |--- confidence >  2.00
+|   |   |   |--- time_spent_seconds <= 103.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- time_spent_seconds >  103.50
+|   |   |   |   |--- class: 0
+|   |--- baseline_mastery >  0.64
+|   |   |--- confidence <= 2.00
+|   |   |   |--- time_spent_seconds <= 142.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- time_spent_seconds >  142.50
+|   |   |   |   |--- class: 0
+|   |   |--- confidence >  2.00
+|   |   |   |--- baseline_mastery <= 0.72
+|   |   |   |   |--- class: 1
+|   |   |   |--- baseline_mastery >  0.72
+|   |   |   |   |--- class: 1

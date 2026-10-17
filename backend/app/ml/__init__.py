@@ -1,2 +1,5 @@
-# STUB: replaced by W1 at merge
-"""Trained models that advise the planner (docs/AI_CONCEPTS_PLAN.md §5.3)."""
+"""Machine learning for the capstone: simulator, features, training, evaluation and prediction.
+
+Trained models only advise; the deterministic planner stays in charge (plan §5.4).
+See app/ml/README.md.
+"""

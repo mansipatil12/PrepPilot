@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.deps import AppSettings, CurrentUser, DbSession
+from app.api.deps import AppSettings, CurrentUser, DbSession, Now
 from app.schemas.ml import ModelReport, PredictionsOut
 from app.services import ml as svc
 
@@ -14,6 +14,6 @@ def get_model_report(_: CurrentUser, settings: AppSettings):
 
 
 @router.get("/predictions", response_model=PredictionsOut)
-def get_predictions(db: DbSession, user: CurrentUser):
+def get_predictions(db: DbSession, user: CurrentUser, now: Now):
     """Advisory chance of getting the next question right, per topic, with its main reasons."""
-    return svc.predictions(db, user.id)
+    return svc.predictions(db, user.id, now)

@@ -6,6 +6,7 @@ The trained models only *advise*: nothing here feeds the planner, which stays ru
 
 import json
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -107,7 +108,7 @@ def _top(contributions: list[dict]) -> list[FeatureValue]:
     return sorted(items, key=lambda c: abs(c.value), reverse=True)[:TOP_CONTRIBUTIONS]
 
 
-def predictions(db: Session, user_id: uuid.UUID) -> PredictionsOut:
+def predictions(db: Session, user_id: uuid.UUID, now: datetime | None = None) -> PredictionsOut:
     rows = db.execute(
         select(Topic, Subject)
         .join(Chapter, Chapter.id == Topic.chapter_id)
@@ -117,7 +118,9 @@ def predictions(db: Session, user_id: uuid.UUID) -> PredictionsOut:
     ).all()
     out: list[TopicPrediction] = []
     for topic, subject in rows:
-        features = features_for_topic(db, user_id, topic.id, difficulty=NEXT_QUESTION_DIFFICULTY)
+        features = features_for_topic(
+            db, user_id, topic.id, difficulty=NEXT_QUESTION_DIFFICULTY, now=now
+        )
         graded = int(features.get("prior_attempts_topic") or 0)
         base = {
             "topic_id": topic.id,

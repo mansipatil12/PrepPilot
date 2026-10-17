@@ -1,0 +1,432 @@
+{
+  "generated_at": "2026-10-17T13:44:11+00:00",
+  "dataset": {
+    "rows": 45945,
+    "students": 300,
+    "synthetic_rows": 45945,
+    "real_rows": 0,
+    "train_students": 240,
+    "test_students": 60,
+    "positive_rate": 0.6399
+  },
+  "models": [
+    {
+      "id": "baseline_formula",
+      "name": "Rule-based mastery formula",
+      "kind": "baseline",
+      "description": "The app's original formula predicts a correct answer whenever the student's mastery score for the topic is at least 50 percent, without learning anything from data.",
+      "metrics": {
+        "accuracy": 0.6516,
+        "precision": 0.7208,
+        "recall": 0.7423,
+        "f1": 0.7314,
+        "roc_auc": 0.6862
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.7346,
+        "f1_std": 0.0046
+      },
+      "confusion_matrix": [
+        [
+          1621,
+          1679
+        ],
+        [
+          1505,
+          4335
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "baseline_mastery",
+          "value": 0.1899
+        },
+        {
+          "feature": "question_difficulty",
+          "value": 0.0
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.0
+        },
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.0
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.0
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.0
+        },
+        {
+          "feature": "confidence",
+          "value": 0.0
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.0
+        }
+      ],
+      "learning_curve": []
+    },
+    {
+      "id": "logistic_regression",
+      "name": "Logistic regression",
+      "kind": "ml",
+      "description": "Logistic regression multiplies each feature by a learned weight, adds them up and turns the total into a probability between 0 and 1 with the sigmoid function.",
+      "metrics": {
+        "accuracy": 0.7011,
+        "precision": 0.7351,
+        "recall": 0.832,
+        "f1": 0.7806,
+        "roc_auc": 0.7559
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.7854,
+        "f1_std": 0.0054
+      },
+      "confusion_matrix": [
+        [
+          1549,
+          1751
+        ],
+        [
+          981,
+          4859
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "baseline_mastery",
+          "value": 0.4779
+        },
+        {
+          "feature": "question_difficulty",
+          "value": -0.369
+        },
+        {
+          "feature": "confidence",
+          "value": 0.2888
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": -0.2198
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.1757
+        },
+        {
+          "feature": "confidence_missing",
+          "value": -0.0432
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": -0.0422
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.0372
+        },
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.0338
+        },
+        {
+          "feature": "time_spent_seconds_missing",
+          "value": -0.0274
+        },
+        {
+          "feature": "prior_accuracy_topic_missing",
+          "value": 0.0074
+        },
+        {
+          "feature": "days_since_last_practice_missing",
+          "value": 0.0074
+        },
+        {
+          "feature": "self_rating_missing",
+          "value": 0.0042
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2944,
+          "train_f1": 0.7861,
+          "val_f1": 0.7869
+        },
+        {
+          "train_size": 8243,
+          "train_f1": 0.7844,
+          "val_f1": 0.7867
+        },
+        {
+          "train_size": 13543,
+          "train_f1": 0.7849,
+          "val_f1": 0.7857
+        },
+        {
+          "train_size": 18842,
+          "train_f1": 0.7847,
+          "val_f1": 0.7856
+        },
+        {
+          "train_size": 24142,
+          "train_f1": 0.7856,
+          "val_f1": 0.7855
+        },
+        {
+          "train_size": 29442,
+          "train_f1": 0.7857,
+          "val_f1": 0.7854
+        }
+      ]
+    },
+    {
+      "id": "decision_tree",
+      "name": "Decision tree",
+      "kind": "ml",
+      "description": "A decision tree asks at most 4 yes-or-no questions about the features, such as whether past accuracy is above 60 percent, to reach a prediction.",
+      "metrics": {
+        "accuracy": 0.6986,
+        "precision": 0.7355,
+        "recall": 0.8248,
+        "f1": 0.7776,
+        "roc_auc": 0.7361
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.7803,
+        "f1_std": 0.0052
+      },
+      "confusion_matrix": [
+        [
+          1568,
+          1732
+        ],
+        [
+          1023,
+          4817
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.5792
+        },
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.1564
+        },
+        {
+          "feature": "baseline_mastery",
+          "value": 0.1489
+        },
+        {
+          "feature": "confidence",
+          "value": 0.1107
+        },
+        {
+          "feature": "question_difficulty",
+          "value": 0.0049
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.0
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.0
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.0
+        },
+        {
+          "feature": "prior_accuracy_topic_missing",
+          "value": 0.0
+        },
+        {
+          "feature": "days_since_last_practice_missing",
+          "value": 0.0
+        },
+        {
+          "feature": "self_rating_missing",
+          "value": 0.0
+        },
+        {
+          "feature": "confidence_missing",
+          "value": 0.0
+        },
+        {
+          "feature": "time_spent_seconds_missing",
+          "value": 0.0
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2944,
+          "train_f1": 0.7838,
+          "val_f1": 0.7686
+        },
+        {
+          "train_size": 8243,
+          "train_f1": 0.7731,
+          "val_f1": 0.7643
+        },
+        {
+          "train_size": 13543,
+          "train_f1": 0.7798,
+          "val_f1": 0.7778
+        },
+        {
+          "train_size": 18842,
+          "train_f1": 0.783,
+          "val_f1": 0.7792
+        },
+        {
+          "train_size": 24142,
+          "train_f1": 0.7802,
+          "val_f1": 0.7756
+        },
+        {
+          "train_size": 29442,
+          "train_f1": 0.7835,
+          "val_f1": 0.7803
+        }
+      ]
+    },
+    {
+      "id": "mlp",
+      "name": "Neural network (MLP)",
+      "kind": "ml",
+      "description": "A small neural network with one hidden layer of 16 ReLU neurons learns combinations of the features and gives a probability through a sigmoid output.",
+      "metrics": {
+        "accuracy": 0.702,
+        "precision": 0.7559,
+        "recall": 0.788,
+        "f1": 0.7716,
+        "roc_auc": 0.7586
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.78,
+        "f1_std": 0.0058
+      },
+      "confusion_matrix": [
+        [
+          1814,
+          1486
+        ],
+        [
+          1238,
+          4602
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "question_difficulty",
+          "value": 0.0297
+        },
+        {
+          "feature": "confidence",
+          "value": 0.0266
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.0219
+        },
+        {
+          "feature": "baseline_mastery",
+          "value": 0.0193
+        },
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.017
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.0079
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.0045
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.0022
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2944,
+          "train_f1": 0.7772,
+          "val_f1": 0.7721
+        },
+        {
+          "train_size": 8243,
+          "train_f1": 0.7817,
+          "val_f1": 0.7796
+        },
+        {
+          "train_size": 13543,
+          "train_f1": 0.7793,
+          "val_f1": 0.7796
+        },
+        {
+          "train_size": 18842,
+          "train_f1": 0.7815,
+          "val_f1": 0.7805
+        },
+        {
+          "train_size": 24142,
+          "train_f1": 0.782,
+          "val_f1": 0.781
+        },
+        {
+          "train_size": 29442,
+          "train_f1": 0.7805,
+          "val_f1": 0.7792
+        }
+      ]
+    }
+  ],
+  "best_model_id": "logistic_regression",
+  "fairness": [
+    {
+      "group": "weak students",
+      "n": 2944,
+      "accuracy": 0.5954,
+      "f1": 0.5587
+    },
+    {
+      "group": "average",
+      "n": 2986,
+      "accuracy": 0.6818,
+      "f1": 0.7724
+    },
+    {
+      "group": "strong students",
+      "n": 3210,
+      "accuracy": 0.8159,
+      "f1": 0.894
+    }
+  ],
+  "notes": [
+    "Synthetic data: 45945 of 45945 rows come from the item response theory simulator (app/ml/simulator.py), not from real students. Real-world accuracy will differ.",
+    "Real data: none included in this training run.",
+    "Split by student: 80% of students train and 20% test, so no student is in both. Cross-validation is 5-fold GroupKFold on the training students.",
+    "The baseline formula is not trained; its cross-validation numbers are its scores on the same folds.",
+    "Feature importance: logistic regression = coefficients on standardised features; decision tree = impurity importance; MLP and baseline = permutation importance (drop in test ROC-AUC when the column is shuffled).",
+    "Fairness: groups are terciles of test students' mean hidden ability (true_ability); n counts answers, not students.",
+    "Live predictions are made before the question is answered, so confidence and time_spent_seconds are blank there and the model imputes them (median plus a 'missing' flag).",
+    "Overfitting check: the learning curves are flat with train and validation F1 close together, so these small models do not overfit. A decision tree with no depth limit scores train F1 0.9953 but test F1 0.6918: it memorises the training answers, which is why the tree is limited to depth 4.",
+    "Bias check: the best model's F1 is 0.5587 for weak students and 0.894 for strong students. Weak students get fewer answers right, so 'correct' is harder to predict for them; predictions for them deserve more caution.",
+    "Ceiling: predicting with the simulator's true probability scores accuracy 0.7269, F1 0.7895, ROC-AUC 0.7957. Guessing and luck mean no model can be perfect."
+  ]
+}
