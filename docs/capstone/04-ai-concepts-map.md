@@ -10,7 +10,7 @@ This table maps every Part B unit of the 2026-27 curriculum (843, Class XII) to 
 |---|---|---|---|---|
 | **U1 Python Programming-II** (practicals only) | NumPy and Pandas recap; importing and exporting CSV ↔ DataFrame; handling missing values; linear regression (advanced learners) | `notebooks/`: reading `backend/ml/data/responses.csv` into a DataFrame and writing results back to CSV, counting and filling the deliberately missing `self_rating` / `confidence` values, linear regression with a train-test split. The training code under `backend/ml/` is also Python with pandas and NumPy. | Strong | C (A for the training code) |
 | **U2 Data Science Methodology** | The 10 steps; model validation techniques; evaluation metrics (accuracy, precision, recall, F1, MSE, RMSE) | [02-data-science-methodology.md](02-data-science-methodology.md) follows all 10 steps. Validation: train-test split by student and grouped 5-fold cross-validation. Metrics and confusion matrices in `backend/ml/artifacts/metrics.json`, shown on the **Model Lab** page. MSE / RMSE in the linear regression notebook. | Strong (the core of the project) | C (methodology), A (validation and metrics) |
-| **U3 Making Machines See** | How machines see; the CV process (acquisition, preprocessing, feature extraction, analysis); applications; challenges; OpenCV (advanced learners); activity: **creating a website containing an ML model** | The website-with-an-ML-model activity: our Next.js site serves a trained scikit-learn model through the FastAPI backend (`backend/app/ml/predict.py`), shown on the topic card and the Model Lab page. Our model doesn't use images (see the note below). | Partial | A (website with ML model); CV theory: A |
+| **U3 Making Machines See** | How machines see; the CV process (acquisition, preprocessing, feature extraction, analysis); applications; challenges; OpenCV (advanced learners); activity: **creating a website containing an ML model** | The website-with-an-ML-model activity: our Next.js site serves a trained scikit-learn model through the FastAPI backend (`backend/app/ml/predict.py`), shown on the topic card and the Model Lab page. **Handwritten notes page** (`/handwritten`, `backend/app/vision/ocr.py`): a photo of handwritten notes goes through all four CV stages with OpenCV and Tesseract OCR, and each stage's image is shown. | Yes | A (website with ML model); handwritten notes and CV theory: B |
 | **U4 AI with Orange Data Mining** (practicals only) | Data mining; Orange interface and widgets; classification; evaluating a classifier; CV and NLP with Orange | Orange workflows and step-by-step guides from W4: load our `responses.csv`, visualise it, train classifiers, evaluate them with Test and Score and a Confusion Matrix, and a Word Cloud of mistake-note text. | Strong (in the practical file) | C |
 | **U5 Big Data and Data Analytics** | What big data is; types; advantages and disadvantages; characteristics (the Vs); big data analytics; mining data streams; future trends | Our data is **not** big data (see the note below). We cover the unit through Orange data analytics in the practical file, and by framing the app's features as the four types of analytics. | Partial, covered honestly | C |
 | **U6 Understanding Neural Networks** | Parts and components of a neural network; how it works; types; future and impact; TensorFlow / Keras activities | The MLP neural network (`MLPClassifier`) in our model comparison: input, hidden and output layers, weights and biases, activation function, backpropagation, learning curves for overfitting. Optional TensorFlow notebook (Celsius to Fahrenheit) in `notebooks/`. | Strong | A |
@@ -36,15 +36,21 @@ In one sentence for the viva: **our classifier tells right answers from wrong on
 
 ## Unit 3: how we cover it honestly
 
-Our core model works on a table of numbers, not on images, so it isn't computer vision. We don't claim it is.
+Our next-question model works on a table of numbers, not on images, so it isn't computer vision. Our computer vision is the handwritten-notes page.
 
 What we do cover:
 
 - **The curriculum activity "creating a website containing an ML model"** is a direct match. We trained a model, saved it with joblib, and our website calls it for live predictions. This is also what the unit's learning outcome "deploying machine learning models online" asks for.
 - **The theory:** we can explain the four stages of the computer vision process (acquisition, preprocessing, feature extraction, analysis) and its challenges (privacy, bias, lighting and quality) in the viva.
-- **Stretch goal, only if built:** reading handwritten notes from a photo (OpenCV preprocessing, then OCR), which would follow those four stages. The app currently has no OCR: image-only PDFs are stored but produce no text.
+- **Handwritten notes page:** the student photographs a handwritten summary, and the page shows each stage of the computer vision process:
+  1. **Acquisition:** the photo is uploaded and checked to be a real JPEG or PNG.
+  2. **Preprocessing:** OpenCV converts it to greyscale, resizes and denoises it, turns it into black and white (adaptive threshold) and straightens it (deskew).
+  3. **Feature extraction:** Tesseract OCR finds the words, with a confidence score for each.
+  4. **Analysis:** the words are compared with the topic's key terms (fuzzy matching tolerates OCR mistakes), showing which terms the notes cover and which are missing.
+- **Scanned PDFs:** the same OCR now reads uploaded PDFs that have no text layer, and labels that text as possibly containing errors.
+- **Honest limits:** we tested on computer-generated handwriting-style images (about 96% of words correct). Real handwriting will do worse. The photo isn't stored unless the student chooses to save it.
 
-> ✍️ TEAM TO FILL: If the handwritten-notes stretch goal gets built, update this section and the table above. If not, leave it as is. It's fine to say it's future work.
+> ✍️ TEAM TO FILL: Test the page on 3–5 real handwritten pages from the team and record the accuracy here. Use the sample photo `backend/app/seed/handwritten_notes_sample.jpg` for the video if real photos read badly.
 
 ## Unit 5: how we cover it honestly
 

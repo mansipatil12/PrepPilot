@@ -268,7 +268,7 @@ The cookbook's grid plots **value to the user** (low to high) against **ease of 
 
 | | **Easy to build** | **Hard to build** |
 |---|---|---|
-| **High value** | **1. Next-question predictor** (chosen)<br>**2. Ask my notes** (chosen) | 4. Handwritten notes (stretch goal)<br>8. Rank videos by learning |
+| **High value** | **1. Next-question predictor** (chosen)<br>**2. Ask my notes** (chosen) | 4. Handwritten notes (built last, as a stretch goal)<br>8. Rank videos by learning |
 | **Low value** | 3. General chatbot | 5. Study-habit groups<br>6. Study-time predictor<br>7. Exam-score predictor (not a good thing to do) |
 
 ### Votes
@@ -545,7 +545,7 @@ If we continued this project, we would:
 
 - collect consented real data from more students and retrain, because real students behave differently from simulated ones;
 - check the fairness results again on real data;
-- read handwritten notes from photos (our stretch goal);
+- test handwritten-note reading on many students' real handwriting and improve it;
 - test with students from other schools and streams.
 
 > ✍️ TEAM TO FILL: Add anything from user testing that you'd build next.
