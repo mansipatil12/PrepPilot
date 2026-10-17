@@ -144,7 +144,12 @@ def predictions(db: Session, user_id: uuid.UUID, now: datetime | None = None) ->
             )
             continue
         result = predict_next_correct(features)
-        contributions = _top(result.get("contributions", []))
+        # Features not known yet for the next question (e.g. its time or confidence) are imputed
+        # by the model; they aren't the student's evidence, so they aren't given as reasons.
+        known = [
+            c for c in result.get("contributions", []) if features.get(c["feature"]) is not None
+        ]
+        contributions = _top(known)
         probability = float(result["probability"])
         out.append(
             TopicPrediction(
