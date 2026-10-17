@@ -33,6 +33,7 @@ export const config = {
     "/past-papers/:path*",
     "/weekly/:path*",
     "/analytics/:path*",
+    "/model-lab/:path*",
     "/exams/:path*",
     "/settings/:path*",
     "/account/:path*",

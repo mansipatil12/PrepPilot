@@ -22,9 +22,9 @@ import { dateLabel, minutesLabel, percent } from "@/lib/format";
  * and a table view so no value is only readable from colour or position.
  */
 
-const SERIES = ["var(--viz-series-1)", "var(--viz-series-2)", "var(--viz-series-3)"];
-const axis = { stroke: "var(--viz-axis)", fontSize: 12, tickLine: false, axisLine: false };
-const tooltipStyle = {
+export const SERIES = ["var(--viz-series-1)", "var(--viz-series-2)", "var(--viz-series-3)"];
+export const axis = { stroke: "var(--viz-axis)", fontSize: 12, tickLine: false, axisLine: false };
+export const tooltipStyle = {
   contentStyle: {
     background: "var(--popover)",
     color: "var(--popover-foreground)",
@@ -36,16 +36,19 @@ const tooltipStyle = {
 };
 const shortDate = (iso: string) => dateLabel(iso, { weekday: undefined });
 
-function ChartFrame({
+export function ChartFrame({
   title,
   description,
   table,
   children,
+  height = 224,
 }: {
   title: string;
   description?: string;
   table: ReactNode;
   children: ReactNode;
+  /** Plot height in pixels. */
+  height?: number;
 }) {
   return (
     <figure className="flex flex-col gap-2">
@@ -53,7 +56,7 @@ function ChartFrame({
         <h3 className="font-medium">{title}</h3>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </figcaption>
-      <div className="h-56 w-full" role="img" aria-label={`${title} chart. A data table follows.`}>
+      <div className="w-full" style={{ height }} role="img" aria-label={`${title} chart. A data table follows.`}>
         {children}
       </div>
       <details className="text-sm">
@@ -64,7 +67,7 @@ function ChartFrame({
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
+export function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <table className="w-full text-left">
       <thead className="text-muted-foreground">
