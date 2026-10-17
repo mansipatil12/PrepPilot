@@ -1,0 +1,161 @@
+note_id,source,category,note
+N001,synthetic,careless,forgot to write the unit for solutions
+N002,synthetic,misread question,solved for the wrong variable in current electricity
+N003,synthetic,concept,applied integrals where it does not apply
+N004,synthetic,calculation,division error in electrostatics
+N005,synthetic,careless,ran out of time on chemical kinetics and guessed
+N006,synthetic,concept,"concept of integrals not clear, need to revise"
+N007,synthetic,misread question,did not read the question on modern physics fully
+N008,synthetic,calculation,made an arithmetic mistake in current electricity
+N009,synthetic,concept,did not understand the concept of chemical kinetics
+N010,synthetic,concept,did not understand the concept of electrochemistry
+N011,synthetic,calculation,rounded too early in optics
+N012,synthetic,formula,used the wrong formula for integrals
+N013,synthetic,misread question,did not read the question on probability fully
+N014,synthetic,careless,"silly mistake, ticked the wrong option in probability"
+N015,synthetic,careless,rushed electrochemistry and skipped a step
+N016,synthetic,calculation,forgot to convert units in electrochemistry
+N017,synthetic,concept,did not know why integrals works
+N018,synthetic,misread question,did not read the question on electrochemistry fully
+N019,synthetic,formula,wrote the chemical kinetics formula upside down
+N020,synthetic,careless,ran out of time on chemical kinetics and guessed
+N021,synthetic,careless,"silly mistake, ticked the wrong option in chemical kinetics"
+N022,synthetic,careless,did not check the answer for integrals
+N023,synthetic,formula,forgot the formula for solutions
+N024,synthetic,calculation,wrong sign in the last step of current electricity
+N025,synthetic,careless,ran out of time on electrostatics and guessed
+N026,synthetic,formula,mixed up sin and cos in vectors
+N027,synthetic,calculation,wrong sign in the last step of current electricity
+N028,synthetic,misread question,misread the units given in electrochemistry
+N029,synthetic,concept,did not understand the concept of optics
+N030,synthetic,careless,"careless mistake in electrochemistry, copied the number wrong"
+N031,synthetic,formula,forgot the formula for solutions
+N032,synthetic,careless,"careless mistake in optics, copied the number wrong"
+N033,synthetic,concept,"concept of probability not clear, need to revise"
+N034,synthetic,misread question,did not read the question on matrices fully
+N035,synthetic,formula,missed a term in the electrostatics formula
+N036,synthetic,formula,wrote the electrostatics formula upside down
+N037,synthetic,careless,forgot to write the unit for chemical kinetics
+N038,synthetic,formula,confused the formula for modern physics with a similar one
+N039,synthetic,calculation,made an arithmetic mistake in current electricity
+N040,synthetic,calculation,division error in modern physics
+N041,synthetic,careless,rushed matrices and skipped a step
+N042,synthetic,careless,did not check the answer for current electricity
+N043,synthetic,concept,confused organic reactions with a related idea
+N044,synthetic,concept,"concept of integrals not clear, need to revise"
+N045,synthetic,calculation,decimal place wrong in current electricity answer
+N046,synthetic,concept,confused integrals with a related idea
+N047,synthetic,misread question,misread the question on vectors
+N048,synthetic,misread question,misread the question on current electricity
+N049,synthetic,misread question,misread the units given in matrices
+N050,synthetic,formula,mixed up sin and cos in solutions
+N051,synthetic,calculation,rounded too early in probability
+N052,synthetic,concept,"concept of electrochemistry not clear, need to revise"
+N053,synthetic,careless,"silly mistake, ticked the wrong option in solutions"
+N054,synthetic,calculation,wrong sign in the last step of solutions
+N055,synthetic,careless,ran out of time on matrices and guessed
+N056,synthetic,careless,forgot to write the unit for chemical kinetics
+N057,synthetic,formula,mixed up sin and cos in current electricity
+N058,synthetic,misread question,solved for the wrong variable in organic reactions
+N059,synthetic,careless,ran out of time on vectors and guessed
+N060,synthetic,calculation,forgot to convert units in electrostatics
+N061,synthetic,formula,missed a term in the integrals formula
+N062,synthetic,formula,forgot the formula for electrochemistry
+N063,synthetic,calculation,division error in matrices
+N064,synthetic,concept,confused optics with a related idea
+N065,synthetic,careless,"careless mistake in electrochemistry, copied the number wrong"
+N066,synthetic,misread question,misread the units given in organic reactions
+N067,synthetic,calculation,decimal place wrong in integrals answer
+N068,synthetic,careless,"silly mistake, ticked the wrong option in chemical kinetics"
+N069,synthetic,formula,wrote the vectors formula upside down
+N070,synthetic,misread question,misread the units given in current electricity
+N071,synthetic,calculation,rounded too early in organic reactions
+N072,synthetic,careless,did not check the answer for matrices
+N073,synthetic,formula,missed a term in the organic reactions formula
+N074,synthetic,concept,did not understand the concept of integrals
+N075,synthetic,formula,wrote the electrochemistry formula upside down
+N076,synthetic,concept,applied probability where it does not apply
+N077,synthetic,calculation,made an arithmetic mistake in electrostatics
+N078,synthetic,calculation,decimal place wrong in organic reactions answer
+N079,synthetic,misread question,missed the word not in the chemical kinetics question
+N080,synthetic,misread question,misread the question on vectors
+N081,synthetic,misread question,misread the units given in organic reactions
+N082,synthetic,careless,did not check the answer for vectors
+N083,synthetic,formula,wrote the current electricity formula upside down
+N084,synthetic,calculation,calculation error while solving solutions
+N085,synthetic,calculation,made an arithmetic mistake in solutions
+N086,synthetic,formula,missed a term in the electrostatics formula
+N087,synthetic,calculation,rounded too early in matrices
+N088,synthetic,careless,forgot to write the unit for matrices
+N089,synthetic,formula,forgot the formula for modern physics
+N090,synthetic,misread question,missed the word not in the modern physics question
+N091,synthetic,concept,did not understand the concept of solutions
+N092,synthetic,misread question,answered for the wrong value in modern physics
+N093,synthetic,concept,"thought probability always increases, it does not"
+N094,synthetic,concept,did not understand the concept of current electricity
+N095,synthetic,calculation,wrong sign in the last step of vectors
+N096,synthetic,careless,forgot to write the unit for vectors
+N097,synthetic,misread question,did not read the question on electrochemistry fully
+N098,synthetic,calculation,made an arithmetic mistake in electrochemistry
+N099,synthetic,careless,"silly mistake, ticked the wrong option in chemical kinetics"
+N100,synthetic,misread question,solved for the wrong variable in vectors
+N101,synthetic,careless,"silly mistake, ticked the wrong option in integrals"
+N102,synthetic,concept,applied electrochemistry where it does not apply
+N103,synthetic,careless,did not check the answer for solutions
+N104,synthetic,careless,ran out of time on integrals and guessed
+N105,synthetic,formula,confused the formula for chemical kinetics with a similar one
+N106,synthetic,calculation,wrong sign in the last step of organic reactions
+N107,synthetic,formula,mixed up sin and cos in modern physics
+N108,synthetic,calculation,rounded too early in electrostatics
+N109,synthetic,concept,confused modern physics with a related idea
+N110,synthetic,concept,"concept of matrices not clear, need to revise"
+N111,synthetic,calculation,division error in integrals
+N112,synthetic,careless,forgot to write the unit for electrostatics
+N113,synthetic,careless,ran out of time on chemical kinetics and guessed
+N114,synthetic,calculation,division error in chemical kinetics
+N115,synthetic,calculation,made an arithmetic mistake in matrices
+N116,synthetic,calculation,rounded too early in integrals
+N117,synthetic,misread question,missed the word not in the optics question
+N118,synthetic,careless,did not check the answer for solutions
+N119,synthetic,calculation,wrong sign in the last step of optics
+N120,synthetic,careless,"silly mistake, ticked the wrong option in optics"
+N121,synthetic,careless,rushed matrices and skipped a step
+N122,synthetic,concept,"thought probability always increases, it does not"
+N123,synthetic,calculation,forgot to convert units in integrals
+N124,synthetic,calculation,rounded too early in electrostatics
+N125,synthetic,concept,"thought vectors always increases, it does not"
+N126,synthetic,formula,confused the formula for electrostatics with a similar one
+N127,synthetic,formula,used the wrong formula for matrices
+N128,synthetic,concept,confused vectors with a related idea
+N129,synthetic,calculation,made an arithmetic mistake in matrices
+N130,synthetic,calculation,forgot to convert units in integrals
+N131,synthetic,misread question,misread the question on current electricity
+N132,synthetic,careless,did not check the answer for vectors
+N133,synthetic,careless,"careless mistake in electrochemistry, copied the number wrong"
+N134,synthetic,formula,missed a term in the matrices formula
+N135,synthetic,careless,did not check the answer for modern physics
+N136,synthetic,calculation,division error in current electricity
+N137,synthetic,careless,"silly mistake, ticked the wrong option in electrochemistry"
+N138,synthetic,formula,missed a term in the electrostatics formula
+N139,synthetic,formula,forgot the formula for modern physics
+N140,synthetic,calculation,rounded too early in probability
+N141,synthetic,careless,did not check the answer for optics
+N142,synthetic,misread question,answered for the wrong value in probability
+N143,synthetic,concept,"thought integrals always increases, it does not"
+N144,synthetic,concept,did not understand the concept of optics
+N145,synthetic,formula,forgot to square the term in the integrals formula
+N146,synthetic,formula,forgot the formula for integrals
+N147,synthetic,formula,missed a term in the solutions formula
+N148,synthetic,misread question,misread the units given in organic reactions
+N149,synthetic,formula,confused the formula for vectors with a similar one
+N150,synthetic,misread question,missed the word not in the solutions question
+N151,synthetic,concept,applied current electricity where it does not apply
+N152,synthetic,careless,ran out of time on electrochemistry and guessed
+N153,synthetic,calculation,decimal place wrong in vectors answer
+N154,synthetic,careless,"careless mistake in solutions, copied the number wrong"
+N155,synthetic,misread question,answered for the wrong value in integrals
+N156,synthetic,calculation,made an arithmetic mistake in electrostatics
+N157,synthetic,formula,wrote the chemical kinetics formula upside down
+N158,synthetic,concept,did not know why electrostatics works
+N159,synthetic,formula,forgot the formula for vectors
+N160,synthetic,formula,wrote the optics formula upside down
