@@ -56,6 +56,13 @@ docker-compose.yml
 
 Delivery followed the priority order in the spec: **M0** foundation → **M1** P0 core MVP → **M2** P1 adaptive engine → **M3** P2 learning intelligence → **M4** P3 AI enhancements → **M5** P4 exam tools. **All six milestones are complete**; see [CHECKLIST.md](CHECKLIST.md) and [Status](#status-and-known-limitations).
 
+## Interface
+
+- **Navigation:** pages are grouped by what the student is doing: **Plan** (dashboard, study plan, exam dates, revision, exam rescue), **Learn** (syllabus, lessons, materials, Ask my notes, handwritten notes), **Practice** (diagnostics, mistake notebook, mock tests, past papers), **Insights** (weekly review, analytics, Model Lab) and **Account** (settings, account and devices). It's a sidebar on wide screens and a **Menu** drawer on phones; the current page is marked with `aria-current`. Onboarding and lessons (`/learn/[id]`) are reached from inside their flows. The footer links to `/privacy` and `/terms`. The groups live in `frontend/src/components/app-nav.tsx`.
+- **Theme:** an "exercise book" look: notebook-paper surfaces, fountain-pen blue for text and actions, and a red margin rule beside the navigation. Light and dark palettes avoid pure black and white and keep text at WCAG AA contrast; chart colours are separate tokens tuned for each theme (`frontend/src/app/globals.css`). The **Light / Dark / System** switch sits under the navigation (and in the public pages' footer). [next-themes](https://github.com/pacocoursey/next-themes) stores the choice in `localStorage` under the key `theme`, and an inline script applies it before the first paint, so there's no flash. "System" follows the device setting.
+- **Reading comfort:** 16px body text with 1.6 line height, paragraphs capped at 75 characters, and animations turned off when the device asks for reduced motion. Body text is Atkinson Hyperlegible and headings are Literata, both self-hosted by `next/font` with size-matched fallbacks, so text doesn't jump when the fonts load.
+- **Loading:** the app shell and each page's header render straight away, with skeletons where data will go. No API call is made until the session is confirmed, so a signed-out visitor never sees anyone's data (`src/proxy.ts` redirects them before that). Reads are cached per tab and shared between pages (`src/lib/query-cache.ts`); any successful change clears the cache, so nothing stale is shown after an action. Hovering a nav link warms that page's data, and the dashboard prefetches Model Lab and Ask my notes once it's idle. Chart code (recharts) loads only after the page text.
+
 ## Running locally (without Docker)
 
 Prerequisites: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22, and PostgreSQL 14 or later running locally.
@@ -118,6 +125,24 @@ npm run build
 ```
 
 Override the test database with `TEST_DATABASE_URL`.
+
+### End-to-end tests (Playwright)
+
+```bash
+cd frontend
+npx playwright install chromium         # once
+createdb adaptive_study_os_e2e          # once
+npm run test:e2e                        # builds into .next-e2e, starts both servers, runs every test
+E2E_SKIP_BUILD=1 npm run test:e2e       # reuse the last e2e build
+npm run test:e2e:metrics                # timings, API waterfalls, JS size and axe counts
+```
+
+- **Isolation:** the tests run against a production build on ports **3100** (frontend) and **8100** (backend) and the `adaptive_study_os_e2e` database (override with `E2E_DATABASE_URL`), so a dev server on 3000/8000 is never touched. The setup step migrates the database and runs `scripts.seed_demo`.
+- **Deterministic:** no API keys are passed, so every provider runs in mock/seeded mode.
+- **Coverage:** the landing page, `/privacy`, `/terms` and the register page's consent links; registering and onboarding; the demo login, dashboard and prediction card; Model Lab charts and confusion matrix; uploading notes and asking Ask my notes about Ms. Iyer's TRACE checklist; handwritten notes (4 stages, covered and missing terms); the planner; a full diagnostic; the theme switch across reloads (and with the app's JavaScript blocked); the phone menu at 390px; every navigation link; and sign-out.
+- **Accessibility:** axe scans the public pages and twelve app pages in both themes, and fails on any serious or critical WCAG 2.1 A/AA violation.
+- **Screenshots:** light and dark screenshots of those pages are written to `frontend/e2e/screenshots/` (gitignored).
+- **Metrics:** `test:e2e:metrics` writes `frontend/e2e/results/metrics-<E2E_LABEL>.json`. Compare it with `metrics-before.json` (the numbers from before the UX overhaul).
 
 ## Regenerating the typed API client
 
