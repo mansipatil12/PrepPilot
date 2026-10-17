@@ -1553,6 +1553,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notes/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Notes
+         * @description Answer a question from your own uploaded notes, citing the passages used.
+         *
+         *     Retrieval is BM25 over chunks of your materials. With an AI model configured the answer is
+         *     generated from the retrieved passages only; without one, the best passages are quoted. Set
+         *     `compare_without_notes` to also see the model's answer with no notes (hallucination demo).
+         */
+        post: operations["ask_notes_notes_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1581,6 +1605,69 @@ export interface components {
              * @description Total seconds spent on this question so far.
              */
             time_spent_seconds?: number | null;
+        };
+        /** AskIn */
+        AskIn: {
+            /** Question */
+            question: string;
+            /**
+             * Material Ids
+             * @description Only search these materials (default: all).
+             */
+            material_ids?: string[] | null;
+            /**
+             * Compare Without Notes
+             * @description Also answer with no notes, to show hallucination.
+             * @default false
+             */
+            compare_without_notes?: boolean;
+        };
+        /** AskOut */
+        AskOut: {
+            /** Question */
+            question: string;
+            /**
+             * Mode
+             * @description "grounded": AI answer from retrieved passages; "extractive": passages quoted verbatim (no AI); otherwise nothing relevant was found.
+             * @enum {string}
+             */
+            mode: "grounded" | "extractive" | "not_found" | "no_materials";
+            /** Answer */
+            answer: string;
+            /** Covered */
+            covered: boolean;
+            /** Citations */
+            citations: components["schemas"]["CitationOut"][];
+            /**
+             * Retrieval
+             * @description Top-k chunks with BM25 scores.
+             */
+            retrieval: components["schemas"]["RetrievedChunkOut"][];
+            /**
+             * Query Terms
+             * @description Question words after tokenising/stopwords.
+             */
+            query_terms: string[];
+            /** Materials Searched */
+            materials_searched: number;
+            /** Chunks Searched */
+            chunks_searched: number;
+            /**
+             * Dropped Citations
+             * @description Invalid citations removed from the answer.
+             */
+            dropped_citations: string[];
+            without_notes: components["schemas"]["WithoutNotesOut"] | null;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string | null;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Ai Generated */
+            ai_generated: boolean;
+            /** Labels */
+            labels: string[];
         };
         /**
          * AssessmentKind
@@ -1909,6 +1996,38 @@ export interface components {
             name?: string | null;
             /** Position */
             position?: number | null;
+        };
+        /** CitationOut */
+        CitationOut: {
+            /**
+             * Id
+             * @description Source id used in the answer, e.g. "S1".
+             */
+            id: string;
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Page
+             * @description PDF page number; null for text/Markdown files.
+             */
+            page: number | null;
+            /**
+             * Section
+             * @description Nearest Markdown heading, for files without pages.
+             */
+            section: string | null;
+            /** Snippet */
+            snippet: string;
+            /**
+             * Score
+             * @description BM25 retrieval score.
+             */
+            score: number;
         };
         /** CommitmentIn */
         CommitmentIn: {
@@ -3349,6 +3468,36 @@ export interface components {
             /** Rank Reasons */
             rank_reasons: string[];
         };
+        /** RetrievedChunkOut */
+        RetrievedChunkOut: {
+            /** Id */
+            id: string;
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Filename */
+            filename: string;
+            /** Page */
+            page: number | null;
+            /** Section */
+            section: string | null;
+            /** Chunk Index */
+            chunk_index: number;
+            /** Text */
+            text: string;
+            /**
+             * Score
+             * @description BM25 score (higher = more relevant).
+             */
+            score: number;
+            /**
+             * Matched Terms
+             * @description Question words found in this chunk.
+             */
+            matched_terms: string[];
+        };
         /** RetryIn */
         RetryIn: {
             /**
@@ -4366,6 +4515,26 @@ export interface components {
              * Format: time
              */
             end_time: string;
+        };
+        /** WithoutNotesOut */
+        WithoutNotesOut: {
+            /** Answer */
+            answer: string;
+            /**
+             * Available
+             * @description False when no model is configured or the call failed.
+             */
+            available: boolean;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string | null;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Label */
+            label: string;
+            /** Error */
+            error: string | null;
         };
     };
     responses: never;
@@ -7332,6 +7501,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharedViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_notes_notes_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
                 };
             };
             /** @description Validation Error */
