@@ -144,6 +144,15 @@ A Next.js website, a FastAPI backend in Python, and a PostgreSQL database. The b
 **37. What does "advisory only" mean?**
 The trained model gives advice, but the deterministic rule-based planner makes the final plan and stays as a fallback. So if the model is wrong or missing, the app still works and a student's plan isn't broken by one bad prediction.
 
+**37a. How does your handwritten-notes page follow the computer vision process?**
+It follows the four stages. **Acquisition:** the student uploads a photo, and we check it really is a JPEG or PNG. **Preprocessing:** OpenCV makes it greyscale, resizes and denoises it, turns it black and white with an adaptive threshold, and straightens it. **Feature extraction:** Tesseract OCR finds the words and gives each a confidence score. **Analysis:** we compare the words with the topic's key terms and show which ones the notes cover and which are missing. The page shows the image after each stage.
+
+**37b. Why convert to greyscale and black and white first?**
+Colour doesn't help to read text, and it triples the data. A black-and-white image separates ink from paper clearly, so the OCR makes fewer mistakes. We use an *adaptive* threshold because phone photos have uneven lighting; one fixed cut-off would turn shadows black.
+
+**37c. What are the limits and ethics of the handwriting reader?**
+It was tested on computer-generated handwriting-style images (about 96% of words correct). Real messy handwriting does worse, and words with low confidence are highlighted so students don't trust them blindly. For privacy, the photo is not stored unless the student chooses to save it.
+
 ---
 
 ## Student C: Python and Pandas, Orange, data story, methodology
