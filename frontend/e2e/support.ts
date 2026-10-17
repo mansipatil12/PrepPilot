@@ -31,3 +31,21 @@ export async function expectNoSeriousViolations(page: Page) {
     violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} × ${v.nodes[0]?.target.join(" ")}`),
   ).toEqual([]);
 }
+
+export type Theme = "light" | "dark";
+
+/** Full-page screenshot in e2e/screenshots (gitignored), e.g. `dashboard-dark.png`. */
+export async function screenshot(page: Page, name: string, theme: Theme) {
+  await page.screenshot({ path: path.join(SCREENSHOTS, `${name}-${theme}.png`), fullPage: true });
+}
+
+/** Wait until the page has finished loading its data (no skeletons, no requests in flight). */
+export async function settle(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+}
+
+/** A fresh email for each registration test run. */
+export function uniqueEmail(prefix = "e2e") {
+  return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+}
