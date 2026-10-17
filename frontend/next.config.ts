@@ -5,16 +5,17 @@ import type { NextConfig } from "next";
 // Rewrites are resolved at build time, so set BACKEND_URL before `next build`.
 const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8000";
 
+// The end-to-end tests build into their own folder (pointed at the e2e backend) so they never
+// overwrite a normal build. That build skips the type check: `npm run typecheck` covers it, and
+// tsconfig only includes the route types of the normal `.next` build.
+const distDir = process.env.NEXT_DIST_DIR || ".next";
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  distDir,
+  typescript: { ignoreBuildErrors: distDir !== ".next" },
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    // Signed-in pages render only after the browser confirms the session (see AppShell), so
-    // Next can't render them while checking for instant navigation and would warn on every
-    // one. Only check segments that opt in with `export const instant = true`.
-    instantInsights: { validationLevel: "manual-warning" },
-  },
   turbopack: {
     rules: {
       "*.css": {
