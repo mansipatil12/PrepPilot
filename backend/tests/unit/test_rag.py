@@ -54,13 +54,19 @@ def test_chunks_overlap_and_cut_at_word_boundaries():
         assert a.text.endswith(".")  # cut at a sentence end
 
 
-def test_text_files_have_no_page_but_record_the_heading():
-    text = "Intro.\n\n## Hallucination\n\n" + _sentences("hallucination", 30) + "\n\n## Ethics\n"
+def test_text_files_are_chunked_by_section_and_record_the_heading():
+    text = (
+        "Intro.\n\n## Hallucination\n\n"
+        + _sentences("hallucination", 30)
+        + "\n\n## Ethics\nBe fair."
+    )
     chunks = chunk_material(MID, "n.md", text, [])
-    assert len(chunks) > 1
     assert all(c.page is None for c in chunks)
-    assert chunks[0].section == "Hallucination"  # first heading inside the first chunk
-    assert chunks[1].section == "Hallucination"  # last heading before later chunks
+    assert [c.section for c in chunks][0] is None  # text before the first heading
+    assert {c.section for c in chunks[1:-1]} == {"Hallucination"}
+    assert chunks[-1].section == "Ethics" and chunks[-1].text.startswith("## Ethics")
+    # No chunk crosses into the next section.
+    assert all("## Ethics" not in c.text for c in chunks if c.section == "Hallucination")
 
 
 def test_chunk_cache_reuses_and_invalidates_on_new_text():

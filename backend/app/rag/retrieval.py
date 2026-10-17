@@ -11,7 +11,9 @@ This module does the retrieval half, in plain Python with no machine-learning li
    characters. Cuts prefer a sentence or line end, then a space, so words aren't split. Chunks
    overlap by about OVERLAP characters so an idea that straddles a cut is still found whole in
    one chunk. PDFs are chunked page by page, so every chunk knows its page number. Text and
-   Markdown files have no pages, so each chunk records the nearest Markdown heading instead.
+   Markdown files have no pages, so they are chunked section by section instead (a section
+   runs from one Markdown heading to the next) and each chunk records its heading. Chunks
+   never cross a page or section boundary, so a citation always points at one place.
 
 2. **Tokenising.** Text → lowercase words (letters and digits) → drop stopwords ("the", "is",
    "which"…) and one-letter words → a tiny plural rule ("models" → "model").
@@ -105,21 +107,26 @@ def _next_start(text: str, end: int, floor: int) -> int:
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$", flags=re.MULTILINE)
 
 
-def _section(text: str, start: int, end: int) -> str | None:
-    """The last Markdown heading before the chunk, else the first heading inside it."""
-    before = _HEADING.findall(text[:start])
-    inside = _HEADING.findall(text[start:end])
-    found = before[-1] if before else (inside[0] if inside else None)
-    return found[:80] if found else None
+def _sections(text: str) -> list[tuple[None, int, int, str | None]]:
+    """Spans from one Markdown heading to the next; text before the first heading has none."""
+    starts = [m.start() for m in _HEADING.finditer(text)]
+    if not starts or starts[0] != 0:
+        starts.insert(0, 0)
+    spans = []
+    for i, start in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else len(text)
+        heading = _HEADING.match(text, start)
+        spans.append((None, start, end, heading.group(1)[:80] if heading else None))
+    return spans
 
 
 def chunk_material(
     material_id: uuid.UUID, filename: str, text: str, pages: list[dict] | None
 ) -> list[Chunk]:
     """Split one material into overlapping chunks that each know their page (or section)."""
-    spans = [(p["page"], p["start"], p["end"]) for p in pages or []] or [(None, 0, len(text))]
+    spans = [(p["page"], p["start"], p["end"], None) for p in pages or []] or _sections(text)
     chunks: list[Chunk] = []
-    for page, span_start, span_end in spans:
+    for page, span_start, span_end, section in spans:
         start = span_start
         while start < span_end:
             end = _cut_point(text, start, span_end)
@@ -136,7 +143,7 @@ def chunk_material(
                         start=start + lead,
                         end=start + lead + len(body),
                         page=page,
-                        section=None if page is not None else _section(text, start + lead, end),
+                        section=section,
                         tokens=tuple(tokenize(body)),
                     )
                 )
