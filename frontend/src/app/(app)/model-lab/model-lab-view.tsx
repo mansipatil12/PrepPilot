@@ -3,15 +3,15 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { api, type Schemas } from "@/lib/api/client";
+import type { Schemas } from "@/lib/api/client";
 import { percent } from "@/lib/format";
 import { confusionCounts } from "@/lib/ml";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 
 import { FeatureImportanceChart, LearningCurveChart, MetricComparisonChart } from "./model-lab-charts";
 
@@ -40,7 +40,7 @@ function Section({ id, step, title, intro, children }: { id: string; step: strin
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{step}</p>
+        <p className="text-sm font-medium text-pen">{step}</p>
         <h2 id={id} className="text-lg font-semibold">
           {title}
         </h2>
@@ -61,7 +61,7 @@ function Setup({ report }: { report: Report }) {
   return (
     <Section
       id="setup-heading"
-      step="1 · The question"
+      step="1. The question"
       title={QUESTION}
       intro="Every time you answer a quiz question, the app has a guess about whether you'll get it right. The original guess comes from a hand-written formula. Here we train three machine-learning models on past answers and test whether any of them guesses better."
     >
@@ -344,7 +344,7 @@ export function ModelLabStory({ report }: { report: Report }) {
 
       <Section
         id="comparison-heading"
-        step="2 · The contest"
+        step="2. The contest"
         title="Formula vs trained models"
         intro="Each model learned from the training students, then made predictions for test students it had never seen."
       >
@@ -358,7 +358,7 @@ export function ModelLabStory({ report }: { report: Report }) {
 
       <Section
         id="inside-heading"
-        step="3 · A closer look"
+        step="3. A closer look"
         title="Where each model gets it right and wrong"
         intro="Pick a model to see its mistakes, what it relies on, and whether it overfits."
       >
@@ -394,14 +394,14 @@ export function ModelLabStory({ report }: { report: Report }) {
 
       <Section
         id="fairness-heading"
-        step="4 · Is it fair?"
+        step="4. Is it fair?"
         title="Does it work equally well for every student?"
         intro="A model that's accurate on average can still be unreliable for weaker students. This checks the test results group by group."
       >
         <FairnessTable report={report} best={best} />
       </Section>
 
-      <Section id="conclusion-heading" step="5 · The answer" title="Which model wins, and why">
+      <Section id="conclusion-heading" step="5. The answer" title="Which model wins, and why">
         <Conclusion report={report} best={best} baseline={baseline} />
         <MetricsExplainer model={best ?? selected} />
       </Section>
@@ -410,9 +410,9 @@ export function ModelLabStory({ report }: { report: Report }) {
 }
 
 export function ModelLabView() {
-  const report = useResource(() => api.GET("/ml/model-report"));
+  const report = useQuery(queries.modelReport);
 
-  if (report.loading && !report.data) return <LoadingBlock rows={4} />;
+  if (report.loading && !report.data) return <PageSkeleton title="Model Lab" rows={4} />;
   if (report.errorCode === "model_report_unavailable") {
     return (
       <div className="flex flex-col gap-6">

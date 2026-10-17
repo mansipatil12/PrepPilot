@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, errorCode, errorMessage, type Schemas } from "@/lib/api/client";
@@ -41,7 +41,7 @@ export default function RevisionPage() {
     void data.reload();
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Spaced revision" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const rows = data.data ?? [];
   const due = rows.filter((r) => r.is_due);

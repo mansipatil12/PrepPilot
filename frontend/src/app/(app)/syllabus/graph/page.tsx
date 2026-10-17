@@ -123,7 +123,7 @@ export default function GraphPage() {
         }
       />
       {graph.recommendations.length > 0 && (
-        <Card className="border-red-300">
+        <Card className="border-bad/40">
           <CardHeader>
             <CardTitle>
               <h2>Weak foundations</h2>

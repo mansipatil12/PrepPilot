@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,7 +72,7 @@ export default function ResourcesPage() {
     router.push(`/learn/${data.id}`);
   }
 
-  if (syllabus.loading && !syllabus.data) return <LoadingBlock />;
+  if (syllabus.loading && !syllabus.data) return <PageSkeleton title="Learning resources" />;
   if (syllabus.error) return <ErrorBlock message={syllabus.error} onRetry={syllabus.reload} />;
   const subjects = syllabus.data!.subjects;
 

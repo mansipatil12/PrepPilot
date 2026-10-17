@@ -18,20 +18,60 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-muted-foreground">{description}</p>}
+        <h1 className="text-[1.75rem] font-semibold tracking-tight text-ink">{title}</h1>
+        {description && <p className="prose-measure mt-1 text-pencil">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
+/** A card-shaped placeholder: a title line, a description line and a few content lines. */
+export function SkeletonCard({ lines = 2, className }: { lines?: number; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-3 rounded-lg border border-rule bg-sheet p-4", className)} aria-hidden>
+      <Skeleton className="h-5 w-2/5" />
+      <Skeleton className="h-4 w-3/5" />
+      {Array.from({ length: lines }, (_, i) => (
+        <Skeleton key={i} className="h-9 w-full" />
+      ))}
+    </div>
+  );
+}
+
 export function LoadingBlock({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
+    <div className="flex flex-col gap-4" aria-busy="true">
+      <span className="sr-only">Loading…</span>
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-16 w-full" />
+        <SkeletonCard key={i} lines={i === 0 ? 2 : 1} />
       ))}
+    </div>
+  );
+}
+
+/**
+ * Loading state for a page whose title is known up front: the real header appears at once and
+ * only the data area is a skeleton, so nothing jumps when the data arrives.
+ */
+export function PageSkeleton({ title, description, rows = 3 }: { title: string; description?: ReactNode; rows?: number }) {
+  return (
+    <div>
+      <PageHeader title={title} description={description} />
+      <LoadingBlock rows={rows} />
+    </div>
+  );
+}
+
+/** Nothing here yet: say what this area is for and offer the one next step. */
+export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-input bg-sheet p-5">
+      <div>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {children && <div className="prose-measure mt-1 text-sm text-pencil">{children}</div>}
+      </div>
+      {action}
     </div>
   );
 }
@@ -54,9 +94,9 @@ export function ErrorBlock({ message, onRetry }: { message: string; onRetry?: ()
 
 const BAND_STYLES: Record<string, string> = {
   not_assessed: "bg-muted text-muted-foreground",
-  weak: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
-  developing: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  strong: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+  weak: "bg-bad-bg text-bad",
+  developing: "bg-warn-bg text-warn",
+  strong: "bg-good-bg text-good",
 };
 
 const BAND_LABELS: Record<string, string> = {

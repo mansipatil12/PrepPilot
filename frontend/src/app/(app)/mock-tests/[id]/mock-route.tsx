@@ -113,7 +113,7 @@ export function MockRunner({ mock, onReport }: { mock: Mock; onReport: (r: Repor
           role="timer"
           aria-live={warn ? "assertive" : "off"}
           aria-label={`${clock(left)} remaining`}
-          className={cn("rounded-md border px-3 py-1 font-mono text-lg tabular-nums", warn && "border-red-400 text-red-700 dark:text-red-300")}
+          className={cn("rounded-md border px-3 py-1 font-mono text-lg tabular-nums", warn && "border-bad/40 text-bad")}
         >
           {clock(left)}
         </div>

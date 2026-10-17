@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { MasteryTrendChart, ScoreTrendChart, StudyTimeChart } from "@/components/charts";
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { BUCKET_LABELS, PriorityFactors } from "@/components/priority-why";
 import { ReadinessPanel } from "@/components/readiness-panel";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,7 +61,7 @@ export function AnalyticsView() {
     return { data: { swot: swot.data!, behavior: behavior.data!, priorities: priorities.data! } };
   });
 
-  if (data.loading && !data.data) return <LoadingBlock rows={4} />;
+  if (data.loading && !data.data) return <PageSkeleton title="Analytics" rows={4} />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { swot, behavior, priorities } = data.data!;
   const activity = Object.entries(behavior.minutes_by_activity).sort((a, b) => b[1] - a[1]);

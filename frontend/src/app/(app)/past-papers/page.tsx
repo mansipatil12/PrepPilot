@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,7 +70,7 @@ export default function PastPapersPage() {
     router.push(`/assessments/${a.id}`);
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Past papers" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { list, stats, subjects } = data.data!;
 

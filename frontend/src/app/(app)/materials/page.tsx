@@ -4,14 +4,14 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { errorMessage, type Schemas } from "@/lib/api/client";
+import { afterMutation, errorMessage, type Schemas } from "@/lib/api/client";
 import { api } from "@/lib/api/client";
-import { useResource } from "@/lib/use-resource";
+import { pageQueries, useQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 type Material = Schemas["MaterialOut"];
@@ -138,11 +138,7 @@ function PackView({ g }: { g: Generated }) {
 }
 
 export default function MaterialsPage() {
-  const data = useResource(async () => {
-    const [materials, syllabus] = await Promise.all([api.GET("/materials"), api.GET("/syllabus")]);
-    if (materials.error || syllabus.error) return { error: materials.error ?? syllabus.error };
-    return { data: { materials: materials.data!, subjects: syllabus.data!.subjects } };
-  });
+  const data = useQuery(pageQueries.materials);
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState<string | null>(null);
 
@@ -153,6 +149,7 @@ export default function MaterialsPage() {
     setUploading(true);
     // Multipart upload goes straight through the same-origin /api proxy.
     const res = await fetch("/api/materials", { method: "POST", body: form, credentials: "same-origin" });
+    afterMutation(res);
     setUploading(false);
     if (!res.ok) {
       toast.error(errorMessage(await res.json().catch(() => undefined)));
@@ -180,7 +177,7 @@ export default function MaterialsPage() {
     void data.reload();
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Study materials" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { materials, subjects } = data.data!;
   const topicName = new Map(subjects.flatMap((s) => s.chapters.flatMap((c) => c.topics.map((t) => [t.id, t.name] as const))));

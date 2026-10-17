@@ -135,8 +135,8 @@ export function AssessmentResults({ assessment }: { assessment: Assessment }) {
                       key={o.id}
                       className={cn(
                         "rounded px-2 py-1",
-                        isCorrect && "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100",
-                        isChosen && !isCorrect && "bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-100",
+                        isCorrect && "bg-good-bg text-good",
+                        isChosen && !isCorrect && "bg-bad-bg text-bad",
                       )}
                     >
                       {o.text}

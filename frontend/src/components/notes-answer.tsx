@@ -100,7 +100,7 @@ function highlight(text: string, terms: string[]) {
     typeof p === "string" ? (
       <Fragment key={i}>{p}</Fragment>
     ) : (
-      <mark key={i} className="rounded bg-yellow-200/70 px-0.5 dark:bg-yellow-500/30">
+      <mark key={i} className="rounded bg-warn-bg px-0.5 text-ink">
         {p.m}
       </mark>
     ),

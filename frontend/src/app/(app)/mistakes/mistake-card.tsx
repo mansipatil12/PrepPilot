@@ -95,8 +95,8 @@ export function MistakeCard({ mistake, onChanged }: { mistake: Mistake; onChange
               key={o.id}
               className={cn(
                 "rounded px-2 py-1",
-                revealAnswer && isCorrect && "bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100",
-                wasYours && !isCorrect && "bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-100",
+                revealAnswer && isCorrect && "bg-good-bg text-good",
+                wasYours && !isCorrect && "bg-bad-bg text-bad",
               )}
             >
               {o.text}
@@ -108,7 +108,7 @@ export function MistakeCard({ mistake, onChanged }: { mistake: Mistake; onChange
       </ul>
 
       {retryResult && (
-        <p role="status" className={cn("text-sm font-medium", retryResult.correct ? "text-emerald-700 dark:text-emerald-300" : "text-red-700 dark:text-red-300")}>
+        <p role="status" className={cn("text-sm font-medium", retryResult.correct ? "text-good" : "text-bad")}>
           {retryResult.correct
             ? retryResult.status === "resolved"
               ? "Correct — resolved!"

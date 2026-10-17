@@ -5,22 +5,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api/client";
 import { percent } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { pageQueries, useQuery } from "@/lib/queries";
 
 export function AssessmentsView() {
   const router = useRouter();
   const [starting, setStarting] = useState<string | null>(null);
-  const data = useResource(async () => {
-    const [syllabus, assessments] = await Promise.all([api.GET("/syllabus"), api.GET("/assessments")]);
-    if (syllabus.error || assessments.error) return { error: syllabus.error ?? assessments.error };
-    return { data: { subjects: syllabus.data!.subjects, assessments: assessments.data! } };
-  });
+  const data = useQuery(pageQueries.assessments);
 
   async function start(subjectId: string) {
     setStarting(subjectId);
@@ -35,7 +31,7 @@ export function AssessmentsView() {
     router.push(`/assessments/${assessment.id}`);
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Diagnostics" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { subjects, assessments } = data.data!;
 

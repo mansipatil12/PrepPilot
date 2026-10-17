@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, type Schemas } from "@/lib/api/client";
 import { useResource } from "@/lib/use-resource";
@@ -35,7 +35,7 @@ export function MistakesView() {
     return { data: { mistakes: mistakes.data!, patterns: patterns.data!, subjects: subjects.data! } };
   });
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Mistake notebook" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { mistakes, patterns, subjects } = data.data!;
 
