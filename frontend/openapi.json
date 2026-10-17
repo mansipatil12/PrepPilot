@@ -3432,6 +3432,633 @@
           }
         }
       }
+    },
+    "/past-papers": {
+      "post": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Add Past Paper",
+        "description": "Add a question from a past paper you have. It's labelled as entered by you \u2014 the app\ncan't verify it \u2014 and keeps its year and source.",
+        "operationId": "add_past_paper_past_papers_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PastPaperIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastPaperOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "List Past Papers",
+        "operationId": "list_past_papers_past_papers_get",
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PastPaperOut"
+                  },
+                  "title": "Response List Past Papers Past Papers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/past-papers/stats": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Past Paper Stats",
+        "description": "How often each topic appears in your past-paper questions, by year.",
+        "operationId": "past_paper_stats_past_papers_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastPaperStatsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/past-papers/practice": {
+      "post": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Past Paper Practice",
+        "description": "Topic-wise practice from past-paper questions only.",
+        "operationId": "past_paper_practice_past_papers_practice_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock-tests": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "List Mocks",
+        "operationId": "list_mocks_mock_tests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MockOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Mocks Mock Tests Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Create Mock",
+        "description": "Start a timed mock test. The clock starts now.",
+        "operationId": "create_mock_mock_tests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock-tests/{assessment_id}": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Get Mock",
+        "operationId": "get_mock_mock_tests__assessment_id__get",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock-tests/{assessment_id}/submit": {
+      "post": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Submit Mock",
+        "description": "Submit (or auto-submit at time-up). Answers saved after the deadline don't count.",
+        "operationId": "submit_mock_mock_tests__assessment_id__submit_post",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mock-tests/{assessment_id}/report": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Mock Report",
+        "operationId": "mock_report_mock_tests__assessment_id__report_get",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weekly-review": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Weekly Review",
+        "description": "What happened this week (or a past week), what improved, what's still weak and what to\nchange next week. Finished weeks are frozen so history doesn't shift.",
+        "operationId": "weekly_review_weekly_review_get",
+        "parameters": [
+          {
+            "name": "week_start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Week Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weekly-goals/{week_start}": {
+      "put": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Put Goal",
+        "operationId": "put_goal_weekly_goals__week_start__put",
+        "parameters": [
+          {
+            "name": "week_start",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Week Start"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sharing": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "List Shares",
+        "description": "Sharing is off unless you create a link. Nothing is ever public or ranked.",
+        "operationId": "list_shares_sharing_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShareOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Shares Sharing Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Create Share",
+        "operationId": "create_share_sharing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareCreatedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sharing/{share_id}": {
+      "delete": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Revoke Share",
+        "operationId": "revoke_share_sharing__share_id__delete",
+        "parameters": [
+          {
+            "name": "share_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Share Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shared/{token}": {
+      "get": {
+        "tags": [
+          "exam practice"
+        ],
+        "summary": "Shared View",
+        "description": "Public, read-only view for a study partner holding the link (no login).",
+        "operationId": "shared_view_shared__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedViewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3482,6 +4109,20 @@
             ],
             "title": "Confidence",
             "description": "How sure: 1 guessing, 2 fairly sure, 3 certain."
+          },
+          "time_spent_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 36000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Spent Seconds",
+            "description": "Total seconds spent on this question so far."
           }
         },
         "type": "object",
@@ -3499,7 +4140,8 @@
           "recall",
           "checkpoint",
           "followup",
-          "rescue"
+          "rescue",
+          "mock"
         ],
         "title": "AssessmentKind"
       },
@@ -5115,6 +5757,95 @@
         ],
         "title": "GeneratedOut"
       },
+      "GoalIn": {
+        "properties": {
+          "target_minutes": {
+            "type": "integer",
+            "maximum": 10080.0,
+            "minimum": 0.0,
+            "title": "Target Minutes"
+          },
+          "focus_topic_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Focus Topic Ids"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_minutes"
+        ],
+        "title": "GoalIn"
+      },
+      "GoalOut": {
+        "properties": {
+          "target_minutes": {
+            "type": "integer",
+            "title": "Target Minutes"
+          },
+          "focus_topic_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Focus Topic Ids"
+          },
+          "focus_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Focus Topics"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_minutes",
+          "focus_topic_ids",
+          "focus_topics",
+          "note",
+          "progress"
+        ],
+        "title": "GoalOut"
+      },
       "GraphEdge": {
         "properties": {
           "prerequisite_id": {
@@ -5902,6 +6633,351 @@
         ],
         "title": "MistakeStatus"
       },
+      "MockIn": {
+        "properties": {
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "minutes": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 10.0,
+            "title": "Minutes",
+            "default": 30
+          },
+          "prefer_past_papers": {
+            "type": "boolean",
+            "title": "Prefer Past Papers",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "MockIn"
+      },
+      "MockOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssessmentKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssessmentStatus"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "answered_count": {
+            "type": "integer",
+            "title": "Answered Count"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count"
+          },
+          "correct_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct Count"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOut"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "skipped_topics": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedTopic"
+            },
+            "type": "array",
+            "title": "Skipped Topics"
+          },
+          "resumed": {
+            "type": "boolean",
+            "title": "Resumed",
+            "default": false
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan_update": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
+          },
+          "deadline_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline At"
+          },
+          "seconds_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "subject_id",
+          "started_at",
+          "submitted_at",
+          "answered_count",
+          "total_count",
+          "correct_count",
+          "questions",
+          "time_limit_seconds",
+          "deadline_at",
+          "seconds_left"
+        ],
+        "title": "MockOut"
+      },
+      "MockReportOut": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Assessment Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "answered": {
+            "type": "integer",
+            "title": "Answered"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "time_limit_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Limit Seconds"
+          },
+          "time_used_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Used Seconds"
+          },
+          "submitted_late": {
+            "type": "boolean",
+            "title": "Submitted Late"
+          },
+          "median_seconds_per_question": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds Per Question"
+          },
+          "per_topic": {
+            "items": {
+              "$ref": "#/components/schemas/TopicLine"
+            },
+            "type": "array",
+            "title": "Per Topic"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "weak_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weak Topics"
+          },
+          "timing_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Timing Issues"
+          },
+          "slow_questions": {
+            "items": {
+              "$ref": "#/components/schemas/TimingItem"
+            },
+            "type": "array",
+            "title": "Slow Questions"
+          },
+          "rushed_questions": {
+            "items": {
+              "$ref": "#/components/schemas/TimingItem"
+            },
+            "type": "array",
+            "title": "Rushed Questions"
+          },
+          "error_categories": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Error Categories"
+          },
+          "follow_ups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Follow Ups"
+          },
+          "sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Sources"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessment_id",
+          "title",
+          "score",
+          "correct",
+          "answered",
+          "total",
+          "time_limit_seconds",
+          "time_used_seconds",
+          "submitted_late",
+          "median_seconds_per_question",
+          "per_topic",
+          "strengths",
+          "weak_topics",
+          "timing_issues",
+          "slow_questions",
+          "rushed_questions",
+          "error_categories",
+          "follow_ups",
+          "sources",
+          "note"
+        ],
+        "title": "MockReportOut"
+      },
       "ModeOut": {
         "properties": {
           "mode": {
@@ -5989,6 +7065,224 @@
           "text"
         ],
         "title": "OptionOut"
+      },
+      "PastPaperIn": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "stem": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Stem"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 2,
+            "title": "Options"
+          },
+          "correct_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Correct Index"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "difficulty": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Difficulty",
+            "default": 2
+          },
+          "exam_year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 1950.0,
+            "title": "Exam Year"
+          },
+          "source_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Source Name",
+            "description": "e.g. 'CBSE Class 11 Physics'"
+          },
+          "paper_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Reference",
+            "description": "e.g. 'Q14, Set B'"
+          },
+          "question_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Format",
+            "default": "mcq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "stem",
+          "options",
+          "correct_index",
+          "exam_year",
+          "source_name"
+        ],
+        "title": "PastPaperIn"
+      },
+      "PastPaperOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_name": {
+            "type": "string",
+            "title": "Topic Name"
+          },
+          "stem": {
+            "type": "string",
+            "title": "Stem"
+          },
+          "difficulty": {
+            "type": "integer",
+            "title": "Difficulty"
+          },
+          "source": {
+            "$ref": "#/components/schemas/QuestionSource"
+          },
+          "source_label": {
+            "type": "string",
+            "title": "Source Label"
+          },
+          "exam_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Year"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "paper_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Reference"
+          },
+          "question_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Format"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "topic_id",
+          "topic_name",
+          "stem",
+          "difficulty",
+          "source",
+          "source_label",
+          "exam_year",
+          "source_name",
+          "paper_reference",
+          "question_format"
+        ],
+        "title": "PastPaperOut"
+      },
+      "PastPaperStatsOut": {
+        "properties": {
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicFrequency"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "years": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics",
+          "years",
+          "note"
+        ],
+        "title": "PastPaperStatsOut"
       },
       "PatternsOut": {
         "properties": {
@@ -6391,6 +7685,32 @@
           "changes"
         ],
         "title": "PlanVersionSummary"
+      },
+      "PracticeIn": {
+        "properties": {
+          "topic_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Topic Ids"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_ids"
+        ],
+        "title": "PracticeIn"
       },
       "PrerequisitesIn": {
         "properties": {
@@ -6964,7 +8284,8 @@
         "enum": [
           "seeded",
           "generated",
-          "verified_pyq"
+          "verified_pyq",
+          "past_paper"
         ],
         "title": "QuestionSource"
       },
@@ -8172,6 +9493,238 @@
         ],
         "title": "SetupStatus"
       },
+      "ShareCreatedOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "partner_label": {
+            "type": "string",
+            "title": "Partner Label"
+          },
+          "include_scores": {
+            "type": "boolean",
+            "title": "Include Scores"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "last_viewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Viewed At"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token",
+            "description": "Shown once. Build the link as /shared/<token>."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "partner_label",
+          "include_scores",
+          "created_at",
+          "revoked_at",
+          "last_viewed_at",
+          "token"
+        ],
+        "title": "ShareCreatedOut"
+      },
+      "ShareIn": {
+        "properties": {
+          "partner_label": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Partner Label",
+            "description": "Who it's for, e.g. 'Riya'"
+          },
+          "include_scores": {
+            "type": "boolean",
+            "title": "Include Scores",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "partner_label"
+        ],
+        "title": "ShareIn"
+      },
+      "ShareOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "partner_label": {
+            "type": "string",
+            "title": "Partner Label"
+          },
+          "include_scores": {
+            "type": "boolean",
+            "title": "Include Scores"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "last_viewed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Viewed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "partner_label",
+          "include_scores",
+          "created_at",
+          "revoked_at",
+          "last_viewed_at"
+        ],
+        "title": "ShareOut"
+      },
+      "SharedViewOut": {
+        "properties": {
+          "student": {
+            "type": "string",
+            "title": "Student"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "planned_minutes": {
+            "type": "integer",
+            "title": "Planned Minutes"
+          },
+          "completed_minutes": {
+            "type": "integer",
+            "title": "Completed Minutes"
+          },
+          "completion_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Rate"
+          },
+          "days_studied": {
+            "type": "integer",
+            "title": "Days Studied"
+          },
+          "goal_progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Progress"
+          },
+          "trend": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "scores_shared": {
+            "type": "boolean",
+            "title": "Scores Shared"
+          },
+          "assessments": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessments"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "student",
+          "week_start",
+          "planned_minutes",
+          "completed_minutes",
+          "completion_rate",
+          "days_studied",
+          "goal_progress",
+          "trend",
+          "scores_shared",
+          "assessments",
+          "note"
+        ],
+        "title": "SharedViewOut"
+      },
       "ShortfallOut": {
         "properties": {
           "subject_id": {
@@ -9066,6 +10619,29 @@
         ],
         "title": "TaskStatus"
       },
+      "TimingItem": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "topic_name": {
+            "type": "string",
+            "title": "Topic Name"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "topic_name",
+          "seconds"
+        ],
+        "title": "TimingItem"
+      },
       "TopicCount": {
         "properties": {
           "topic_id": {
@@ -9174,6 +10750,89 @@
           "name"
         ],
         "title": "TopicCreate"
+      },
+      "TopicFrequency": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_name": {
+            "type": "string",
+            "title": "Topic Name"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "by_year": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "topic_name",
+          "total",
+          "by_year"
+        ],
+        "title": "TopicFrequency"
+      },
+      "TopicLine": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_name": {
+            "type": "string",
+            "title": "Topic Name"
+          },
+          "correct": {
+            "type": "integer",
+            "title": "Correct"
+          },
+          "answered": {
+            "type": "integer",
+            "title": "Answered"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "topic_name",
+          "correct",
+          "answered",
+          "total",
+          "accuracy",
+          "seconds"
+        ],
+        "title": "TopicLine"
       },
       "TopicOut": {
         "properties": {
@@ -9815,6 +11474,160 @@
           "provenance"
         ],
         "title": "VideoCandidate"
+      },
+      "WeeklyReviewOut": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "week_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Week End"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          },
+          "frozen": {
+            "type": "boolean",
+            "title": "Frozen"
+          },
+          "planned_tasks": {
+            "type": "integer",
+            "title": "Planned Tasks"
+          },
+          "completed_tasks": {
+            "type": "integer",
+            "title": "Completed Tasks"
+          },
+          "skipped_or_missed": {
+            "type": "integer",
+            "title": "Skipped Or Missed"
+          },
+          "planned_minutes": {
+            "type": "integer",
+            "title": "Planned Minutes"
+          },
+          "completed_minutes": {
+            "type": "integer",
+            "title": "Completed Minutes"
+          },
+          "completion_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Rate"
+          },
+          "days_studied": {
+            "type": "integer",
+            "title": "Days Studied"
+          },
+          "minutes_by_day": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Minutes By Day"
+          },
+          "missed": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Missed"
+          },
+          "improved": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Improved"
+          },
+          "declined": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Declined"
+          },
+          "still_weak": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Still Weak"
+          },
+          "assessments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Assessments"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trend": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Trend"
+          },
+          "next_week": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next Week"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "week_end",
+          "finished",
+          "frozen",
+          "planned_tasks",
+          "completed_tasks",
+          "skipped_or_missed",
+          "planned_minutes",
+          "completed_minutes",
+          "completion_rate",
+          "days_studied",
+          "minutes_by_day",
+          "missed",
+          "improved",
+          "declined",
+          "still_weak",
+          "assessments",
+          "goal",
+          "trend",
+          "next_week"
+        ],
+        "title": "WeeklyReviewOut"
       },
       "WindowIn": {
         "properties": {

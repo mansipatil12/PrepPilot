@@ -11,6 +11,7 @@ from app.api.routes import (
     assessments,
     auth,
     dashboard,
+    exam_tools,
     exams,
     intelligence,
     learning,
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
         analytics,
         intelligence,
         learning,
+        exam_tools,
     ):
         app.include_router(module.router)
     return app

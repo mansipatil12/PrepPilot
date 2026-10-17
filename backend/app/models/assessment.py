@@ -21,7 +21,15 @@ from app.models.enums import AssessmentKind, AssessmentStatus, QuestionSource, s
 
 class Question(TimestampMixin, Base):
     __tablename__ = "questions"
-    __table_args__ = (CheckConstraint("difficulty BETWEEN 1 AND 3", name="difficulty_range"),)
+    __table_args__ = (
+        CheckConstraint("difficulty BETWEEN 1 AND 3", name="difficulty_range"),
+        # A past-paper label always needs its provenance (SPEC §24).
+        CheckConstraint(
+            "source NOT IN ('verified_pyq', 'past_paper') "
+            "OR (exam_year IS NOT NULL AND source_name IS NOT NULL)",
+            name="past_paper_provenance",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -36,6 +44,10 @@ class Question(TimestampMixin, Base):
     source: Mapped[QuestionSource] = mapped_column(str_enum(QuestionSource))
     # Free-form provenance, e.g. seed key, provider/model, or exam paper + year.
     source_ref: Mapped[str | None] = mapped_column(String(200))
+    # Past-paper metadata (required for verified_pyq / past_paper questions).
+    exam_year: Mapped[int | None] = mapped_column(SmallInteger)
+    source_name: Mapped[str | None] = mapped_column(String(200))  # e.g. "CBSE Class 12 Physics"
+    question_format: Mapped[str | None] = mapped_column(String(40))
 
     options: Mapped[list["AnswerOption"]] = relationship(
         back_populates="question",
@@ -81,6 +93,10 @@ class Assessment(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     correct_count: Mapped[int | None] = mapped_column(Integer)
     total_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Timed mock tests.
+    time_limit_seconds: Mapped[int | None] = mapped_column(Integer)
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_late: Mapped[bool | None] = mapped_column(Boolean)
 
     responses: Mapped[list["AssessmentResponse"]] = relationship(
         back_populates="assessment",
@@ -97,6 +113,10 @@ class AssessmentResponse(Base):
     __table_args__ = (
         UniqueConstraint("assessment_id", "question_id"),
         CheckConstraint("confidence IS NULL OR confidence BETWEEN 1 AND 3", name="confidence"),
+        CheckConstraint(
+            "time_spent_seconds IS NULL OR time_spent_seconds BETWEEN 0 AND 3600",
+            name="time_spent_range",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -115,6 +135,8 @@ class AssessmentResponse(Base):
     is_correct: Mapped[bool | None] = mapped_column(Boolean)
     # Optional "how sure are you?": 1 guessing, 2 fairly sure, 3 certain.
     confidence: Mapped[int | None] = mapped_column(SmallInteger)
+    # Seconds spent on this question (reported by the client, capped server-side).
+    time_spent_seconds: Mapped[int | None] = mapped_column(Integer)
 
     assessment: Mapped[Assessment] = relationship(back_populates="responses")
     question: Mapped[Question] = relationship()

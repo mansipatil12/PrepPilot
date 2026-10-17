@@ -24,7 +24,10 @@ class TopicStatus(StrEnum):
 class QuestionSource(StrEnum):
     SEEDED = "seeded"  # Curated bank shipped with the app.
     GENERATED = "generated"  # Produced by an LLM; never presented as a past paper question.
-    VERIFIED_PYQ = "verified_pyq"  # Verified previous-year question with source metadata.
+    VERIFIED_PYQ = "verified_pyq"  # From an authorised, verified past-paper dataset.
+    PAST_PAPER = (
+        "past_paper"  # Entered by the student from a past paper; not independently verified.
+    )
 
 
 class AssessmentKind(StrEnum):
@@ -34,6 +37,7 @@ class AssessmentKind(StrEnum):
     CHECKPOINT = "checkpoint"  # during a video learning session
     FOLLOWUP = "followup"  # after the screen-free part of a learning session
     RESCUE = "rescue"  # questions inside a short rescue session
+    MOCK = "mock"  # timed mock test
 
 
 class AssessmentStatus(StrEnum):

@@ -41,6 +41,9 @@ class AnswerIn(BaseModel):
     confidence: int | None = Field(
         default=None, ge=1, le=3, description="How sure: 1 guessing, 2 fairly sure, 3 certain."
     )
+    time_spent_seconds: int | None = Field(
+        default=None, ge=0, le=36000, description="Total seconds spent on this question so far."
+    )
 
 
 class SubmitIn(BaseModel):

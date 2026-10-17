@@ -2,7 +2,7 @@
 
 Build day: **2026-10-17**. Spec: [SPEC.md](SPEC.md) (section numbers in brackets).
 
-Today's goal: **Milestones 0–2 working end to end (P0 + P1).** Milestones 3–5 are stretch goals.
+Today's goal: **Milestones 0–2 working end to end (P0 + P1).** Milestones 3–5 were stretch goals — **all completed**.
 
 **Definition of done for each item:** the code runs, it has tests where they make sense, and it works without external API keys.
 
@@ -208,23 +208,23 @@ Today's goal: **Milestones 0–2 working end to end (P0 + P1).** Milestones 3–
 
 ---
 
-## Milestone 5 — P4 Advanced exam tools *(stretch)*
+## Milestone 5 — P4 Advanced exam tools ✅
 
-- [ ] PYQ source metadata (year, source, verified flag) [§24]
-- [ ] Timed mock test builder + attempt timing records
-- [ ] Post-test report: strengths, weak topics, timing issues, follow-ups
-- [ ] Test: generated questions never labelled as verified PYQs [§29]
-- [ ] Weekly progress summary + goal setting [§26]
-- [ ] Optional accountability sharing (private by default, no leaderboards)
-- [ ] Weekly review screen (P)
+- [x] PYQ source metadata (year, source, verified flag) [§24] *(`verified_pyq` for authorised datasets, `past_paper` for student-entered; DB constraint enforces provenance)*
+- [x] Timed mock test builder + attempt timing records
+- [x] Post-test report: strengths, weak topics, timing issues, follow-ups
+- [x] Test: generated questions never labelled as verified PYQs [§29]
+- [x] Weekly progress summary + goal setting [§26]
+- [x] Optional accountability sharing (private by default, no leaderboards)
+- [x] Weekly review screen (P)
 
 ---
 
-## Wrap-up (end of day)
+## Wrap-up (end of day) ✅
 
-- [ ] All backend tests pass (`pytest`); frontend tests pass
-- [ ] `docker compose up` brings up a working app from a clean clone
-- [ ] Seed script loads a demo student with syllabus, exams, and attempts
-- [ ] README: setup, env vars, architecture, algorithm assumptions & limitations [§29]
-- [ ] OpenAPI docs reachable at `/docs`
-- [ ] Note which milestones were completed and what's left
+- [x] All backend tests pass (`pytest`); frontend tests pass
+- [x] `docker compose up` brings up a working app *(verified with the working tree on alternate ports 3100/8100, including seeding and uploads)*
+- [x] Seed script loads a demo student with syllabus, exams, and attempts
+- [x] README: setup, env vars, architecture, algorithm assumptions & limitations [§29]
+- [x] OpenAPI docs reachable at `/docs`
+- [x] Note which milestones were completed and what's left *(README → Status and known limitations)*
