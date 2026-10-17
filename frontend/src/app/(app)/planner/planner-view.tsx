@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { PlanChanges } from "@/components/plan-changes";
 import { TaskCard } from "@/components/task-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,7 +18,11 @@ type Plan = Schemas["PlanOut"];
 type Task = Schemas["TaskOut"];
 
 export function PlannerView() {
-  const plan = useResource(() => api.GET("/study-plans/current"));
+  const plan = useResource(async () => {
+    // Mark overdue tasks as missed (and adapt) before showing the plan.
+    await api.POST("/study-plans/sync");
+    return api.GET("/study-plans/current");
+  });
   const [generating, setGenerating] = useState(false);
   const [showPast, setShowPast] = useState(false);
 
@@ -116,7 +121,11 @@ export function PlannerView() {
           <AlertDescription>{w}</AlertDescription>
         </Alert>
       ))}
-      {data.changes && <p className="text-sm text-muted-foreground">What changed: {data.changes}</p>}
+      {data.trigger !== "manual" ? (
+        <PlanChanges trigger={data.trigger} summary={data.changes} details={data.change_details ?? []} />
+      ) : (
+        data.changes && <p className="text-sm text-muted-foreground">What changed: {data.changes}</p>
+      )}
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />

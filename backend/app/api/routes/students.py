@@ -28,7 +28,7 @@ from app.schemas.student import (
     StudyBudget,
     WindowIn,
 )
-from app.services.planning import availability_config
+from app.services.planning import availability_config, on_availability_changed
 
 router = APIRouter(prefix="/students", tags=["students"])
 
@@ -118,8 +118,12 @@ def get_availability(db: DbSession, profile: RequiredProfile, today: Today) -> A
 def put_availability(
     body: AvailabilityIn, db: DbSession, profile: RequiredProfile, today: Today
 ) -> AvailabilityOut:
-    """Replace the student's budget, study windows, commitments and date exceptions."""
+    """Replace the student's budget, study windows, commitments and date exceptions.
+
+    If this changes capacity on any planned day, the plan is regenerated from that day only.
+    """
     uid = profile.user_id
+    old_config = availability_config(db, profile)
     for field in BUDGET_FIELDS:
         setattr(profile, field, getattr(body.budget, field))
     if profile.max_daily_minutes < 15:
@@ -138,5 +142,7 @@ def put_availability(
             payload=body.budget.model_dump(),
         )
     )
+    db.flush()
+    on_availability_changed(db, profile, today, old_config)
     db.commit()
     return _availability_out(db, profile, today)

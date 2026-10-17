@@ -43,7 +43,7 @@ backend/
   tests/
 frontend/
   src/app/          (auth)/login|register; (app)/dashboard|onboarding|planner|syllabus|
-                    assessments|assessments/[id]|exams|settings|account
+                    assessments|assessments/[id]|mistakes|analytics|exams|settings|account
   src/components/   app shell, auth form, provider notice, ui/ (shadcn)
   src/lib/          api client (+ generated schema.d.ts), auth context
   src/proxy.ts      optimistic redirect for signed-out visitors
@@ -148,19 +148,78 @@ All configuration comes from environment variables; see [.env.example](.env.exam
 
 All scheduling and mastery logic is deterministic Python, with no LLM involved. The pure modules are unit-tested and each one documents its rules at the top of the file.
 
-- **Mastery** ([backend/app/assessment/mastery.py](backend/app/assessment/mastery.py)) is a difficulty-weighted Beta-Bernoulli estimate with a Beta(1, 1) prior. Small samples are pulled toward 50%, so one easy correct answer can't produce "strong". Fewer than 4 graded answers marks the estimate as *provisional*. Self-ratings are stored separately and never feed into mastery. Unanswered questions count against the score but aren't used as mastery evidence.
+- **Mastery** ([backend/app/assessment/mastery.py](backend/app/assessment/mastery.py)) is a difficulty- and recency-weighted Beta-Bernoulli estimate (21-day half-life) with a Beta(1, 1) prior. Small samples are pulled toward 50%, so one easy correct answer can't produce "strong". Fewer than 4 graded answers marks the estimate as *provisional*. It also reports an uncertainty range and a trend. Self-ratings are stored separately and never feed into mastery. Unanswered questions count against the score but aren't used as mastery evidence. Each recalculation is saved as a snapshot with its method and parameters.
+- **Calibration** ([backend/app/assessment/calibration.py](backend/app/assessment/calibration.py)) compares the latest confidence reading (per-question "how sure?", or the topic self-rating) with mastery, but only once there are at least 3 graded answers.
+  - **Overconfident:** rated 4 or 5 out of 5, but mastery is below 45%. The topic is flagged for reassessment.
+  - **Underconfident:** rated 1 or 2 out of 5, but mastery is 70% or more. The app suggests a short validation check rather than extra revision.
+  - Calibration never changes mastery.
+- **Mistake notebook** ([backend/app/services/mistakes.py](backend/app/services/mistakes.py)):
+  - **Entries:** one per question answered wrong, reopened if it's answered wrong again.
+  - **Categories:** the error category is only ever set by the student.
+  - **Resolved:** only when the mistake has been reviewed *and* answered correctly at least 24 hours after the last wrong answer.
+  - **Planning:** unresolved mistakes add a mistake-review task at the start of the topic's sequence and raise the topic's priority.
+- **Adaptive loop** ([backend/app/services/planning.py](backend/app/services/planning.py)):
+  - **Versions:** every change creates a new plan version; earlier versions are left intact.
+  - **What's kept:** each new version keeps completed tasks and everything before the re-plan date, and regenerates only from that date. Finished work isn't scheduled again.
+  - **Triggers:**
+    - A quiz that meaningfully changes mastery re-plans from tomorrow.
+    - A skipped task re-plans from tomorrow.
+    - Missed tasks (detected by `POST /study-plans/sync`) re-plan from today.
+    - An availability change re-plans from the first day whose capacity changed.
+    - Completing a task never triggers a re-plan.
+  - **Explanations:** each version stores a per-topic diff with the reason, which is shown as "what changed and why".
 - **Daily capacity** ([backend/app/planning/availability.py](backend/app/planning/availability.py)) is the weekday or weekend budget (or a date exception), capped by the daily maximum, then limited by study windows minus commitments. If no windows are set, 06:00–22:00 is assumed. Breaks use window time but not study budget.
-- **Topic priority** ([backend/app/planning/priority.py](backend/app/planning/priority.py)) is a weighted sum of normalised weightage, knowledge gap, urgency, difficulty and prerequisite importance. Unknown weightage falls back to the subject's median known weightage, and the explanation says so.
+- **Topic priority** ([backend/app/planning/priority.py](backend/app/planning/priority.py)) is a weighted sum of seven normalised factors: weightage, knowledge gap, urgency, difficulty, prerequisite importance, time needed and unresolved mistakes.
+  - Each student can adjust the weights (`/students/me/scheduling-weights`).
+  - Unknown weightage falls back to the subject's median known weightage, and the explanation says so.
+  - Each plan version saves a priority snapshot for every topic: its score, factor contributions, bucket (needs attention, mastered but needs revision, can wait, may not fit) and explanation.
+- **SWOT and behaviour** ([backend/app/services/analytics.py](backend/app/services/analytics.py)) are rules-based. They're built from study events, assessments and the plan, and every observation carries its evidence. They describe study patterns only.
 - **Scheduler** ([backend/app/planning/scheduler.py](backend/app/planning/scheduler.py)):
   - The day before each exam is reserved for revision and a mock quiz.
   - Learning activities are interleaved by time pressure, switching to earliest-deadline-first when shared capacity before a deadline gets tight.
   - Prerequisites go first: a dependent topic can start once its prerequisite is half scheduled. This is relaxed close to a deadline.
   - Nothing ever exceeds the daily budget or window time. Anything that doesn't fit is reported as a shortfall by subject and topic, lowest priority first, rather than producing an impossible timetable.
 
-## Known limitations (after Milestone 1)
+- **Spaced revision** ([backend/app/planning/revision.py](backend/app/planning/revision.py)) is SM-2-style and deterministic.
+  - **Entry:** a topic joins revision when it's finished or assessed at "developing" or better.
+  - **Intervals:** the first interval is 3, 2 or 1 days for easy, medium or hard topics. After a recall attempt, the interval multiplies by the topic's "ease" if recalled, stretches ×1.2 if shaky, and resets to 1 day if forgotten.
+  - **Before exams:** due dates are pulled back to before the exam.
+  - **Forgetting risk** is about 50% on the due date and rises when overdue. It feeds into priority and readiness.
+  - **Scheduling:** revision gets its own lane in the scheduler, so new learning can't push it out.
+- **Readiness** ([backend/app/planning/readiness.py](backend/app/planning/readiness.py)) keeps three measures separate:
+  - **coverage** — share of the syllabus whose learning is finished;
+  - **mastery** — average mastery of the topics that have been assessed;
+  - **readiness** — demonstrated share of the whole syllabus, discounted for forgetting risk, with unassessed topics counted as 0.
+  - It's marked provisional when less than 60% of the syllabus has been assessed or there are fewer than 10 graded answers. It is never presented as a pass probability.
+- **Preparation risk** is rules-based, with thresholds set in `.env`. It looks at missed or skipped tasks, workload versus capacity, and how much of a subject is still weak or unassessed close to its exam.
+- **Recovery** uses the same scheduler, with trimmed sequences, a minimum share of each subject's top topics guaranteed, and two modes:
+  - **Balanced:** spreads effort across subjects.
+  - **Maximum attainable:** orders topics by importance × knowledge gap ÷ time needed.
+  - **Review first:** proposals are previewed and only applied when the student accepts them. Missed work above `BACKLOG_AUTO_REPLAN_MAX_MINUTES` becomes a backlog proposal instead of being re-planned automatically.
+- **Prerequisites:** a weak, assessed prerequisite adds a short targeted revision before the topic that depends on it, without blocking it. `/syllabus/graph` shows the dependency graph and highlights weak foundations.
+- **Video discovery** ([backend/app/resources/ranking.py](backend/app/resources/ranking.py)):
+  - **Source:** YouTube Data API v3, with search results cached for 7 days.
+  - **Ranking:** uses metadata only — relevance, duration fit, language, and subject or level mentions — with a capped popularity tiebreak.
+  - **Filtering:** shorts, live streams and irrelevant results are dropped.
+  - **Honesty:** the UI says that video contents weren't checked. Mock results have no URLs and can't be saved.
+- **Learning sessions** run in this order: the YouTube embed (`youtube-nocookie`) with checkpoint quizzes for videos over 20 minutes, a quiz after the video, screen-free work, then a follow-up quiz. Only the quizzes affect mastery.
+- **AI** is used only to generate questions and revision packs, never to schedule.
+  - **Provider:** `AnthropicLLMProvider` uses the official SDK's `beta.messages.parse` with a Pydantic schema and server-side refusal fallbacks, defaulting to `claude-opus-5-5` at medium effort.
+  - **Validation:** output is validated again before saving. Invalid questions are dropped, and generated questions are stored with source `generated`, never shown as past papers.
+  - **Fallback:** without an API key, material uploads produce a labelled rule-based extract.
 
-- **Manual regeneration:** the plan is regenerated when you press the button. Automatic re-planning after quizzes, missed tasks or availability changes is Milestone 2.
-- **Revision timing:** revision is only scheduled on the day before each exam. Spaced revision is Milestone 3.
-- **Recency:** mastery ignores how old the evidence is (Milestone 2), and multiple-choice guessing isn't modelled beyond the prior.
+## Known limitations (after Milestone 4)
+
+- **External services untested live:** the YouTube and Anthropic providers are tested against mocked transports and clients. They haven't been run against the live APIs here because no keys are configured.
+- **Scanned PDFs:** no OCR, so image-only PDFs are kept but produce no text.
+- **Video progress:** watching a video is self-reported. There's no transcript analysis or playback-event tracking.
+- **Upload storage:** files are stored on local disk (`MATERIALS_DIR`). Move them to object storage before running more than one backend instance.
+
+## Known limitations (after Milestone 2)
+
+- **Revision timing:** revision is only scheduled on the day before each exam. Spaced revision and forgetting risk are Milestone 3, and recovery modes for an infeasible plan are also Milestone 3.
+- **Guessing:** multiple-choice guessing isn't modelled beyond the prior.
+- **Missed-task detection:** missed tasks are detected when the app is opened (the frontend calls `/study-plans/sync`), not by a background job.
+- **History growth:** completed tasks are copied into each new plan version so every version is a complete snapshot. Storage grows with the number of versions.
 - **Questions:** only sample-syllabus topics have questions. Topics you add yourself are listed as "skipped" in diagnostics until question generation (Milestone 4).
 - **Providers:** the real Anthropic and YouTube providers aren't implemented yet. Selecting them falls back to mocks, and the fallback reason is shown at `/providers/status`.

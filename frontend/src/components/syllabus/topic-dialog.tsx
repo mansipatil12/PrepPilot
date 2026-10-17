@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 import { MasteryBadge } from "@/components/common";
+import { PriorityWhy } from "@/components/priority-why";
 import { RatingInput } from "@/components/rating-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -183,10 +184,26 @@ export function TopicDialog({
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium">Assessed mastery</span>
-            <div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <MasteryBadge band={topic.mastery_band} value={topic.mastery} provisional={topic.mastery_provisional} />
+              {topic.mastery_uncertainty != null && (
+                <span className="text-muted-foreground">±{Math.round(topic.mastery_uncertainty * 100)} pts</span>
+              )}
+              {topic.mastery_trend && topic.mastery_trend !== "stable" && (
+                <span className="text-muted-foreground">{topic.mastery_trend}</span>
+              )}
+              <span className="text-muted-foreground">from {topic.evidence_count} answers</span>
             </div>
+            <p className="text-sm text-muted-foreground">{topic.calibration.message}</p>
           </div>
+          {topic.priority_bucket && (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-medium">Why this priority?</summary>
+              <div className="mt-2">
+                <PriorityWhy topicId={topic.id} />
+              </div>
+            </details>
+          )}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-medium">Prerequisites (learn these first)</legend>
             <div className="max-h-40 overflow-y-auto rounded-lg border p-2">

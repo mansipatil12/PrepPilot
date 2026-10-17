@@ -1,11 +1,12 @@
 import uuid
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.assessment.mastery import MIN_CONFIDENT_EVIDENCE, Evidence, band_for, estimate_mastery
+from app.assessment.calibration import confidence_to_rating
+from app.assessment.mastery import MIN_CONFIDENT_EVIDENCE, band_for
 from app.core.errors import AppError
 from app.models import (
     Assessment,
@@ -17,7 +18,7 @@ from app.models import (
     Subject,
     Topic,
 )
-from app.models.enums import ActivityEventType, AssessmentKind, AssessmentStatus
+from app.models.enums import ActivityEventType, AssessmentKind, AssessmentStatus, ConfidenceKind
 from app.schemas.assessment import (
     AnswerIn,
     AssessmentOut,
@@ -29,7 +30,9 @@ from app.schemas.assessment import (
     SkippedTopic,
     TopicResult,
 )
-from app.services.syllabus import ensure_state
+from app.services import mastery as mastery_svc
+from app.services import mistakes as mistakes_svc
+from app.services import revision as revision_svc
 
 STRENGTH_ACCURACY = 0.75
 WEAKNESS_ACCURACY = 0.5
@@ -151,6 +154,8 @@ def _apply_answer(assessment: Assessment, answer: AnswerIn, now: datetime) -> No
         raise AppError(422, "invalid_option", "That option doesn't belong to this question")
     response.selected_option_id = answer.option_id
     response.answered_at = now if answer.option_id else None
+    if answer.confidence is not None or answer.option_id is None:
+        response.confidence = answer.confidence
 
 
 def save_answer(db: Session, assessment: Assessment, answer: AnswerIn, now: datetime) -> None:
@@ -160,31 +165,18 @@ def save_answer(db: Session, assessment: Assessment, answer: AnswerIn, now: date
     db.commit()
 
 
-def recompute_mastery(db: Session, topic_ids: set[uuid.UUID], now: datetime) -> None:
-    """Rebuild mastery for each topic from every graded answer the student has given on it."""
-    rows = db.execute(
-        select(Question.topic_id, Question.difficulty, AssessmentResponse.is_correct)
-        .join(AssessmentResponse, AssessmentResponse.question_id == Question.id)
-        .join(Assessment, Assessment.id == AssessmentResponse.assessment_id)
-        .where(
-            Question.topic_id.in_(topic_ids),
-            Assessment.status == AssessmentStatus.SUBMITTED,
-            AssessmentResponse.selected_option_id.is_not(None),
-        )
-    ).all()
-    evidence: dict[uuid.UUID, list[Evidence]] = defaultdict(list)
-    for topic_id, difficulty, correct in rows:
-        evidence[topic_id].append(Evidence(bool(correct), difficulty))
-    for topic in db.scalars(select(Topic).where(Topic.id.in_(topic_ids))):
-        est = estimate_mastery(evidence[topic.id])
-        state = ensure_state(db, topic)
-        state.mastery = est.value
-        state.evidence_count = est.evidence_count
-        if est.evidence_count:
-            state.last_assessed_at = now
+def submit(
+    db: Session,
+    assessment: Assessment,
+    answers: list[AnswerIn],
+    now: datetime,
+    today: date | None = None,
+) -> dict[uuid.UUID, tuple[float | None, float | None]]:
+    """Grade, update mastery, confidence history and the mistake notebook.
 
-
-def submit(db: Session, assessment: Assessment, answers: list[AnswerIn], now: datetime) -> None:
+    Returns {topic_id: (mastery_before, mastery_after)}. Does not commit, so the caller can run
+    the adaptive re-plan in the same transaction.
+    """
     if assessment.status != AssessmentStatus.IN_PROGRESS:
         raise AppError(409, "already_submitted", "This assessment has already been submitted")
     for answer in answers:
@@ -192,13 +184,6 @@ def submit(db: Session, assessment: Assessment, answers: list[AnswerIn], now: da
     if not any(r.selected_option_id for r in assessment.responses):
         raise AppError(422, "no_answers", "Answer at least one question before submitting")
 
-    topic_ids = {r.question.topic_id for r in assessment.responses}
-    before = {
-        s.topic_id: s.mastery
-        for s in db.scalars(
-            select(StudentTopicState).where(StudentTopicState.topic_id.in_(topic_ids))
-        )
-    }
     correct_count = 0
     for r in assessment.responses:
         correct_option = next(o.id for o in r.question.options if o.is_correct)
@@ -209,7 +194,31 @@ def submit(db: Session, assessment: Assessment, answers: list[AnswerIn], now: da
     assessment.correct_count = correct_count
     db.flush()
 
-    recompute_mastery(db, topic_ids, now)
+    topic_ids = {r.question.topic_id for r in assessment.responses}
+    changes = mastery_svc.recompute(db, topic_ids, now, trigger=f"assessment:{assessment.id}")
+
+    # Per-question "how sure?" → one confidence reading per topic (1–5 scale).
+    confidences: dict[uuid.UUID, list[int]] = defaultdict(list)
+    for r in assessment.responses:
+        if r.confidence and r.selected_option_id:
+            confidences[r.question.topic_id].append(confidence_to_rating(r.confidence))
+    for topic_id, values in confidences.items():
+        mastery_svc.record_confidence(
+            db,
+            assessment.user_id,
+            topic_id,
+            ConfidenceKind.ANSWER_CONFIDENCE,
+            round(sum(values) / len(values)),
+            now,
+            source_ref=f"assessment:{assessment.id}",
+        )
+
+    mistakes_svc.record_assessment(db, assessment, now)
+    today = today or now.date()
+    if assessment.kind == AssessmentKind.RECALL:
+        revision_svc.record_recall_assessment(db, assessment, today, now)
+    else:
+        revision_svc.enroll_learned_topics(db, topic_ids, today)
     db.add(
         StudyActivityEvent(
             user_id=assessment.user_id,
@@ -218,11 +227,13 @@ def submit(db: Session, assessment: Assessment, answers: list[AnswerIn], now: da
                 "assessment_id": str(assessment.id),
                 "correct": correct_count,
                 "total": assessment.total_count,
-                "mastery_before": {str(k): v for k, v in before.items()},
+                "mastery_before": {str(k): b for k, (b, _) in changes.items()},
+                "mastery_after": {str(k): a for k, (_, a) in changes.items()},
             },
         )
     )
-    db.commit()
+    db.flush()
+    return changes
 
 
 def assessment_out(
@@ -247,6 +258,7 @@ def assessment_out(
             stem=r.question.stem,
             options=[OptionOut(id=o.id, text=o.text) for o in r.question.options],
             selected_option_id=r.selected_option_id,
+            confidence=r.confidence,
         )
         for r in a.responses
     ]

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { PriorityBadge } from "@/components/common";
+import { PriorityWhy } from "@/components/priority-why";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ export function TaskCard({ task, onChanged }: { task: Task; onChanged: (task: Ta
   const [moving, setMoving] = useState(false);
   const [moveDate, setMoveDate] = useState(task.date);
   const [pending, setPending] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
   const done = task.status !== "pending";
 
   async function act(promise: Promise<{ data?: Task; error?: unknown }>, message: string) {
@@ -71,10 +73,15 @@ export function TaskCard({ task, onChanged }: { task: Task; onChanged: (task: Ta
           </div>
         )}
       </div>
-      <details className="mt-2 text-sm">
+      <details className="mt-2 text-sm" onToggle={(e) => setWhyOpen((e.target as HTMLDetailsElement).open)}>
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Why this, and what to aim for</summary>
         <p className="mt-1">{task.reason}</p>
         <p className="mt-1 text-muted-foreground">{task.expected_outcome}</p>
+        {whyOpen && task.topic_id && task.status === "pending" && (
+          <div className="mt-2 rounded-md bg-muted/40 p-2">
+            <PriorityWhy topicId={task.topic_id} />
+          </div>
+        )}
       </details>
       {moving && (
         <form

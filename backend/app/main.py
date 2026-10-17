@@ -7,10 +7,14 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
+    analytics,
     assessments,
     auth,
     dashboard,
     exams,
+    intelligence,
+    learning,
+    mistakes,
     planning,
     students,
     syllabus,
@@ -73,7 +77,19 @@ def create_app() -> FastAPI:
 
     register_error_handlers(app)
     app.include_router(system.router)
-    for module in (auth, students, syllabus, exams, assessments, planning, dashboard):
+    for module in (
+        auth,
+        students,
+        syllabus,
+        exams,
+        assessments,
+        mistakes,
+        planning,
+        dashboard,
+        analytics,
+        intelligence,
+        learning,
+    ):
         app.include_router(module.router)
     return app
 

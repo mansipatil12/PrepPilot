@@ -110,9 +110,16 @@ def test_task_actions_and_versions(client):
 
     skipped = client.post(f"/study-tasks/{second['id']}/skip", json={"reason": "Tired"})
     assert skipped.json()["status"] == "skipped"
+    # Skipping adapts the plan: its work moves to tomorrow onwards in a new version.
+    adapted = client.get("/study-plans/current").json()
+    assert adapted["version"] == 2 and adapted["trigger"] == "task_skipped"
+    assert adapted["replan_from"] == (TODAY + timedelta(days=1)).isoformat()
 
     again = _generate(client)
-    assert again["version"] == 2 and again["changes"]
+    assert again["version"] == 3 and again["changes"]
+    # Completed work is carried into every new version and isn't scheduled again.
+    carried = [t for d in again["days"] for t in d["tasks"] if t["status"] == "completed"]
+    assert [t["title"] for t in carried] == [first["title"]]
     # The completed task is preserved in history.
     assert client.post(f"/study-tasks/{first['id']}/skip", json={}).status_code == 409
 

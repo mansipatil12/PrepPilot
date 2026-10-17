@@ -94,7 +94,10 @@ class AssessmentResponse(Base):
     """A question within an assessment and the student's answer to it (if any yet)."""
 
     __tablename__ = "assessment_responses"
-    __table_args__ = (UniqueConstraint("assessment_id", "question_id"),)
+    __table_args__ = (
+        UniqueConstraint("assessment_id", "question_id"),
+        CheckConstraint("confidence IS NULL OR confidence BETWEEN 1 AND 3", name="confidence"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     assessment_id: Mapped[uuid.UUID] = mapped_column(
@@ -110,6 +113,8 @@ class AssessmentResponse(Base):
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Set only when the assessment is submitted.
     is_correct: Mapped[bool | None] = mapped_column(Boolean)
+    # Optional "how sure are you?": 1 guessing, 2 fairly sure, 3 certain.
+    confidence: Mapped[int | None] = mapped_column(SmallInteger)
 
     assessment: Mapped[Assessment] = relationship(back_populates="responses")
     question: Mapped[Question] = relationship()

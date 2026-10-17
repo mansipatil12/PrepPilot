@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AvailabilityEditor } from "@/components/availability-editor";
 import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
 import { ProfileForm } from "@/components/profile-form";
+import { WeightsEditor } from "@/components/weights-editor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api/client";
 import { useResource } from "@/lib/use-resource";
@@ -46,12 +47,23 @@ export function SettingsView() {
             <>
               <AvailabilityEditor />
               <p className="mt-4 text-sm text-muted-foreground">
-                After changing availability, <Link href="/planner" className="underline underline-offset-4">regenerate your plan</Link>.
+                Saving changes updates your <Link href="/planner" className="underline underline-offset-4">plan</Link>{" "}
+                automatically, from the first day that&apos;s affected.
               </p>
             </>
           ) : (
             <p className="text-muted-foreground">Save your profile first.</p>
           )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>What the planner prioritises</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WeightsEditor />
         </CardContent>
       </Card>
     </div>

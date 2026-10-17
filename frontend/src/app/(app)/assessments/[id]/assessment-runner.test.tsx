@@ -7,6 +7,7 @@ import { mockApi } from "@/test/utils";
 import { AssessmentRunner } from "./assessment-runner";
 
 const question = (n: number, selected: string | null = null) => ({
+  confidence: null,
   question_id: `q${n}`,
   position: n,
   topic_id: "t1",
@@ -49,7 +50,16 @@ describe("AssessmentRunner", () => {
 
     await userEvent.click(screen.getByLabelText(/Option B/));
     await waitFor(() => expect(calls).toHaveLength(1));
-    expect(calls[0].body).toEqual({ question_id: "q1", option_id: "q1b" });
+    expect(calls[0].body).toEqual({ question_id: "q1", option_id: "q1b", confidence: null });
+  });
+
+  it("records how sure the student is alongside the answer", async () => {
+    const { calls } = mockApi([{ method: "PUT", path: "/api/assessments/a1/answers", body: {} }]);
+    render(<AssessmentRunner assessment={ASSESSMENT} onSubmitted={() => {}} />);
+    await userEvent.click(screen.getByLabelText(/Option A/));
+    await userEvent.click(screen.getByText("Certain"));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].body).toEqual({ question_id: "q1", option_id: "q1a", confidence: 3 });
   });
 
   it("submits all chosen answers and hands back the graded result", async () => {
@@ -67,8 +77,8 @@ describe("AssessmentRunner", () => {
     const submit = calls.find((c) => c.path.endsWith("/submit"));
     expect(submit?.body).toEqual({
       answers: [
-        { question_id: "q0", option_id: "q0a" },
-        { question_id: "q1", option_id: "q1a" },
+        { question_id: "q0", option_id: "q0a", confidence: null },
+        { question_id: "q1", option_id: "q1a", confidence: null },
       ],
     });
   });

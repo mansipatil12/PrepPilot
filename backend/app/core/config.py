@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     # External providers. "mock" is always available; others need credentials.
     llm_provider: Literal["mock", "anthropic"] = "mock"
     anthropic_api_key: str | None = None
-    llm_model: str = "claude-sonnet-5-5"
+    llm_model: str = "claude-opus-5-5"
 
     video_search_provider: Literal["mock", "youtube"] = "mock"
     youtube_api_key: str | None = None
@@ -46,6 +46,23 @@ class Settings(BaseSettings):
     question_provider: Literal["seeded", "llm"] = "seeded"
 
     provider_timeout_seconds: float = 15.0
+    llm_timeout_seconds: float = 120.0
+    youtube_cache_ttl_hours: int = 168
+
+    # Uploaded study materials (SPEC §25).
+    materials_dir: str = "var/materials"
+    max_upload_mb: int = 10
+    max_generation_chars: int = 60_000
+
+    # Exam-rescue activation thresholds (SPEC §10) — any one signal recommends recovery mode.
+    recovery_overdue_tasks: int = 5  # missed/skipped tasks in the last 7 days
+    recovery_workload_ratio: float = 1.0  # required ÷ available minutes before exams
+    recovery_exam_window_days: int = 7
+    recovery_unprepared_share: float = 0.4  # weak/unassessed share of a subject in that window
+    recovery_min_coverage: float = 0.3  # each subject's top topics guaranteed in recovery plans
+    # Missed work above this is proposed as a backlog-recovery plan for review instead of
+    # being re-planned automatically (SPEC §23).
+    backlog_auto_replan_max_minutes: int = 90
 
     @field_validator("cors_origins", "trusted_proxies", mode="before")
     @classmethod

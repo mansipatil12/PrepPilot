@@ -26,7 +26,13 @@ SEQUENCES: dict[str, list[tuple[A, float]]] = {
         (A.QUIZ, 0.15),
     ],
     "maintain": [(A.ACTIVE_RECALL, 0.40), (A.PRACTICE_QUESTIONS, 0.40), (A.QUIZ, 0.20)],
+    # Recovery modes (SPEC §10): trimmed sequences that keep screen-free practice and a check.
+    "rescue_learn": [(A.READ, 0.30), (A.PRACTICE_QUESTIONS, 0.50), (A.QUIZ, 0.20)],
+    "rescue_strengthen": [(A.PRACTICE_QUESTIONS, 0.70), (A.QUIZ, 0.30)],
+    "rescue_maintain": [(A.ACTIVE_RECALL, 1.0)],
 }
+RESCUE_WORKLOAD = {"balanced": 0.7, "max_attainable": 0.6}
+PREREQ_REVISION_MINUTES = 20
 
 # Multiplier on the topic's estimated learning time.
 WORKLOAD = {
@@ -37,6 +43,8 @@ WORKLOAD = {
 }
 IN_PROGRESS_FACTOR = 0.6  # some of the work is already done
 MIN_TASK_MINUTES = 15
+MISTAKE_REVIEW_BASE = 10
+MISTAKE_REVIEW_MAX = 30
 
 TITLES = {
     A.WATCH_VIDEO: "Watch a video lesson",
@@ -57,7 +65,7 @@ OUTCOMES = {
     A.PRACTICE_QUESTIONS: "Screen-free: solve problems independently and note where you got stuck.",
     A.REVISE: "Refresh the key ideas and redo one or two problems you found hard.",
     A.QUIZ: "Measure what you've learned so the plan can adapt.",
-    A.REVIEW_MISTAKES: "Understand why each mistake happened and how to avoid it.",
+    A.REVIEW_MISTAKES: "Screen-free: rework each notebook mistake and note why it happened.",
 }
 
 
@@ -81,14 +89,52 @@ def sequence_for(band: MasteryBand) -> str:
     return "maintain"
 
 
-def build_activities(topic: TopicInput, max_task_minutes: int) -> list[PlannedActivity]:
+def build_activities(
+    topic: TopicInput,
+    max_task_minutes: int,
+    done: list[str] | tuple[str, ...] = (),
+    mode: str = "normal",
+) -> list[PlannedActivity]:
+    """The topic's remaining learning sequence.
+
+    `done` lists activity types already completed (or kept from an earlier plan version); one
+    matching activity is removed per entry, so adapting a plan doesn't repeat finished work.
+    Topics with unresolved mistakes start with a targeted mistake review (SPEC §18).
+    """
     band = band_for(topic.mastery)
     total = topic.estimated_minutes * WORKLOAD[band]
-    if topic.status == "in_progress":
-        total *= IN_PROGRESS_FACTOR
+    if topic.status == "in_progress" and not done:
+        total *= IN_PROGRESS_FACTOR  # marked in progress by hand: assume some work is done
+    sequence = sequence_for(band)
+    if mode in RESCUE_WORKLOAD:
+        total *= RESCUE_WORKLOAD[mode]
+        sequence = f"rescue_{sequence}"
 
     activities: list[PlannedActivity] = []
-    for activity_type, share in SEQUENCES[sequence_for(band)]:
+    # Weak prerequisites get a short targeted revision first (SPEC §19) — not a hard block.
+    for _prereq_id, prereq_name in topic.weak_prereqs[:2]:
+        activities.append(
+            PlannedActivity(
+                activity_type=A.REVISE,
+                minutes=min(PREREQ_REVISION_MINUTES, max_task_minutes),
+                title=f"Revise prerequisite: {prereq_name} (for {topic.name})",
+                expected_outcome=(
+                    f"Screen-free: rework the parts of {prereq_name} that {topic.name} builds on."
+                ),
+            )
+        )
+    if topic.open_mistakes:
+        minutes = min(MISTAKE_REVIEW_MAX, MISTAKE_REVIEW_BASE + 5 * topic.open_mistakes)
+        for chunk in split_minutes(minutes, max_task_minutes):
+            activities.append(
+                PlannedActivity(
+                    activity_type=A.REVIEW_MISTAKES,
+                    minutes=chunk,
+                    title=f"{TITLES[A.REVIEW_MISTAKES]}: {topic.name}",
+                    expected_outcome=OUTCOMES[A.REVIEW_MISTAKES],
+                )
+            )
+    for activity_type, share in SEQUENCES[sequence]:
         minutes = max(MIN_TASK_MINUTES, _round5(share * total))
         for chunk in split_minutes(minutes, max_task_minutes):
             activities.append(
@@ -99,6 +145,11 @@ def build_activities(topic: TopicInput, max_task_minutes: int) -> list[PlannedAc
                     expected_outcome=OUTCOMES[activity_type],
                 )
             )
+
+    for kind in done:
+        match = next((a for a in activities if a.activity_type == kind), None)
+        if match is not None:
+            activities.remove(match)
     return activities
 
 

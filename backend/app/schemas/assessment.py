@@ -32,11 +32,15 @@ class QuestionOut(BaseModel):
     stem: str
     options: list[OptionOut]
     selected_option_id: uuid.UUID | None
+    confidence: int | None = None
 
 
 class AnswerIn(BaseModel):
     question_id: uuid.UUID
     option_id: uuid.UUID | None
+    confidence: int | None = Field(
+        default=None, ge=1, le=3, description="How sure: 1 guessing, 2 fairly sure, 3 certain."
+    )
 
 
 class SubmitIn(BaseModel):
@@ -95,8 +99,18 @@ class AssessmentSummary(BaseModel):
     correct_count: int | None
 
 
+class PlanUpdate(BaseModel):
+    """Set when submitting this assessment adapted the study plan."""
+
+    version: int
+    replan_from: str | None
+    changes: str | None
+    change_details: list[dict]
+
+
 class AssessmentOut(AssessmentSummary):
     questions: list[QuestionOut]
     skipped_topics: list[SkippedTopic] = Field(default_factory=list)
     resumed: bool = False
     result: AssessmentResult | None = None
+    plan_update: PlanUpdate | None = None

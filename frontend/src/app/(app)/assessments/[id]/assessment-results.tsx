@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { MasteryBadge, SelfRating } from "@/components/common";
+import { PlanChanges } from "@/components/plan-changes";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Schemas } from "@/lib/api/client";
@@ -24,6 +25,14 @@ export function AssessmentResults({ assessment }: { assessment: Assessment }) {
           {result.answered < result.total && ` · ${result.total - result.answered} unanswered`}
         </p>
       </div>
+
+      {assessment.plan_update && (
+        <PlanChanges
+          trigger="assessment_submitted"
+          summary={assessment.plan_update.changes}
+          details={assessment.plan_update.change_details as Parameters<typeof PlanChanges>[0]["details"]}
+        />
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>

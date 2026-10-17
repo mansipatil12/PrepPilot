@@ -1,5 +1,5 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import APIRouter
 from pydantic import BaseModel
@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.api.deps import CurrentUser, DbSession, Profile, Today
+from app.assessment.calibration import CalibrationStatus
 from app.assessment.mastery import MasteryBand, band_for
 from app.models import Assessment, StudyTask
 from app.models.enums import AssessmentStatus, TopicStatus
@@ -14,6 +15,7 @@ from app.planning.priority import explain, score_topics
 from app.schemas.assessment import AssessmentSummary
 from app.schemas.planning import TaskOut
 from app.services import assessment as assessment_svc
+from app.services import mistakes as mistakes_svc
 from app.services import planning as planning_svc
 from app.services.syllabus import SyllabusIndex
 
@@ -54,6 +56,19 @@ class PlanStatus(BaseModel):
     version: int | None = None
     feasible: bool | None = None
     message: str | None = None
+    # Set when the latest version was an automatic adaptation (not a manual regenerate).
+    trigger: str | None = None
+    adapted_at: datetime | None = None
+    changes: str | None = None
+    change_details: list[dict] = []
+
+
+class CalibrationFlag(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    status: str
+    action: str
+    message: str
 
 
 class SetupStatus(BaseModel):
@@ -74,6 +89,8 @@ class DashboardOut(BaseModel):
     attention: list[AttentionTopic]
     recent_assessments: list[AssessmentSummary]
     plan: PlanStatus
+    calibration_flags: list[CalibrationFlag] = []
+    open_mistakes: int = 0
 
 
 @router.get("/dashboard", response_model=DashboardOut)
@@ -129,7 +146,7 @@ def dashboard(user: CurrentUser, db: DbSession, profile: Profile, today: Today) 
     if profile is not None:
         inp = planning_svc.build_plan_input(db, profile, today)
         open_topics = [t for t in inp.topics if t.status != TopicStatus.COMPLETED.value]
-        priorities = score_topics(open_topics, inp.exams, today)
+        priorities = score_topics(open_topics, inp.exams, today, inp.weights)
         flagged = [
             t
             for t in open_topics
@@ -152,11 +169,16 @@ def dashboard(user: CurrentUser, db: DbSession, profile: Profile, today: Today) 
 
         version = planning_svc.current_version(db, user.id)
         if version is not None:
+            adapted = version.trigger != "manual"
             plan_status = PlanStatus(
                 has_plan=True,
                 version=version.version,
                 feasible=version.summary.get("feasible"),
                 message=version.summary.get("message"),
+                trigger=version.trigger,
+                adapted_at=version.created_at if adapted else None,
+                changes=version.summary.get("changes") if adapted else None,
+                change_details=version.summary.get("change_details", []) if adapted else [],
             )
             tasks = db.scalars(
                 select(StudyTask)
@@ -165,7 +187,23 @@ def dashboard(user: CurrentUser, db: DbSession, profile: Profile, today: Today) 
             ).all()
             today_tasks = [planning_svc.task_out(t, names) for t in tasks]
 
+    flags = []
+    for t in index.topics:
+        cal = index.topic_out(t).calibration
+        if cal.status in (CalibrationStatus.OVERCONFIDENT, CalibrationStatus.UNDERCONFIDENT):
+            flags.append(
+                CalibrationFlag(
+                    topic_id=t.id,
+                    topic_name=t.name,
+                    status=cal.status,
+                    action=cal.action,
+                    message=cal.message,
+                )
+            )
+
     return DashboardOut(
+        calibration_flags=flags,
+        open_mistakes=sum(mistakes_svc.unresolved_counts(db, user.id).values()),
         today=today,
         setup=SetupStatus(
             profile=profile is not None,

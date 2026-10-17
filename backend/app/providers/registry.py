@@ -10,9 +10,10 @@ from functools import lru_cache
 from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
-from app.providers.llm import LLMProvider, MockLLMProvider
+from app.providers.llm import AnthropicLLMProvider, LLMProvider, MockLLMProvider
 from app.providers.questions import QuestionProvider, SeededQuestionProvider
 from app.providers.video_search import MockVideoSearchProvider, VideoSearchProvider
+from app.providers.youtube import YouTubeSearchProvider
 
 logger = logging.getLogger("app.providers")
 
@@ -52,29 +53,31 @@ def build_providers(settings: Settings) -> Providers:
     llm: LLMProvider = MockLLMProvider()
     llm_reason = None
     if settings.llm_provider == "anthropic":
-        llm_reason = (
-            "ANTHROPIC_API_KEY is not set"
-            if not settings.anthropic_api_key
-            else "Anthropic provider is not implemented yet (planned for Milestone 4)"
-        )
+        if settings.anthropic_api_key:
+            llm = AnthropicLLMProvider(
+                settings.anthropic_api_key, settings.llm_model, settings.llm_timeout_seconds
+            )
+        else:
+            llm_reason = "ANTHROPIC_API_KEY is not set"
     record("llm", settings.llm_provider, llm, llm_reason)
 
     # Video search
     video: VideoSearchProvider = MockVideoSearchProvider()
     video_reason = None
     if settings.video_search_provider == "youtube":
-        video_reason = (
-            "YOUTUBE_API_KEY is not set"
-            if not settings.youtube_api_key
-            else "YouTube provider is not implemented yet (planned for Milestone 4)"
-        )
+        if settings.youtube_api_key:
+            video = YouTubeSearchProvider(
+                settings.youtube_api_key, settings.provider_timeout_seconds
+            )
+        else:
+            video_reason = "YOUTUBE_API_KEY is not set"
     record("video_search", settings.video_search_provider, video, video_reason)
 
     # Questions
     questions: QuestionProvider = SeededQuestionProvider()
     q_reason = None
-    if settings.question_provider == "llm":
-        q_reason = "LLM question generation is not implemented yet (planned for Milestone 4)"
+    if settings.question_provider == "llm" and llm.is_mock:
+        q_reason = "LLM question generation needs a configured LLM provider; using the seeded bank"
     record("questions", settings.question_provider, questions, q_reason)
 
     return Providers(llm=llm, video_search=video, questions=questions, statuses=statuses)

@@ -37,6 +37,8 @@ def topic(
     prereqs=(),
     status="not_started",
     name=None,
+    open_mistakes=0,
+    weak_prereqs=(),
 ) -> TopicInput:
     return TopicInput(
         id=id,
@@ -49,6 +51,8 @@ def topic(
         mastery=mastery,
         status=status,
         prerequisite_ids=list(prereqs),
+        open_mistakes=open_mistakes,
+        weak_prereqs=list(weak_prereqs),
     )
 
 
@@ -301,3 +305,70 @@ def test_nested_deadlines_stay_feasible_when_capacity_is_shared():
     result = plan(topics, exams, cfg)
     assert result.required_minutes < result.capacity_minutes
     assert result.feasible, result.shortfalls
+
+
+# --- Milestone 2: mistakes, buckets, adapting ----------------------------------------------
+
+
+def test_repeated_mistakes_raise_priority_and_add_targeted_review():
+    with_mistakes = topic("a", open_mistakes=2)
+    without = topic("b")
+    s = score_topics([with_mistakes, without], {"phy": TODAY + timedelta(days=14)}, TODAY)
+    assert s["a"].score > s["b"].score
+    acts = build_activities(with_mistakes, 45)
+    assert acts[0].activity_type == ActivityType.REVIEW_MISTAKES
+    reason = explain(with_mistakes, s["a"], TODAY + timedelta(days=15))
+    assert "2 unresolved mistakes" in reason
+
+
+def test_buckets():
+    from app.models.enums import PriorityBucket
+    from app.planning.priority import bucket_for
+
+    topics = [
+        topic("weak_hi", weightage=20, mastery=0.2),
+        topic("strong_hi", weightage=20, mastery=0.9),
+        topic("strong_lo", weightage=2, mastery=0.9),
+        topic("easy_far", weightage=1, mastery=0.6, difficulty=1, minutes=15),
+    ]
+    s = score_topics(topics, {"phy": TODAY + timedelta(days=60)}, TODAY)
+    b = {t.id: bucket_for(t, s[t.id]) for t in topics}
+    assert b["weak_hi"] == PriorityBucket.NEEDS_ATTENTION
+    assert b["strong_hi"] == PriorityBucket.MASTERED_NEEDS_REVISION
+    assert b["strong_lo"] == PriorityBucket.DEFERRABLE
+    assert b["easy_far"] == PriorityBucket.DEFERRABLE
+    assert bucket_for(topics[0], s["weak_hi"], in_shortfall=True) == PriorityBucket.MAY_NOT_FIT
+
+
+def test_done_activities_are_not_rescheduled():
+    full = build_activities(topic("a"), 45)
+    partial = build_activities(topic("a"), 45, done=["watch_video", "read"])
+    assert len(partial) == len(full) - 2
+    assert partial[0].activity_type == ActivityType.HANDWRITTEN_NOTES
+
+
+def test_day_usage_from_kept_tasks_counts_against_capacity():
+    cfg = avail(weekday_minutes=120, weekend_minutes=120)
+    result = generate_plan(
+        PlanInput(
+            today=TODAY,
+            topics=[topic(f"t{i}") for i in range(4)],
+            exams={"phy": TODAY + timedelta(days=10)},
+            availability=cfg,
+            day_usage={TODAY: (100, 3)},
+        )
+    )
+    assert minutes_by_day(result)[TODAY] <= 20
+
+
+def test_custom_weights_change_ranking():
+    from app.planning.priority import PriorityWeights
+
+    topics = [topic("heavy", weightage=20, mastery=0.9), topic("gap", weightage=2, mastery=0.1)]
+    deadlines = {"phy": TODAY + timedelta(days=14)}
+    weightage_only = PriorityWeights(1, 0, 0, 0, 0, 0, 0)
+    gap_only = PriorityWeights(0, 1, 0, 0, 0, 0, 0)
+    s1 = score_topics(topics, deadlines, TODAY, weightage_only)
+    s2 = score_topics(topics, deadlines, TODAY, gap_only)
+    assert s1["heavy"].score > s1["gap"].score
+    assert s2["gap"].score > s2["heavy"].score

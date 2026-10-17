@@ -49,6 +49,14 @@
 }
 
 :root {
+  /* Data-viz palette (validated for colour-vision deficiency, light surface #fcfcfb). */
+  --viz-surface: #fcfcfb;
+  --viz-series-1: #2a78d6;
+  --viz-series-2: #eb6834;
+  --viz-series-3: #1baf7a;
+  --viz-neutral: #c9c8c2;
+  --viz-grid: #e7e6e1;
+  --viz-axis: #6b6a65;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -84,6 +92,13 @@
 }
 
 .dark {
+  --viz-surface: #1a1a19;
+  --viz-series-1: #3987e5;
+  --viz-series-2: #d95926;
+  --viz-series-3: #199e70;
+  --viz-neutral: #55544f;
+  --viz-grid: #2e2e2c;
+  --viz-axis: #a3a29b;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

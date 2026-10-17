@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.models.enums import ActivityType, TaskStatus
+from app.models.enums import ActivityType, PriorityBucket, TaskStatus
 
 SCREEN_FREE = {
     ActivityType.READ,
@@ -12,6 +12,7 @@ SCREEN_FREE = {
     ActivityType.ACTIVE_RECALL,
     ActivityType.PRACTICE_QUESTIONS,
     ActivityType.REVISE,
+    ActivityType.REVIEW_MISTAKES,
 }
 
 
@@ -69,6 +70,14 @@ class Feasibility(BaseModel):
     message: str
 
 
+class PlanChange(BaseModel):
+    topic_id: str
+    topic_name: str
+    before_minutes: int
+    after_minutes: int
+    reason: str
+
+
 class PlanOut(BaseModel):
     version_id: uuid.UUID
     version: int
@@ -77,8 +86,55 @@ class PlanOut(BaseModel):
     start_date: date
     end_date: date
     feasibility: Feasibility
+    replan_from: date | None = None
     changes: str | None
+    change_details: list[PlanChange] = []
     days: list[PlanDay]
+
+
+class PlanVersionSummary(BaseModel):
+    version: int
+    trigger: str
+    created_at: datetime
+    replan_from: date | None
+    feasible: bool
+    changes: str | None
+
+
+class PriorityFactorOut(BaseModel):
+    key: str
+    label: str
+    value: float
+    contribution: float
+
+
+class TopicPriorityOut(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    subject_id: uuid.UUID
+    subject_name: str
+    score: float
+    bucket: PriorityBucket
+    weightage_unknown: bool
+    explanation: str
+    factors: list[PriorityFactorOut]
+    plan_version: int
+
+
+class SchedulingWeightsIO(BaseModel):
+    weightage: float = Field(ge=0, le=1)
+    knowledge_gap: float = Field(ge=0, le=1)
+    urgency: float = Field(ge=0, le=1)
+    difficulty: float = Field(ge=0, le=1)
+    prerequisite: float = Field(ge=0, le=1)
+    time_needed: float = Field(ge=0, le=1)
+    mistakes: float = Field(ge=0, le=1)
+    forgetting_risk: float = Field(default=0.05, ge=0, le=1)
+
+
+class SchedulingWeightsOut(SchedulingWeightsIO):
+    is_default: bool
+    defaults: SchedulingWeightsIO
 
 
 class CompleteTaskIn(BaseModel):

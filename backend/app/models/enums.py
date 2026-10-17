@@ -30,6 +30,10 @@ class QuestionSource(StrEnum):
 class AssessmentKind(StrEnum):
     DIAGNOSTIC = "diagnostic"
     QUIZ = "quiz"
+    RECALL = "recall"  # spaced-revision recall quiz
+    CHECKPOINT = "checkpoint"  # during a video learning session
+    FOLLOWUP = "followup"  # after the screen-free part of a learning session
+    RESCUE = "rescue"  # questions inside a short rescue session
 
 
 class AssessmentStatus(StrEnum):
@@ -52,6 +56,7 @@ class TaskStatus(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"
     SKIPPED = "skipped"
+    MISSED = "missed"  # still pending after its day passed
 
 
 class ActivityEventType(StrEnum):
@@ -61,3 +66,64 @@ class ActivityEventType(StrEnum):
     PLAN_GENERATED = "plan_generated"
     ASSESSMENT_SUBMITTED = "assessment_submitted"
     AVAILABILITY_CHANGED = "availability_changed"
+    TASK_MISSED = "task_missed"
+    PLAN_ADAPTED = "plan_adapted"
+    REVISION_RECORDED = "revision_recorded"
+    RECOVERY_ACCEPTED = "recovery_accepted"
+    RESCUE_COMPLETED = "rescue_completed"
+
+
+class ConfidenceKind(StrEnum):
+    SELF_RATING = "self_rating"  # "how well do you understand this topic?" (1–5)
+    ANSWER_CONFIDENCE = "answer_confidence"  # derived from per-question "how sure?" (1–5)
+
+
+class MistakeStatus(StrEnum):
+    OPEN = "open"
+    REVIEWED = "reviewed"  # student has looked at it; not yet confirmed by later performance
+    RESOLVED = "resolved"  # reviewed and later answered correctly
+
+
+class ErrorCategory(StrEnum):
+    CONCEPTUAL = "conceptual"
+    FORMULA_OR_METHOD = "formula_or_method"
+    CALCULATION = "calculation"
+    MISREAD_QUESTION = "misread_question"
+    FORGOTTEN = "forgotten"
+    CARELESS = "careless"
+
+
+class MistakeEventType(StrEnum):
+    ASSESSMENT_WRONG = "assessment_wrong"
+    ASSESSMENT_CORRECT = "assessment_correct"
+    REVIEWED = "reviewed"
+    CATEGORIZED = "categorized"
+    RETRY_CORRECT = "retry_correct"
+    RETRY_WRONG = "retry_wrong"
+    RESOLVED = "resolved"
+    REOPENED = "reopened"
+
+
+class PriorityBucket(StrEnum):
+    NEEDS_ATTENTION = "needs_attention"
+    MASTERED_NEEDS_REVISION = "mastered_needs_revision"
+    DEFERRABLE = "deferrable"
+    MAY_NOT_FIT = "may_not_fit"
+
+
+class RecoveryMode(StrEnum):
+    BALANCED = "balanced"
+    MAX_ATTAINABLE = "max_attainable"
+
+
+class DecisionStatus(StrEnum):
+    PROPOSED = "proposed"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    SUPERSEDED = "superseded"
+
+
+class RiskLevel(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"

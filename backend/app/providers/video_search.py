@@ -23,6 +23,9 @@ class VideoCandidate(BaseModel):
     description: str | None = None
     duration_seconds: int | None = None
     published_at: datetime | None = None
+    language: str | None = None
+    view_count: int | None = None
+    live: bool = False
     provenance: Provenance
 
 

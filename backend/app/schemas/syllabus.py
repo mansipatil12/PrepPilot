@@ -3,8 +3,9 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.assessment.calibration import CalibrationAction, CalibrationStatus
 from app.assessment.mastery import MasteryBand
-from app.models.enums import TopicStatus
+from app.models.enums import ConfidenceKind, PriorityBucket, TopicStatus
 from app.schemas.common import LongText, Name100, Name150, Name200
 
 
@@ -59,6 +60,13 @@ class PrerequisitesIn(BaseModel):
     prerequisite_ids: list[uuid.UUID] = Field(max_length=50)
 
 
+class CalibrationOut(BaseModel):
+    status: CalibrationStatus
+    action: CalibrationAction
+    claimed: int | None
+    message: str
+
+
 class TopicOut(BaseModel):
     id: uuid.UUID
     chapter_id: uuid.UUID
@@ -79,6 +87,13 @@ class TopicOut(BaseModel):
     mastery_provisional: bool
     evidence_count: int
     last_assessed_at: datetime | None
+    mastery_uncertainty: float | None = None
+    mastery_trend: str | None = None
+    calibration: CalibrationOut
+    open_mistakes: int = 0
+    # From the current plan version's priority snapshot, if any.
+    priority_score: float | None = None
+    priority_bucket: PriorityBucket | None = None
 
 
 class ChapterOut(BaseModel):
@@ -148,3 +163,50 @@ class SampleImportOut(BaseModel):
     skipped_subjects: list[str] = Field(
         description="Subjects that already existed by name and were left unchanged."
     )
+
+
+class ConfidenceIn(BaseModel):
+    value: int = Field(ge=1, le=5)
+    kind: ConfidenceKind = ConfidenceKind.SELF_RATING
+
+
+class EvidenceOut(BaseModel):
+    answered_at: datetime | None
+    assessment_id: uuid.UUID
+    assessment_title: str
+    question: str
+    difficulty: int
+    correct: bool
+    confidence: int | None
+    weight: float
+
+
+class MasteryHistoryOut(BaseModel):
+    computed_at: datetime
+    mastery: float | None
+    evidence_count: int
+    uncertainty: float | None
+    trigger: str
+
+
+class ConfidenceHistoryOut(BaseModel):
+    recorded_at: datetime
+    kind: ConfidenceKind
+    value: int
+
+
+class MasteryDetailOut(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    mastery: float | None
+    band: MasteryBand
+    provisional: bool
+    uncertainty: float | None
+    trend: str | None
+    evidence_count: int
+    method: str
+    parameters: dict
+    calibration: CalibrationOut
+    evidence: list[EvidenceOut]
+    history: list[MasteryHistoryOut]
+    confidence_history: list[ConfidenceHistoryOut]

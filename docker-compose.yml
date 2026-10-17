@@ -25,6 +25,9 @@ services:
       CORS_ORIGINS: http://localhost:3000
       # The frontend container forwards requests from the Docker network.
       TRUSTED_PROXIES: 127.0.0.1/32,::1/128,172.16.0.0/12
+      MATERIALS_DIR: /data/materials
+    volumes:
+      - materials:/data/materials
     depends_on:
       db:
         condition: service_healthy
@@ -49,3 +52,4 @@ services:
 
 volumes:
   pgdata:
+  materials:

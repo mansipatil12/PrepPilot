@@ -9,6 +9,9 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["LLM_PROVIDER"] = "mock"
 os.environ["VIDEO_SEARCH_PROVIDER"] = "mock"
 os.environ["QUESTION_PROVIDER"] = "seeded"
+os.environ["MATERIALS_DIR"] = os.path.join(
+    os.environ.get("TMPDIR", "/tmp"), "adaptive-study-os-test-materials"
+)
 
 from collections.abc import Iterator  # noqa: E402
 from datetime import UTC, datetime  # noqa: E402

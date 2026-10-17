@@ -190,6 +190,8 @@ export interface paths {
         /**
          * Put Availability
          * @description Replace the student's budget, study windows, commitments and date exceptions.
+         *
+         *     If this changes capacity on any planned day, the plan is regenerated from that day only.
          */
         put: operations["put_availability_students_me_availability_put"];
         post?: never;
@@ -346,6 +348,46 @@ export interface paths {
         patch: operations["update_topic_topics__topic_id__patch"];
         trace?: never;
     };
+    "/topics/{topic_id}/confidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Confidence
+         * @description Record how confident the student feels about a topic (kept separate from mastery).
+         */
+        post: operations["post_confidence_topics__topic_id__confidence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics/{topic_id}/mastery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Mastery
+         * @description Assessed mastery with the evidence, calculation method, history and calibration.
+         */
+        get: operations["get_mastery_topics__topic_id__mastery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/topics/{topic_id}/prerequisites": {
         parameters: {
             query?: never;
@@ -489,8 +531,86 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit Assessment */
+        /**
+         * Submit Assessment
+         * @description Grade the assessment, update mastery and the mistake notebook, and adapt the plan if
+         *     the results meaningfully change what should be studied (from tomorrow onwards).
+         */
         post: operations["submit_assessment_assessments__assessment_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mistakes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mistakes */
+        get: operations["list_mistakes_mistakes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mistakes/patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Patterns
+         * @description Recurring difficulties: topics with several unresolved mistakes, repeats, categories.
+         */
+        get: operations["get_patterns_mistakes_patterns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mistakes/{mistake_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Mark as reviewed, optionally with your own error category and a note.
+         */
+        post: operations["review_mistakes__mistake_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mistakes/{mistake_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry */
+        post: operations["retry_mistakes__mistake_id__retry_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -508,7 +628,7 @@ export interface paths {
         put?: never;
         /**
          * Generate
-         * @description Build a new plan version from today. Earlier versions and completed tasks are kept.
+         * @description Re-plan from today. Completed tasks and earlier versions are kept.
          */
         post: operations["generate_study_plans_generate_post"];
         delete?: never;
@@ -529,6 +649,85 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versions */
+        get: operations["versions_study_plans_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/priorities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Priorities
+         * @description Every topic's priority in the current plan, with the factors behind it.
+         */
+        get: operations["priorities_priorities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics/{topic_id}/priority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Priority
+         * @description Why this topic has the priority it has.
+         */
+        get: operations["topic_priority_topics__topic_id__priority_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/me/scheduling-weights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Weights */
+        get: operations["get_weights_students_me_scheduling_weights_get"];
+        /**
+         * Put Weights
+         * @description Set how much each factor counts. Takes effect the next time the plan is built.
+         */
+        put: operations["put_weights_students_me_scheduling_weights_put"];
+        post?: never;
+        /** Reset Weights */
+        delete: operations["reset_weights_students_me_scheduling_weights_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -560,7 +759,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Skip */
+        /**
+         * Skip
+         * @description Skip a task. Its work is rescheduled from tomorrow in a new plan version.
+         */
         post: operations["skip_study_tasks__task_id__skip_post"];
         delete?: never;
         options?: never;
@@ -602,6 +804,522 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analytics/swot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Swot
+         * @description Evidence-backed strengths, weaknesses, opportunities, threats and suggestions.
+         */
+        get: operations["get_swot_analytics_swot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/behavior": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Behavior */
+        get: operations["get_behavior_analytics_behavior_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Revision
+         * @description Spaced-revision schedule: due dates, intervals and forgetting risk per topic.
+         */
+        get: operations["list_revision_revision_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/revision/{topic_id}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Recall Quiz
+         * @description Start a short recall quiz. Submitting it (POST /assessments/{id}/submit) updates the
+         *     revision schedule, mastery and mistake notebook, and re-plans from tomorrow.
+         */
+        post: operations["start_recall_quiz_revision__topic_id__quiz_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/revision/{topic_id}/self-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Self Check
+         * @description Record a self-reported recall (for topics without questions). Moves the revision date
+         *     but is never used as mastery evidence.
+         */
+        post: operations["self_check_revision__topic_id__self_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Readiness */
+        get: operations["get_readiness_readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recovery Status
+         * @description Whether recovery mode is recommended (and why), plus any pending proposal.
+         */
+        get: operations["recovery_status_study_plans_recovery_get"];
+        put?: never;
+        /**
+         * Propose Recovery
+         * @description Preview a recovery plan. Nothing changes until the student accepts it.
+         */
+        post: operations["propose_recovery_study_plans_recovery_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/recovery/{decision_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Recovery */
+        post: operations["accept_recovery_study_plans_recovery__decision_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/recovery/{decision_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Recovery */
+        post: operations["reject_recovery_study_plans_recovery__decision_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/study-plans/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync
+         * @description Mark overdue tasks as missed. Small backlogs are re-planned automatically; larger ones
+         *     produce a backlog-recovery proposal to review. Call when the app opens.
+         */
+        post: operations["sync_study_plans_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rescue-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rescue */
+        get: operations["list_rescue_rescue_sessions_get"];
+        put?: never;
+        /**
+         * Create Rescue
+         * @description A short, bounded session (e.g. 15 or 30 minutes) built from your current priorities.
+         */
+        post: operations["create_rescue_rescue_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rescue-sessions/{session_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Rescue */
+        post: operations["complete_rescue_rescue_sessions__session_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/syllabus/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Syllabus Graph
+         * @description How topics depend on each other, with weak foundations highlighted (SPEC §19).
+         */
+        get: operations["syllabus_graph_syllabus_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Resources
+         * @description Find and rank videos for a topic. Results are cached to respect API quotas.
+         */
+        get: operations["search_resources_resources_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics/{topic_id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Topic Resources */
+        get: operations["list_topic_resources_topics__topic_id__resources_get"];
+        put?: never;
+        /**
+         * Select Resource
+         * @description Attach a search result to a topic (stores the URL and metadata, never the video).
+         */
+        post: operations["select_resource_topics__topic_id__resources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/topics/{topic_id}/resources/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Resource */
+        delete: operations["remove_resource_topics__topic_id__resources__link_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Session */
+        post: operations["create_session_learning_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session */
+        get: operations["get_session_learning_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}/stages/{stage}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Stage Quiz
+         * @description Get (or create) the quiz for a checkpoint, the end of the video, or the follow-up.
+         */
+        post: operations["start_stage_quiz_learning_sessions__session_id__stages__stage__quiz_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}/submit-quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Stage Quiz
+         * @description Submit a stage quiz: scores it, updates mastery and mistakes, and adapts the plan.
+         */
+        post: operations["submit_stage_quiz_learning_sessions__session_id__submit_quiz_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}/video-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Video Complete
+         * @description Self-reported; it doesn't change mastery.
+         */
+        post: operations["video_complete_learning_sessions__session_id__video_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}/screen-free-complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Screen Free Complete */
+        post: operations["screen_free_complete_learning_sessions__session_id__screen_free_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning-sessions/{session_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Notes */
+        put: operations["save_notes_learning_sessions__session_id__notes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Materials */
+        get: operations["list_materials_materials_get"];
+        put?: never;
+        /**
+         * Upload Material
+         * @description Upload a PDF, .txt or .md file. The original is always kept, even if text can't be read.
+         */
+        post: operations["upload_material_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material */
+        get: operations["get_material_materials__material_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Material */
+        delete: operations["delete_material_materials__material_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Material */
+        get: operations["download_material_materials__material_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/materials/{material_id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate From Material
+         * @description Make revision notes, flashcards, key terms, formulas, recall prompts (and, with AI and a
+         *     linked topic, practice questions). Always labelled AI-generated or rule-based.
+         */
+        post: operations["generate_from_material_materials__material_id__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -620,12 +1338,17 @@ export interface components {
             question_id: string;
             /** Option Id */
             option_id: string | null;
+            /**
+             * Confidence
+             * @description How sure: 1 guessing, 2 fairly sure, 3 certain.
+             */
+            confidence?: number | null;
         };
         /**
          * AssessmentKind
          * @enum {string}
          */
-        AssessmentKind: "diagnostic" | "quiz";
+        AssessmentKind: "diagnostic" | "quiz" | "recall" | "checkpoint" | "followup" | "rescue";
         /** AssessmentOut */
         AssessmentOut: {
             /**
@@ -662,6 +1385,7 @@ export interface components {
              */
             resumed?: boolean;
             result?: components["schemas"]["AssessmentResult"] | null;
+            plan_update?: components["schemas"]["PlanUpdate"] | null;
         };
         /** AssessmentResult */
         AssessmentResult: {
@@ -775,6 +1499,124 @@ export interface components {
              */
             next_days: components["schemas"]["DayCapacityOut"][];
         };
+        /** BehaviorOut */
+        BehaviorOut: {
+            /** Window Days */
+            window_days: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Tasks Planned */
+            tasks_planned: number;
+            /** Tasks Completed */
+            tasks_completed: number;
+            /** Tasks Skipped */
+            tasks_skipped: number;
+            /** Tasks Missed */
+            tasks_missed: number;
+            /** Tasks Rescheduled */
+            tasks_rescheduled: number;
+            /** Completion Rate */
+            completion_rate: number | null;
+            /** Minutes Planned */
+            minutes_planned: number;
+            /** Minutes Completed */
+            minutes_completed: number;
+            /** Minutes By Activity */
+            minutes_by_activity: {
+                [key: string]: number;
+            };
+            /** Skip Rate By Activity */
+            skip_rate_by_activity: {
+                [key: string]: number;
+            };
+            /** Daily */
+            daily: components["schemas"]["DailyPoint"][];
+            /** Assessment Scores */
+            assessment_scores: components["schemas"]["ScorePoint"][];
+            /** Mastery Trend */
+            mastery_trend: components["schemas"]["MasteryPoint"][];
+        };
+        /** Body_upload_material_materials_post */
+        Body_upload_material_materials_post: {
+            /** File */
+            file: string;
+            /** Topic Id */
+            topic_id?: string | null;
+        };
+        /**
+         * CalibrationAction
+         * @enum {string}
+         */
+        CalibrationAction: "none" | "assess" | "reassess" | "validate";
+        /** CalibrationFlag */
+        CalibrationFlag: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Status */
+            status: string;
+            /** Action */
+            action: string;
+            /** Message */
+            message: string;
+        };
+        /** CalibrationOut */
+        CalibrationOut: {
+            status: components["schemas"]["CalibrationStatus"];
+            action: components["schemas"]["CalibrationAction"];
+            /** Claimed */
+            claimed: number | null;
+            /** Message */
+            message: string;
+        };
+        /**
+         * CalibrationStatus
+         * @enum {string}
+         */
+        CalibrationStatus: "not_rated" | "insufficient_evidence" | "aligned" | "overconfident" | "underconfident";
+        /** CandidateOut */
+        CandidateOut: {
+            /** Video Id */
+            video_id: string | null;
+            /** Url */
+            url: string | null;
+            /** Title */
+            title: string;
+            /** Channel */
+            channel?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Language */
+            language?: string | null;
+            /** View Count */
+            view_count?: number | null;
+            /**
+             * Live
+             * @default false
+             */
+            live?: boolean;
+            provenance: components["schemas"]["Provenance"];
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+        };
         /** ChapterCreate */
         ChapterCreate: {
             /**
@@ -855,6 +1697,41 @@ export interface components {
             /** Actual Minutes */
             actual_minutes?: number | null;
         };
+        /** ConfidenceHistoryOut */
+        ConfidenceHistoryOut: {
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            kind: components["schemas"]["ConfidenceKind"];
+            /** Value */
+            value: number;
+        };
+        /** ConfidenceIn */
+        ConfidenceIn: {
+            /** Value */
+            value: number;
+            /** @default self_rating */
+            kind?: components["schemas"]["ConfidenceKind"];
+        };
+        /**
+         * ConfidenceKind
+         * @enum {string}
+         */
+        ConfidenceKind: "self_rating" | "answer_confidence";
+        /** DailyPoint */
+        DailyPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Completed Minutes */
+            completed_minutes: number;
+        };
         /** DashboardOut */
         DashboardOut: {
             /**
@@ -874,6 +1751,16 @@ export interface components {
             /** Recent Assessments */
             recent_assessments: components["schemas"]["AssessmentSummary"][];
             plan: components["schemas"]["PlanStatus"];
+            /**
+             * Calibration Flags
+             * @default []
+             */
+            calibration_flags?: components["schemas"]["CalibrationFlag"][];
+            /**
+             * Open Mistakes
+             * @default 0
+             */
+            open_mistakes?: number;
         };
         /** DayCapacityOut */
         DayCapacityOut: {
@@ -886,6 +1773,19 @@ export interface components {
             study_minutes: number;
             /** Note */
             note?: string | null;
+        };
+        /** DeferredTopic */
+        DeferredTopic: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Minutes */
+            minutes: number;
+            /** Subject Name */
+            subject_name: string;
+            /** Exam Date */
+            exam_date: string;
         };
         /** DiagnosticCreate */
         DiagnosticCreate: {
@@ -904,6 +1804,33 @@ export interface components {
              * @default 3
              */
             questions_per_topic?: number;
+        };
+        /**
+         * ErrorCategory
+         * @enum {string}
+         */
+        ErrorCategory: "conceptual" | "formula_or_method" | "calculation" | "misread_question" | "forgotten" | "careless";
+        /** EvidenceOut */
+        EvidenceOut: {
+            /** Answered At */
+            answered_at: string | null;
+            /**
+             * Assessment Id
+             * Format: uuid
+             */
+            assessment_id: string;
+            /** Assessment Title */
+            assessment_title: string;
+            /** Question */
+            question: string;
+            /** Difficulty */
+            difficulty: number;
+            /** Correct */
+            correct: boolean;
+            /** Confidence */
+            confidence: number | null;
+            /** Weight */
+            weight: number;
         };
         /** ExamCountdown */
         ExamCountdown: {
@@ -1007,6 +1934,115 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** GenerateIn */
+        GenerateIn: {
+            /**
+             * Question Count
+             * @default 5
+             */
+            question_count?: number;
+        };
+        /** GeneratedOut */
+        GeneratedOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Provenance
+             * @description "generated" (AI) or "extractive" (rule-based, no AI)
+             */
+            provenance: string;
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string | null;
+            /** Content */
+            content: {
+                [key: string]: unknown;
+            };
+            /** Limitations */
+            limitations: string[];
+            /** Questions Saved */
+            questions_saved: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** GraphEdge */
+        GraphEdge: {
+            /**
+             * Prerequisite Id
+             * Format: uuid
+             */
+            prerequisite_id: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /**
+             * Weak
+             * @description The prerequisite is assessed as weak and the topic isn't strong.
+             */
+            weak: boolean;
+        };
+        /** GraphNode */
+        GraphNode: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Chapter Name */
+            chapter_name: string;
+            /** Status */
+            status: string;
+            /** Mastery */
+            mastery: number | null;
+            mastery_band: components["schemas"]["MasteryBand"];
+            /**
+             * Depth
+             * @description Longest chain of prerequisites leading to this topic.
+             */
+            depth: number;
+        };
+        /** GraphOut */
+        GraphOut: {
+            /** Nodes */
+            nodes: components["schemas"]["GraphNode"][];
+            /** Edges */
+            edges: components["schemas"]["GraphEdge"][];
+            /** Recommendations */
+            recommendations: components["schemas"]["GraphRecommendation"][];
+        };
+        /** GraphRecommendation */
+        GraphRecommendation: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /**
+             * Prerequisite Id
+             * Format: uuid
+             */
+            prerequisite_id: string;
+            /** Message */
+            message: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1018,6 +2054,50 @@ export interface components {
             status: string;
             /** Database */
             database: string;
+        };
+        /** LaterAccuracy */
+        LaterAccuracy: {
+            /** Answered */
+            answered: number;
+            /** Correct */
+            correct: number;
+        };
+        /** LearningSessionOut */
+        LearningSessionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Topic Description */
+            topic_description: string | null;
+            resource: components["schemas"]["ResourceOut"] | null;
+            /** Stages */
+            stages: components["schemas"]["StageOut"][];
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Video Completed At */
+            video_completed_at: string | null;
+            /** Screen Free Completed At */
+            screen_free_completed_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Note */
+            note: string;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1034,6 +2114,190 @@ export interface components {
          * @enum {string}
          */
         MasteryBand: "not_assessed" | "weak" | "developing" | "strong";
+        /** MasteryDetailOut */
+        MasteryDetailOut: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Mastery */
+            mastery: number | null;
+            band: components["schemas"]["MasteryBand"];
+            /** Provisional */
+            provisional: boolean;
+            /** Uncertainty */
+            uncertainty: number | null;
+            /** Trend */
+            trend: string | null;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Method */
+            method: string;
+            /** Parameters */
+            parameters: {
+                [key: string]: unknown;
+            };
+            calibration: components["schemas"]["CalibrationOut"];
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceOut"][];
+            /** History */
+            history: components["schemas"]["MasteryHistoryOut"][];
+            /** Confidence History */
+            confidence_history: components["schemas"]["ConfidenceHistoryOut"][];
+        };
+        /** MasteryHistoryOut */
+        MasteryHistoryOut: {
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Mastery */
+            mastery: number | null;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Uncertainty */
+            uncertainty: number | null;
+            /** Trigger */
+            trigger: string;
+        };
+        /** MasteryPoint */
+        MasteryPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Subjects */
+            subjects: {
+                [key: string]: number;
+            };
+        };
+        /** MaterialOut */
+        MaterialOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Topic Id */
+            topic_id: string | null;
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Extraction Status */
+            extraction_status: string;
+            /** Extraction Error */
+            extraction_error: string | null;
+            /** Extracted Chars */
+            extracted_chars: number;
+            /** Page Count */
+            page_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Generated */
+            generated: components["schemas"]["GeneratedOut"][];
+        };
+        /** MistakeOut */
+        MistakeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["MistakeStatus"];
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Chapter Name */
+            chapter_name: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Stem */
+            stem: string;
+            /** Difficulty */
+            difficulty: number;
+            /** Options */
+            options: components["schemas"]["OptionOut"][];
+            /** Your Answer Id */
+            your_answer_id: string | null;
+            /**
+             * Correct Option Id
+             * Format: uuid
+             */
+            correct_option_id: string;
+            /** Explanation */
+            explanation: string;
+            error_category: components["schemas"]["ErrorCategory"] | null;
+            /** Note */
+            note: string | null;
+            /** Wrong Count */
+            wrong_count: number;
+            /**
+             * First Wrong At
+             * Format: date-time
+             */
+            first_wrong_at: string;
+            /**
+             * Last Wrong At
+             * Format: date-time
+             */
+            last_wrong_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** @description Answers to other questions on this topic since the mistake. */
+            later_topic_accuracy: components["schemas"]["LaterAccuracy"] | null;
+        };
+        /**
+         * MistakeStatus
+         * @enum {string}
+         */
+        MistakeStatus: "open" | "reviewed" | "resolved";
+        /** ModeOut */
+        ModeOut: {
+            mode: components["schemas"]["RecoveryMode"];
+            /** Description */
+            description: string;
+        };
+        /** NotesIn */
+        NotesIn: {
+            /** Notes */
+            notes: string;
+        };
+        /** Observation */
+        Observation: {
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Evidence */
+            evidence: string[];
+            /** Topic Id */
+            topic_id?: string | null;
+        };
         /** OptionOut */
         OptionOut: {
             /**
@@ -1043,6 +2307,38 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /** PatternsOut */
+        PatternsOut: {
+            /** Total */
+            total: number;
+            /** Unresolved */
+            unresolved: number;
+            /** Resolved */
+            resolved: number;
+            /** Recurring Topics */
+            recurring_topics: components["schemas"]["TopicCount"][];
+            /** Repeated Questions */
+            repeated_questions: number;
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Uncategorized */
+            uncategorized: number;
+        };
+        /** PlanChange */
+        PlanChange: {
+            /** Topic Id */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Before Minutes */
+            before_minutes: number;
+            /** After Minutes */
+            after_minutes: number;
+            /** Reason */
+            reason: string;
         };
         /** PlanDay */
         PlanDay: {
@@ -1087,8 +2383,15 @@ export interface components {
              */
             end_date: string;
             feasibility: components["schemas"]["Feasibility"];
+            /** Replan From */
+            replan_from?: string | null;
             /** Changes */
             changes: string | null;
+            /**
+             * Change Details
+             * @default []
+             */
+            change_details?: components["schemas"]["PlanChange"][];
             /** Days */
             days: components["schemas"]["PlanDay"][];
         };
@@ -1102,11 +2405,74 @@ export interface components {
             feasible?: boolean | null;
             /** Message */
             message?: string | null;
+            /** Trigger */
+            trigger?: string | null;
+            /** Adapted At */
+            adapted_at?: string | null;
+            /** Changes */
+            changes?: string | null;
+            /**
+             * Change Details
+             * @default []
+             */
+            change_details?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * PlanUpdate
+         * @description Set when submitting this assessment adapted the study plan.
+         */
+        PlanUpdate: {
+            /** Version */
+            version: number;
+            /** Replan From */
+            replan_from: string | null;
+            /** Changes */
+            changes: string | null;
+            /** Change Details */
+            change_details: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** PlanVersionSummary */
+        PlanVersionSummary: {
+            /** Version */
+            version: number;
+            /** Trigger */
+            trigger: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Replan From */
+            replan_from: string | null;
+            /** Feasible */
+            feasible: boolean;
+            /** Changes */
+            changes: string | null;
         };
         /** PrerequisitesIn */
         PrerequisitesIn: {
             /** Prerequisite Ids */
             prerequisite_ids: string[];
+        };
+        /**
+         * PriorityBucket
+         * @enum {string}
+         */
+        PriorityBucket: "needs_attention" | "mastered_needs_revision" | "deferrable" | "may_not_fit";
+        /** PriorityFactorOut */
+        PriorityFactorOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /** Contribution */
+            contribution: number;
         };
         /** ProfileCreate */
         ProfileCreate: {
@@ -1231,6 +2597,11 @@ export interface components {
             /** Onboarding Completed */
             onboarding_completed?: boolean | null;
         };
+        /**
+         * Provenance
+         * @enum {string}
+         */
+        Provenance: "mock" | "seeded" | "external" | "generated";
         /** ProviderStatus */
         ProviderStatus: {
             /** Kind */
@@ -1272,6 +2643,8 @@ export interface components {
             options: components["schemas"]["OptionOut"][];
             /** Selected Option Id */
             selected_option_id: string | null;
+            /** Confidence */
+            confidence?: number | null;
         };
         /** QuestionReview */
         QuestionReview: {
@@ -1297,6 +2670,115 @@ export interface components {
          * @enum {string}
          */
         QuestionSource: "seeded" | "generated" | "verified_pyq";
+        /** ReadinessOverviewOut */
+        ReadinessOverviewOut: {
+            /** Subjects */
+            subjects: components["schemas"]["SubjectReadinessOut"][];
+            risk: components["schemas"]["RiskOut"];
+            /** Note */
+            note: string;
+        };
+        /** ReadinessPoint */
+        ReadinessPoint: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Readiness */
+            readiness: number;
+            /** Coverage */
+            coverage: number;
+        };
+        /** RecallAttemptOut */
+        RecallAttemptOut: {
+            /**
+             * Attempted At
+             * Format: date-time
+             */
+            attempted_at: string;
+            /** Source */
+            source: string;
+            /** Score */
+            score: number;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Due After
+             * Format: date
+             */
+            due_after: string;
+        };
+        /** RecoveryDecisionOut */
+        RecoveryDecisionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            mode: components["schemas"]["RecoveryMode"];
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Signals */
+            signals: components["schemas"]["Signal"][];
+            preview: components["schemas"]["RecoveryPreview"];
+        };
+        /** RecoveryIn */
+        RecoveryIn: {
+            /** @default balanced */
+            mode?: components["schemas"]["RecoveryMode"];
+        };
+        /**
+         * RecoveryMode
+         * @enum {string}
+         */
+        RecoveryMode: "balanced" | "max_attainable";
+        /** RecoveryPreview */
+        RecoveryPreview: {
+            /** Description */
+            description: string;
+            /** Feasible */
+            feasible: boolean;
+            /** Replan From */
+            replan_from: string;
+            /** Required Minutes */
+            required_minutes: number;
+            /** Capacity Minutes */
+            capacity_minutes: number;
+            /** Subjects */
+            subjects: components["schemas"]["SubjectImpact"][];
+            /** Deferred */
+            deferred: components["schemas"]["DeferredTopic"][];
+            /** Trade Offs */
+            trade_offs: string[];
+            /** Warnings */
+            warnings: string[];
+            /** Task Count */
+            task_count: number;
+        };
+        /** RecoveryStatusOut */
+        RecoveryStatusOut: {
+            /** Recommended */
+            recommended: boolean;
+            level: components["schemas"]["RiskLevel"];
+            /** Signals */
+            signals: components["schemas"]["Signal"][];
+            /** Thresholds */
+            thresholds: {
+                [key: string]: number;
+            };
+            /** Modes */
+            modes: components["schemas"]["ModeOut"][];
+            /** Pending */
+            pending: components["schemas"]["RecoveryDecisionOut"][];
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -1317,6 +2799,180 @@ export interface components {
              */
             date: string;
         };
+        /** RescueCompleteIn */
+        RescueCompleteIn: {
+            /** Helpful */
+            helpful?: boolean | null;
+            /** Items Done */
+            items_done?: number[];
+        };
+        /** RescueIn */
+        RescueIn: {
+            /**
+             * Minutes
+             * @default 15
+             */
+            minutes?: number;
+        };
+        /** RescueItem */
+        RescueItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "recall" | "mistake" | "questions";
+            /** Title */
+            title: string;
+            /** Minutes */
+            minutes: number;
+            /** Instructions */
+            instructions: string;
+            /** Topic Id */
+            topic_id?: string | null;
+            /** Mistake Id */
+            mistake_id?: string | null;
+            /** Assessment Id */
+            assessment_id?: string | null;
+        };
+        /** RescueOut */
+        RescueOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Items */
+            items: components["schemas"]["RescueItem"][];
+            /** Assessment Id */
+            assessment_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Outcome */
+            outcome: {
+                [key: string]: unknown;
+            };
+        };
+        /** ResourceOut */
+        ResourceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link Id */
+            link_id: string | null;
+            /** Provider */
+            provider: string;
+            /** Video Id */
+            video_id: string;
+            /** Url */
+            url: string;
+            /** Embed Url */
+            embed_url: string;
+            /** Title */
+            title: string;
+            /** Channel */
+            channel: string | null;
+            /** Duration Seconds */
+            duration_seconds: number | null;
+            /** Published At */
+            published_at: string | null;
+            /** Language */
+            language: string | null;
+            /** Rank Score */
+            rank_score: number | null;
+            /** Rank Reasons */
+            rank_reasons: string[];
+        };
+        /** RetryIn */
+        RetryIn: {
+            /**
+             * Option Id
+             * Format: uuid
+             */
+            option_id: string;
+        };
+        /** RetryOut */
+        RetryOut: {
+            /** Correct */
+            correct: boolean;
+            /**
+             * Correct Option Id
+             * Format: uuid
+             */
+            correct_option_id: string;
+            /** Explanation */
+            explanation: string;
+            status: components["schemas"]["MistakeStatus"];
+            /**
+             * Resolves After
+             * Format: date-time
+             * @description A correct answer after this time (with the mistake reviewed) resolves it.
+             */
+            resolves_after: string;
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /** @description Your own diagnosis of the mistake. Leave out if unsure. */
+            error_category?: components["schemas"]["ErrorCategory"] | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** RevisionOut */
+        RevisionOut: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Overdue Days */
+            overdue_days: number;
+            /** Is Due */
+            is_due: boolean;
+            /** Interval Days */
+            interval_days: number;
+            /** Ease */
+            ease: number;
+            /** Successes */
+            successes: number;
+            /** Failures */
+            failures: number;
+            /** Last Result */
+            last_result: string | null;
+            /** Forgetting Risk */
+            forgetting_risk: number | null;
+            /** Attempts */
+            attempts: components["schemas"]["RecallAttemptOut"][];
+        };
+        /**
+         * RiskLevel
+         * @enum {string}
+         */
+        RiskLevel: "low" | "medium" | "high";
+        /** RiskOut */
+        RiskOut: {
+            level: components["schemas"]["RiskLevel"];
+            /** Signals */
+            signals: components["schemas"]["Signal"][];
+            /** Recovery Recommended */
+            recovery_recommended: boolean;
+        };
         /** SampleImportOut */
         SampleImportOut: {
             /** Subjects Created */
@@ -1330,6 +2986,108 @@ export interface components {
              * @description Subjects that already existed by name and were left unchanged.
              */
             skipped_subjects: string[];
+        };
+        /** SchedulingWeightsIO */
+        SchedulingWeightsIO: {
+            /** Weightage */
+            weightage: number;
+            /** Knowledge Gap */
+            knowledge_gap: number;
+            /** Urgency */
+            urgency: number;
+            /** Difficulty */
+            difficulty: number;
+            /** Prerequisite */
+            prerequisite: number;
+            /** Time Needed */
+            time_needed: number;
+            /** Mistakes */
+            mistakes: number;
+            /**
+             * Forgetting Risk
+             * @default 0.05
+             */
+            forgetting_risk?: number;
+        };
+        /** SchedulingWeightsOut */
+        SchedulingWeightsOut: {
+            /** Weightage */
+            weightage: number;
+            /** Knowledge Gap */
+            knowledge_gap: number;
+            /** Urgency */
+            urgency: number;
+            /** Difficulty */
+            difficulty: number;
+            /** Prerequisite */
+            prerequisite: number;
+            /** Time Needed */
+            time_needed: number;
+            /** Mistakes */
+            mistakes: number;
+            /**
+             * Forgetting Risk
+             * @default 0.05
+             */
+            forgetting_risk?: number;
+            /** Is Default */
+            is_default: boolean;
+            defaults: components["schemas"]["SchedulingWeightsIO"];
+        };
+        /** ScorePoint */
+        ScorePoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Title */
+            title: string;
+            /** Score */
+            score: number;
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Provider */
+            provider: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Cached */
+            cached: boolean;
+            /** Error */
+            error: string | null;
+            /** Notice */
+            notice: string;
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /** Learning Sequence */
+            learning_sequence: string[];
+        };
+        /** SelectIn */
+        SelectIn: {
+            candidate: components["schemas"]["VideoCandidate"];
+            /** Score */
+            score?: number | null;
+            /** Reasons */
+            reasons?: string[];
+        };
+        /** SelfCheckIn */
+        SelfCheckIn: {
+            /**
+             * Recalled
+             * @description Could you recall the key ideas without notes?
+             */
+            recalled: boolean;
+        };
+        /** SessionCreate */
+        SessionCreate: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Resource Id */
+            resource_id?: string | null;
         };
         /** SessionOut */
         SessionOut: {
@@ -1392,6 +3150,20 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** Signal */
+        Signal: {
+            /** Key */
+            key: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "medium" | "high";
+            /** Message */
+            message: string;
+            /** Subject Id */
+            subject_id?: string | null;
+        };
         /** SkipTaskIn */
         SkipTaskIn: {
             /** Reason */
@@ -1406,6 +3178,39 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** StageOut */
+        StageOut: {
+            /** Stage */
+            stage: string;
+            /** Label */
+            label: string;
+            /** Kind */
+            kind: string;
+            /** At Seconds */
+            at_seconds: number | null;
+            /** Questions */
+            questions: number;
+            /** Assessment Id */
+            assessment_id: string | null;
+            /** Submitted */
+            submitted: boolean;
+            /** Score */
+            score: number | null;
+        };
+        /** StageSubmitIn */
+        StageSubmitIn: {
+            /** Stage */
+            stage: string;
+            /** Answers */
+            answers?: components["schemas"]["AnswerIn"][];
+        };
+        /** StepOut */
+        StepOut: {
+            /** Step */
+            step: string;
+            /** Done */
+            done: boolean;
         };
         /** StudentOut */
         StudentOut: {
@@ -1449,6 +3254,21 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /** SubjectImpact */
+        SubjectImpact: {
+            /** Subject Id */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Minutes Before */
+            minutes_before: number;
+            /** Minutes After */
+            minutes_after: number;
+            /** Topics Fully Covered */
+            topics_fully_covered: number;
+            /** Topics Open */
+            topics_open: number;
+        };
         /** SubjectOut */
         SubjectOut: {
             /**
@@ -1484,6 +3304,45 @@ export interface components {
             /** Next Exam Date */
             next_exam_date: string | null;
         };
+        /** SubjectReadinessOut */
+        SubjectReadinessOut: {
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Exam Date */
+            exam_date: string | null;
+            /** Days To Exam */
+            days_to_exam: number | null;
+            /**
+             * Coverage
+             * @description Share of the syllabus (by weight) with learning done.
+             */
+            coverage: number;
+            /**
+             * Mastery
+             * @description Average assessed mastery of assessed topics.
+             */
+            mastery: number | null;
+            /**
+             * Readiness
+             * @description Demonstrated share of the syllabus. Not a probability of passing.
+             */
+            readiness: number;
+            /** Assessed Share */
+            assessed_share: number;
+            /** Provisional */
+            provisional: boolean;
+            /** Evidence */
+            evidence: string[];
+            /** Limitations */
+            limitations: string[];
+            /** Trend */
+            trend: components["schemas"]["ReadinessPoint"][];
+        };
         /** SubjectSummary */
         SubjectSummary: {
             /**
@@ -1508,10 +3367,41 @@ export interface components {
             /** Answers */
             answers?: components["schemas"]["AnswerIn"][];
         };
+        /** SwotOut */
+        SwotOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Strengths */
+            strengths: components["schemas"]["Observation"][];
+            /** Weaknesses */
+            weaknesses: components["schemas"]["Observation"][];
+            /** Opportunities */
+            opportunities: components["schemas"]["Observation"][];
+            /** Threats */
+            threats: components["schemas"]["Observation"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["Observation"][];
+            /** Note */
+            note: string;
+        };
         /** SyllabusOut */
         SyllabusOut: {
             /** Subjects */
             subjects: components["schemas"]["SubjectOut"][];
+        };
+        /** SyncOut */
+        SyncOut: {
+            adapted?: components["schemas"]["PlanOut"] | null;
+            /**
+             * Missed Minutes
+             * @default 0
+             */
+            missed_minutes?: number;
+            /** @description Set when too much work was missed to re-plan automatically: review it. */
+            backlog?: components["schemas"]["RecoveryDecisionOut"] | null;
         };
         /** TaskOut */
         TaskOut: {
@@ -1563,7 +3453,19 @@ export interface components {
          * TaskStatus
          * @enum {string}
          */
-        TaskStatus: "pending" | "completed" | "skipped";
+        TaskStatus: "pending" | "completed" | "skipped" | "missed";
+        /** TopicCount */
+        TopicCount: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Unresolved */
+            unresolved: number;
+        };
         /** TopicCreate */
         TopicCreate: {
             /**
@@ -1640,6 +3542,47 @@ export interface components {
             evidence_count: number;
             /** Last Assessed At */
             last_assessed_at: string | null;
+            /** Mastery Uncertainty */
+            mastery_uncertainty?: number | null;
+            /** Mastery Trend */
+            mastery_trend?: string | null;
+            calibration: components["schemas"]["CalibrationOut"];
+            /**
+             * Open Mistakes
+             * @default 0
+             */
+            open_mistakes?: number;
+            /** Priority Score */
+            priority_score?: number | null;
+            priority_bucket?: components["schemas"]["PriorityBucket"] | null;
+        };
+        /** TopicPriorityOut */
+        TopicPriorityOut: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Score */
+            score: number;
+            bucket: components["schemas"]["PriorityBucket"];
+            /** Weightage Unknown */
+            weightage_unknown: boolean;
+            /** Explanation */
+            explanation: string;
+            /** Factors */
+            factors: components["schemas"]["PriorityFactorOut"][];
+            /** Plan Version */
+            plan_version: number;
         };
         /** TopicResult */
         TopicResult: {
@@ -1723,6 +3666,33 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VideoCandidate */
+        VideoCandidate: {
+            /** Video Id */
+            video_id: string | null;
+            /** Url */
+            url: string | null;
+            /** Title */
+            title: string;
+            /** Channel */
+            channel?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Language */
+            language?: string | null;
+            /** View Count */
+            view_count?: number | null;
+            /**
+             * Live
+             * @default false
+             */
+            live?: boolean;
+            provenance: components["schemas"]["Provenance"];
         };
         /** WindowIn */
         WindowIn: {
@@ -2465,6 +4435,72 @@ export interface operations {
             };
         };
     };
+    post_confidence_topics__topic_id__confidence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfidenceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mastery_topics__topic_id__mastery_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasteryDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_prerequisites_topics__topic_id__prerequisites_put: {
         parameters: {
             query?: never;
@@ -2822,6 +4858,129 @@ export interface operations {
             };
         };
     };
+    list_mistakes_mistakes_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["MistakeStatus"] | null;
+                topic_id?: string | null;
+                subject_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_patterns_mistakes_patterns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatternsOut"];
+                };
+            };
+        };
+    };
+    review_mistakes__mistake_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mistake_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MistakeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_mistakes__mistake_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mistake_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_study_plans_generate_post: {
         parameters: {
             query?: never;
@@ -2871,6 +5030,159 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    versions_study_plans_versions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanVersionSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    priorities_priorities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPriorityOut"][];
+                };
+            };
+        };
+    };
+    topic_priority_topics__topic_id__priority_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicPriorityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_weights_students_me_scheduling_weights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulingWeightsOut"];
+                };
+            };
+        };
+    };
+    put_weights_students_me_scheduling_weights_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchedulingWeightsIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulingWeightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_weights_students_me_scheduling_weights_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2995,6 +5307,938 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+        };
+    };
+    get_swot_analytics_swot_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwotOut"];
+                };
+            };
+        };
+    };
+    get_behavior_analytics_behavior_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BehaviorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_revision_revision_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionOut"][];
+                };
+            };
+        };
+    };
+    start_recall_quiz_revision__topic_id__quiz_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    self_check_revision__topic_id__self_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readiness_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessOverviewOut"];
+                };
+            };
+        };
+    };
+    recovery_status_study_plans_recovery_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryStatusOut"];
+                };
+            };
+        };
+    };
+    propose_recovery_study_plans_recovery_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_recovery_study_plans_recovery__decision_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_recovery_study_plans_recovery__decision_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_study_plans_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncOut"];
+                };
+            };
+        };
+    };
+    list_rescue_rescue_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescueOut"][];
+                };
+            };
+        };
+    };
+    create_rescue_rescue_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescueIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_rescue_rescue_sessions__session_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescueCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    syllabus_graph_syllabus_graph_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GraphOut"];
+                };
+            };
+        };
+    };
+    search_resources_resources_search_get: {
+        parameters: {
+            query: {
+                topic_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_topic_resources_topics__topic_id__resources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    select_resource_topics__topic_id__resources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_resource_topics__topic_id__resources__link_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_session_learning_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_learning_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_stage_quiz_learning_sessions__session_id__stages__stage__quiz_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                stage: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_stage_quiz_learning_sessions__session_id__submit_quiz_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    video_complete_learning_sessions__session_id__video_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    screen_free_complete_learning_sessions__session_id__screen_free_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_notes_learning_sessions__session_id__notes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_materials_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"][];
+                };
+            };
+        };
+    };
+    upload_material_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_material_materials_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_materials__material_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_material_materials__material_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_material_materials__material_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_from_material_materials__material_id__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -28,6 +28,7 @@ Algorithm
    are the lowest-priority topics.
 """
 
+import math
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -52,6 +53,28 @@ class PlanInput:
     availability: AvailabilityConfig
     subject_names: dict[str, str] = field(default_factory=dict)
     weights: PriorityWeights = field(default_factory=PriorityWeights)
+    # For adapting an existing plan: activity types already done per topic, and study minutes /
+    # task counts already used on days the new schedule covers (kept, completed tasks).
+    done_activities: dict[str, list[str]] = field(default_factory=dict)
+    day_usage: dict[date, tuple[int, int]] = field(default_factory=dict)
+    # Spaced-revision sessions, placed in their own lane before new learning (SPEC §17).
+    revisions: list["RevisionItem"] = field(default_factory=list)
+    # "normal", or a recovery mode: "balanced" | "max_attainable" (SPEC §10).
+    mode: str = "normal"
+    # Recovery modes: share of each subject's topics (highest priority first) that must be
+    # covered before lower-value work elsewhere, so no subject is abandoned.
+    min_coverage: float = 0.0
+
+
+@dataclass(frozen=True)
+class RevisionItem:
+    topic_id: str
+    subject_id: str
+    topic_name: str
+    due: date
+    minutes: int
+    forgetting_risk: float
+    priority_score: float = 0.5
 
 
 @dataclass
@@ -101,6 +124,13 @@ class _Chain:
     reason: str
     next_index: int = 0
     placed_today: int = 0
+    core: bool = False  # recovery modes: part of the subject's minimum coverage
+
+    @property
+    def gain_per_minute(self) -> float:
+        """Expected improvement per minute: importance × knowledge gap ÷ time still needed."""
+        f = self.priority.factors
+        return f["weightage"] * f["knowledge_gap"] / max(1, self.remaining_minutes)
 
     @property
     def done(self) -> bool:
@@ -146,13 +176,21 @@ def generate_plan(inp: PlanInput) -> PlanResult:
     for t in topics:
         chain = _Chain(
             topic=t,
-            activities=build_activities(t, max_task),
+            activities=build_activities(
+                t, max_task, inp.done_activities.get(t.id, ()), mode=inp.mode
+            ),
             priority=priorities[t.id],
             reason=explain(t, priorities[t.id], upcoming[t.subject_id]),
         )
         chains_by_subject.setdefault(t.subject_id, []).append(chain)
+    recovery = inp.mode != "normal"
     for chains in chains_by_subject.values():
         chains.sort(key=lambda c: (-c.priority.score, c.topic.name))
+        if recovery and inp.min_coverage > 0:
+            for c in chains[: math.ceil(inp.min_coverage * len(chains))]:
+                c.core = True
+        if inp.mode == "max_attainable":
+            chains.sort(key=lambda c: (not c.core, -c.gain_per_minute, c.topic.name))
     chain_by_topic = {c.topic.id: c for cs in chains_by_subject.values() for c in cs}
 
     required = sum(c.remaining_minutes for cs in chains_by_subject.values() for c in cs)
@@ -164,11 +202,19 @@ def generate_plan(inp: PlanInput) -> PlanResult:
     reserved: dict[date, int] = {}
     for rd in revision_day.values():
         reserved[rd] = reserved.get(rd, 0) + REVISION_RESERVED_MINUTES
+    pending_revisions = sorted(
+        (r for r in inp.revisions if r.subject_id in last_study_day),
+        key=lambda r: (r.due, -r.forgetting_risk, r.topic_name),
+    )
+    for r in pending_revisions:
+        on = max(r.due, today)
+        reserved[on] = reserved.get(on, 0) + r.minutes
     learning_capacity: dict[date, int] = {}
     d = today
     while d <= end:
         cap = day_capacity(inp.availability, d).study_minutes
-        learning_capacity[d] = max(0, cap - reserved.get(d, 0))
+        used = inp.day_usage.get(d, (0, 0))[0]
+        learning_capacity[d] = max(0, cap - reserved.get(d, 0) - used)
         d += timedelta(days=1)
     slack_guard = 2 * max_task
 
@@ -183,15 +229,22 @@ def generate_plan(inp: PlanInput) -> PlanResult:
             )
             if today_left + future - cumulative <= slack_guard:
                 return by_deadline[0]
+        if inp.mode == "max_attainable":
+            return max(candidates, key=lambda s: _best_gain(chains_by_subject[s]))
         return max(
             candidates, key=lambda s: _pressure(chains_by_subject[s], learning_deadline[s], day)
         )
 
     day = today
     while day <= end:
-        placer = _DayPlacer(
-            day, DayLoad(day_capacity(inp.availability, day), inp.availability.break_minutes), tasks
+        used_minutes, used_count = inp.day_usage.get(day, (0, 0))
+        day_load = DayLoad(
+            day_capacity(inp.availability, day),
+            inp.availability.break_minutes,
+            used_minutes=used_minutes,
+            task_count=used_count,
         )
+        placer = _DayPlacer(day, day_load, tasks)
         load = placer.load
         place = placer.place
         capacity_total += load.capacity.study_minutes
@@ -210,21 +263,52 @@ def generate_plan(inp: PlanInput) -> PlanResult:
                 place,
             )
 
-        # 2) Learning activities, one at a time.
+        # 2) Spaced revision due today (or overdue), in its own lane so new learning can't
+        #    displace it. Anything that doesn't fit rolls to the next day before the exam.
+        for r in list(pending_revisions):
+            if r.due > day or day > last_study_day[r.subject_id]:
+                continue
+            placed = place(
+                {
+                    "subject_id": r.subject_id,
+                    "topic_id": r.topic_id,
+                    "activity_type": ActivityType.ACTIVE_RECALL,
+                    "title": f"Spaced revision: {r.topic_name}",
+                    "priority_score": r.priority_score,
+                    "reason": (
+                        f"Due for spaced revision (forgetting risk {r.forgetting_risk:.0%}). "
+                        "Recalling it now keeps it from fading before the exam."
+                    ),
+                    "expected_outcome": (
+                        "Screen-free: write what you remember, then take the short recall quiz."
+                    ),
+                },
+                r.minutes,
+            )
+            if placed:
+                pending_revisions.remove(r)
+
+        # 3) Learning activities, one at a time. In recovery modes, each subject's core
+        #    (minimum-coverage) topics go first; then everything else.
         blocked_subjects: set[str] = set()
+        core_only = recovery and inp.min_coverage > 0
         while True:
             candidates = [
                 sid
                 for sid, chains in chains_by_subject.items()
                 if sid not in blocked_subjects
                 and learning_deadline[sid] >= day
-                and any(not c.done for c in chains)
+                and any(not c.done and (c.core or not core_only) for c in chains)
             ]
+            if not candidates and core_only:
+                core_only, blocked_subjects = False, set()
+                continue
             if not candidates or load.remaining < 5:
                 break
             sid = choose_subject(candidates, day, load.remaining)
             urgent = (learning_deadline[sid] - day).days < URGENT_DAYS
-            chain = _next_chain(chains_by_subject[sid], chain_by_topic, urgent)
+            pool = [c for c in chains_by_subject[sid] if c.core or not core_only]
+            chain = _next_chain(pool, chain_by_topic, urgent)
             if chain is None:
                 blocked_subjects.add(sid)
                 continue
@@ -265,6 +349,11 @@ def generate_plan(inp: PlanInput) -> PlanResult:
                 )
             )
     shortfalls.sort(key=lambda s: s.exam_date)
+    for r in pending_revisions:
+        warnings.append(
+            f"Spaced revision of {r.topic_name} couldn't fit before its exam with your current "
+            "study time."
+        )
 
     return PlanResult(
         start_date=today,
@@ -296,6 +385,10 @@ class _DayPlacer:
         )
         self.sequence += 1
         return True
+
+
+def _best_gain(chains: list[_Chain]) -> float:
+    return max((c.gain_per_minute for c in chains if not c.done), default=0.0)
 
 
 def _pressure(chains: list[_Chain], deadline: date, day: date) -> float:

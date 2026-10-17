@@ -12,13 +12,26 @@ import { cn } from "@/lib/utils";
 
 type Assessment = Schemas["AssessmentOut"];
 
+const CONFIDENCE: [number, string][] = [
+  [1, "Guessing"],
+  [2, "Fairly sure"],
+  [3, "Certain"],
+];
+
 /** One question at a time. Each answer is saved immediately so the student can resume later. */
+type Answer = { question_id: string; option_id: string | null; confidence: number | null };
+
 export function AssessmentRunner({
   assessment,
   onSubmitted,
+  submit: customSubmit,
+  compact = false,
 }: {
   assessment: Assessment;
   onSubmitted: (a: Assessment) => void;
+  /** Override how answers are submitted (e.g. a learning-session stage quiz). */
+  submit?: (answers: Answer[]) => Promise<{ data?: Assessment; error?: unknown }>;
+  compact?: boolean;
 }) {
   const [index, setIndex] = useState(() => {
     const firstUnanswered = assessment.questions.findIndex((q) => !q.selected_option_id);
@@ -27,33 +40,51 @@ export function AssessmentRunner({
   const [answers, setAnswers] = useState<Record<string, string | null>>(() =>
     Object.fromEntries(assessment.questions.map((q) => [q.question_id, q.selected_option_id ?? null])),
   );
+  const [confidence, setConfidence] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(assessment.questions.map((q) => [q.question_id, q.confidence ?? null])),
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const question = assessment.questions[index];
   const answered = Object.values(answers).filter(Boolean).length;
   const total = assessment.questions.length;
 
-  async function choose(optionId: string) {
-    setAnswers((a) => ({ ...a, [question.question_id]: optionId }));
+  async function save(optionId: string | null, sure: number | null) {
     const { error } = await api.PUT("/assessments/{assessment_id}/answers", {
       params: { path: { assessment_id: assessment.id } },
-      body: { question_id: question.question_id, option_id: optionId },
+      body: { question_id: question.question_id, option_id: optionId, confidence: sure },
     });
     if (error) toast.error(`Answer not saved: ${errorMessage(error)}`);
+  }
+
+  async function choose(optionId: string) {
+    setAnswers((a) => ({ ...a, [question.question_id]: optionId }));
+    await save(optionId, confidence[question.question_id]);
+  }
+
+  async function chooseConfidence(sure: number) {
+    setConfidence((c) => ({ ...c, [question.question_id]: sure }));
+    const optionId = answers[question.question_id];
+    if (optionId) await save(optionId, sure);
   }
 
   async function submit() {
     const unanswered = total - answered;
     if (unanswered > 0 && !window.confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return;
     setSubmitting(true);
-    const { data, error } = await api.POST("/assessments/{assessment_id}/submit", {
-      params: { path: { assessment_id: assessment.id } },
-      body: {
-        answers: Object.entries(answers)
-          .filter(([, option]) => option)
-          .map(([question_id, option_id]) => ({ question_id, option_id })),
-      },
-    });
+    const chosen: Answer[] = Object.entries(answers)
+      .filter(([, option]) => option)
+      .map(([question_id, option_id]) => ({
+        question_id,
+        option_id,
+        confidence: confidence[question_id] ?? null,
+      }));
+    const { data, error } = customSubmit
+      ? await customSubmit(chosen)
+      : await api.POST("/assessments/{assessment_id}/submit", {
+          params: { path: { assessment_id: assessment.id } },
+          body: { answers: chosen },
+        });
     setSubmitting(false);
     if (error || !data) {
       toast.error(errorMessage(error));
@@ -63,9 +94,9 @@ export function AssessmentRunner({
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className={cn("flex flex-col gap-6", !compact && "mx-auto max-w-2xl")}>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{assessment.title}</h1>
+        <h1 className={cn("font-semibold tracking-tight", compact ? "text-lg" : "text-2xl")}>{assessment.title}</h1>
         {assessment.resumed && <p className="text-sm text-muted-foreground">Resuming where you left off.</p>}
         {(assessment.skipped_topics?.length ?? 0) > 0 && (
           <p className="text-sm text-muted-foreground">
@@ -112,6 +143,33 @@ export function AssessmentRunner({
                   <span className="mr-2 font-medium">{String.fromCharCode(65 + i)}.</span>
                   {o.text}
                 </span>
+              </label>
+            );
+          })}
+        </fieldset>
+        <fieldset className="flex flex-wrap items-center gap-2 border-t pt-3">
+          <legend className="sr-only">How sure are you? (optional)</legend>
+          <span className="text-sm text-muted-foreground" aria-hidden>
+            How sure are you? (optional)
+          </span>
+          {CONFIDENCE.map(([value, label]) => {
+            const checked = confidence[question.question_id] === value;
+            return (
+              <label
+                key={value}
+                className={cn(
+                  "cursor-pointer rounded-full border px-3 py-1 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                  checked ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
+                )}
+              >
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name={`sure-${question.question_id}`}
+                  checked={checked}
+                  onChange={() => chooseConfidence(value)}
+                />
+                {label}
               </label>
             );
           })}

@@ -7,12 +7,16 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.assessment.mastery import MIN_CONFIDENT_EVIDENCE, band_for
+from app.assessment.calibration import calibrate
+from app.assessment.mastery import MIN_CONFIDENT_EVIDENCE, MasteryEstimate, band_for
 from app.core.errors import AppError
 from app.models import (
     AnswerOption,
     Chapter,
     Exam,
+    MasterySnapshot,
+    PlanVersion,
+    PrioritySnapshot,
     Question,
     StudentTopicState,
     Subject,
@@ -22,6 +26,7 @@ from app.models import (
 from app.models.enums import QuestionSource
 from app.providers.questions import QuestionProvider
 from app.schemas.syllabus import (
+    CalibrationOut,
     ChapterOut,
     ExamOut,
     SampleImportOut,
@@ -55,9 +60,19 @@ def _topic_out(
     state: StudentTopicState | None,
     prereqs: list[uuid.UUID],
     question_count: int,
+    extras: dict,
 ) -> TopicOut:
     mastery = state.mastery if state else None
     evidence = state.evidence_count if state else 0
+    estimate = MasteryEstimate(
+        value=mastery,
+        evidence_count=evidence,
+        band=band_for(mastery),
+        provisional=evidence < MIN_CONFIDENT_EVIDENCE,
+    )
+    calibration = calibrate(extras.get("claimed"), estimate)
+    snapshot = extras.get("snapshot")
+    priority = extras.get("priority")
     return TopicOut(
         id=topic.id,
         chapter_id=topic.chapter_id,
@@ -73,10 +88,21 @@ def _topic_out(
         question_count=question_count,
         self_rating=state.self_rating if state else None,
         mastery=mastery,
-        mastery_band=band_for(mastery),
-        mastery_provisional=evidence < MIN_CONFIDENT_EVIDENCE,
+        mastery_band=estimate.band,
+        mastery_provisional=estimate.provisional,
         evidence_count=evidence,
         last_assessed_at=state.last_assessed_at if state else None,
+        mastery_uncertainty=snapshot.uncertainty if snapshot else None,
+        mastery_trend=snapshot.trend if snapshot else None,
+        calibration=CalibrationOut(
+            status=calibration.status,
+            action=calibration.action,
+            claimed=calibration.claimed,
+            message=calibration.message,
+        ),
+        open_mistakes=extras.get("open_mistakes", 0),
+        priority_score=priority.score if priority else None,
+        priority_bucket=priority.bucket if priority else None,
     )
 
 
@@ -120,14 +146,51 @@ class SyllabusIndex:
         ).all()
         self.chapter_subject = {c.id: c.subject_id for c in self.chapters}
         self.subject_names = {s.id: s.name for s in self.subjects}
+        self._db = db
+        self._user_id = user_id
+        self._extras: dict[uuid.UUID, dict] | None = None
+
+    def _load_extras(self) -> dict[uuid.UUID, dict]:
+        """Calibration, latest mastery snapshot, mistakes and priority — loaded on first use."""
+        # Imported here: these services import this module.
+        from app.services.mastery import latest_claims
+        from app.services.mistakes import unresolved_counts
+
+        db, uid = self._db, self._user_id
+        extras: dict[uuid.UUID, dict] = defaultdict(dict)
+        for tid, value in latest_claims(db, uid).items():
+            extras[tid]["claimed"] = value
+        for tid, n in unresolved_counts(db, uid).items():
+            extras[tid]["open_mistakes"] = n
+        for snap in db.scalars(
+            select(MasterySnapshot)
+            .where(MasterySnapshot.user_id == uid)
+            .order_by(MasterySnapshot.computed_at)
+        ):
+            extras[snap.topic_id]["snapshot"] = snap
+        version_id = db.scalar(
+            select(PlanVersion.id)
+            .where(PlanVersion.user_id == uid)
+            .order_by(PlanVersion.version.desc())
+            .limit(1)
+        )
+        if version_id is not None:
+            for p in db.scalars(
+                select(PrioritySnapshot).where(PrioritySnapshot.plan_version_id == version_id)
+            ):
+                extras[p.topic_id]["priority"] = p
+        return extras
 
     def topic_out(self, topic: Topic) -> TopicOut:
+        if self._extras is None:
+            self._extras = self._load_extras()
         return _topic_out(
             topic,
             self.chapter_subject[topic.chapter_id],
             self.states.get(topic.id),
             self.prereqs.get(topic.id, []),
             self.question_counts.get(topic.id, 0),
+            self._extras.get(topic.id, {}),
         )
 
     def next_exam(self, subject_id: uuid.UUID, today: date) -> Exam | None:

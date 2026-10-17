@@ -153,6 +153,21 @@ export function SyllabusEditor({ onChange }: { onChange?: () => void }) {
                           <tr key={topic.id}>
                             <td className="py-2 pr-3">
                               <span className="font-medium">{topic.name}</span>
+                              {topic.calibration.status === "overconfident" && (
+                                <Badge variant="destructive" className="ml-2" title={topic.calibration.message}>
+                                  Check again
+                                </Badge>
+                              )}
+                              {topic.calibration.status === "underconfident" && (
+                                <Badge variant="secondary" className="ml-2" title={topic.calibration.message}>
+                                  Better than you think
+                                </Badge>
+                              )}
+                              {(topic.open_mistakes ?? 0) > 0 && (
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  {topic.open_mistakes} mistake{topic.open_mistakes === 1 ? "" : "s"}
+                                </span>
+                              )}
                               {topic.prerequisite_ids.length > 0 && (
                                 <span className="ml-2 text-xs text-muted-foreground">
                                   {topic.prerequisite_ids.length} prerequisite

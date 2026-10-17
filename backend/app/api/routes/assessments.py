@@ -4,18 +4,20 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUser, DbSession, Now, get_owned_or_404
+from app.api.deps import CurrentUser, DbSession, Now, Profile, Today, get_owned_or_404
 from app.core.errors import AppError
 from app.models import Assessment, Subject
-from app.models.enums import AssessmentStatus
+from app.models.enums import AssessmentKind, AssessmentStatus
 from app.schemas.assessment import (
     AnswerIn,
     AssessmentOut,
     AssessmentSummary,
     DiagnosticCreate,
+    PlanUpdate,
     SubmitIn,
 )
 from app.services import assessment as svc
+from app.services import planning as planning_svc
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 
@@ -64,11 +66,34 @@ def save_answer(
 
 @router.post("/{assessment_id}/submit", response_model=AssessmentOut)
 def submit_assessment(
-    assessment_id: uuid.UUID, body: SubmitIn, user: CurrentUser, db: DbSession, now: Now
+    assessment_id: uuid.UUID,
+    body: SubmitIn,
+    user: CurrentUser,
+    db: DbSession,
+    now: Now,
+    profile: Profile,
+    today: Today,
 ):
+    """Grade the assessment, update mastery and the mistake notebook, and adapt the plan if
+    the results meaningfully change what should be studied (from tomorrow onwards)."""
     assessment = svc.load_assessment(db, assessment_id, user.id)
-    svc.submit(db, assessment, body.answers, now)
-    return svc.assessment_out(db, svc.load_assessment(db, assessment_id, user.id))
+    changes = svc.submit(db, assessment, body.answers, now, today)
+    adapted = None
+    if profile is not None:
+        if assessment.kind == AssessmentKind.RECALL:
+            adapted = planning_svc.on_revision_recorded(db, profile, today)
+        else:
+            adapted = planning_svc.on_assessment_submitted(db, profile, today, changes)
+    db.commit()
+    out = svc.assessment_out(db, svc.load_assessment(db, assessment_id, user.id))
+    if adapted is not None:
+        out.plan_update = PlanUpdate(
+            version=adapted.version,
+            replan_from=adapted.summary.get("replan_from"),
+            changes=adapted.summary.get("changes"),
+            change_details=adapted.summary.get("change_details", []),
+        )
+    return out
 
 
 @router.delete("/{assessment_id}", status_code=status.HTTP_204_NO_CONTENT)

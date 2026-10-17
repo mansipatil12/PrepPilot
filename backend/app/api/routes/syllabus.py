@@ -7,11 +7,14 @@ from sqlalchemy.exc import IntegrityError
 from app.api.deps import CurrentUser, DbSession, Now, Today, get_owned_or_404
 from app.core.errors import AppError
 from app.models import Chapter, Subject, Topic
+from app.models.enums import ConfidenceKind
 from app.providers.registry import Providers, get_providers
 from app.schemas.syllabus import (
     ChapterCreate,
     ChapterSummary,
     ChapterUpdate,
+    ConfidenceIn,
+    MasteryDetailOut,
     PrerequisitesIn,
     SampleImportOut,
     SubjectCreate,
@@ -22,6 +25,7 @@ from app.schemas.syllabus import (
     TopicOut,
     TopicUpdate,
 )
+from app.services.mastery import mastery_detail, record_confidence
 from app.services.syllabus import (
     SyllabusIndex,
     ensure_state,
@@ -144,6 +148,7 @@ def create_topic(body: TopicCreate, user: CurrentUser, db: DbSession, now: Now):
         state = ensure_state(db, topic)
         state.self_rating = body.self_rating
         state.self_rated_at = now
+        record_confidence(db, user.id, topic.id, ConfidenceKind.SELF_RATING, body.self_rating, now)
     db.commit()
     return topic_out(db, topic)
 
@@ -164,12 +169,37 @@ def update_topic(
         state = ensure_state(db, topic)
         state.self_rating = changes.pop("self_rating")
         state.self_rated_at = now if state.self_rating is not None else None
+        if state.self_rating is not None:
+            record_confidence(
+                db, user.id, topic.id, ConfidenceKind.SELF_RATING, state.self_rating, now
+            )
     for key, value in changes.items():
         if value is None and key not in {"weightage", "description"}:
             continue  # only weightage (→ unknown) and description may be cleared
         setattr(topic, key, value)
     db.commit()
     return topic_out(db, topic)
+
+
+@router.post("/topics/{topic_id}/confidence", response_model=TopicOut)
+def post_confidence(
+    topic_id: uuid.UUID, body: ConfidenceIn, user: CurrentUser, db: DbSession, now: Now
+):
+    """Record how confident the student feels about a topic (kept separate from mastery)."""
+    topic = get_owned_or_404(db, Topic, topic_id, user)
+    record_confidence(db, user.id, topic.id, body.kind, body.value, now)
+    if body.kind == ConfidenceKind.SELF_RATING:
+        state = ensure_state(db, topic)
+        state.self_rating = body.value
+        state.self_rated_at = now
+    db.commit()
+    return topic_out(db, topic)
+
+
+@router.get("/topics/{topic_id}/mastery", response_model=MasteryDetailOut)
+def get_mastery(topic_id: uuid.UUID, user: CurrentUser, db: DbSession, now: Now):
+    """Assessed mastery with the evidence, calculation method, history and calibration."""
+    return mastery_detail(db, get_owned_or_404(db, Topic, topic_id, user), now)
 
 
 @router.put("/topics/{topic_id}/prerequisites", response_model=TopicOut)
