@@ -1,8 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { ChartPlaceholder } from "@/components/chart-placeholder";
 import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +15,16 @@ import { percent } from "@/lib/format";
 import { confusionCounts } from "@/lib/ml";
 import { queries, useQuery } from "@/lib/queries";
 
-import { FeatureImportanceChart, LearningCurveChart, MetricComparisonChart } from "./model-lab-charts";
+// The charts (recharts) load after the story text, so the page's first JavaScript stays small.
+const MetricComparisonChart = dynamic(() => import("./model-lab-charts").then((m) => m.MetricComparisonChart), {
+  loading: () => <ChartPlaceholder height={260} />,
+});
+const FeatureImportanceChart = dynamic(() => import("./model-lab-charts").then((m) => m.FeatureImportanceChart), {
+  loading: () => <ChartPlaceholder height={280} />,
+});
+const LearningCurveChart = dynamic(() => import("./model-lab-charts").then((m) => m.LearningCurveChart), {
+  loading: () => <ChartPlaceholder />,
+});
 
 type Report = Schemas["ModelReport"];
 type ModelEntry = Schemas["ModelEntry"];

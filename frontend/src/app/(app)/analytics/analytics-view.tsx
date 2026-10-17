@@ -1,15 +1,28 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
-import { MasteryTrendChart, ScoreTrendChart, StudyTimeChart } from "@/components/charts";
-import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { ChartPlaceholder } from "@/components/chart-placeholder";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { BUCKET_LABELS, PriorityFactors } from "@/components/priority-why";
 import { ReadinessPanel } from "@/components/readiness-panel";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type Schemas } from "@/lib/api/client";
 import { ACTIVITY_LABELS, minutesLabel, percent } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
+
+// The charts (recharts) load after the rest of the page, so its first JavaScript stays small.
+const StudyTimeChart = dynamic(() => import("@/components/charts").then((m) => m.StudyTimeChart), {
+  loading: () => <ChartPlaceholder />,
+});
+const ScoreTrendChart = dynamic(() => import("@/components/charts").then((m) => m.ScoreTrendChart), {
+  loading: () => <ChartPlaceholder />,
+});
+const MasteryTrendChart = dynamic(() => import("@/components/charts").then((m) => m.MasteryTrendChart), {
+  loading: () => <ChartPlaceholder />,
+});
 
 type Observation = Schemas["Observation"];
 
@@ -178,7 +191,18 @@ export function AnalyticsView() {
             From your current plan. Change how factors are weighted in <Link href="/settings" className="underline underline-offset-4">Settings</Link>.
           </p>
         </div>
-        {priorities.length === 0 && <p className="text-sm text-muted-foreground">Generate a plan to see priorities.</p>}
+        {priorities.length === 0 && (
+          <EmptyState
+            title="No plan yet"
+            action={
+              <Link href="/planner" className={buttonVariants({ size: "sm" })}>
+                Open the study plan
+              </Link>
+            }
+          >
+            Topic priorities come from your study plan. Generate one to see how each topic is ranked.
+          </EmptyState>
+        )}
         <div className="grid gap-4 md:grid-cols-2">
           {buckets
             .filter((b) => b.items.length)

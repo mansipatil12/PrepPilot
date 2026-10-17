@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage, type Schemas } from "@/lib/api/client";
 import { minutesLabel } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 
 type Search = Schemas["SearchOut"];
 type Resource = Schemas["ResourceOut"];
@@ -25,7 +25,7 @@ function duration(seconds: number | null | undefined) {
 
 export default function ResourcesPage() {
   const router = useRouter();
-  const syllabus = useResource(() => api.GET("/syllabus"));
+  const syllabus = useQuery(queries.syllabus);
   const [topicId, setTopicId] = useState("");
   const [results, setResults] = useState<Search | null>(null);
   const [attached, setAttached] = useState<Resource[]>([]);

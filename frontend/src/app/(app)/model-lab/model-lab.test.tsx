@@ -29,7 +29,7 @@ describe("Model Lab", () => {
     expect(screen.getByRole("note")).toHaveTextContent("Synthetic data");
     expect(screen.getByText("These students are simulated")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Formula vs trained models" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /How each model scores/ })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: /How each model scores/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Results by student group: Neural network (MLP)" })).toBeInTheDocument();
     expect(screen.getByRole("rowheader", { name: "weak students" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Best model: Neural network (MLP)" })).toBeInTheDocument();
