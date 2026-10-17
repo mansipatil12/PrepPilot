@@ -4059,6 +4059,50 @@
           }
         }
       }
+    },
+    "/ml/model-report": {
+      "get": {
+        "tags": [
+          "ml"
+        ],
+        "summary": "Get Model Report",
+        "description": "How each trained model compares with the rule-based baseline (404 until trained).",
+        "operationId": "get_model_report_ml_model_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ml/predictions": {
+      "get": {
+        "tags": [
+          "ml"
+        ],
+        "summary": "Get Predictions",
+        "description": "Advisory chance of getting the next question right, per topic, with its main reasons.",
+        "operationId": "get_predictions_ml_predictions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionsOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5060,6 +5104,45 @@
         "type": "object",
         "title": "ChapterUpdate"
       },
+      "ClassificationMetrics": {
+        "properties": {
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "roc_auc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roc Auc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accuracy",
+          "precision",
+          "recall",
+          "f1"
+        ],
+        "title": "ClassificationMetrics"
+      },
       "CommitmentIn": {
         "properties": {
           "weekday": {
@@ -5164,6 +5247,29 @@
         ],
         "title": "ConfidenceKind"
       },
+      "CrossValidation": {
+        "properties": {
+          "k": {
+            "type": "integer",
+            "title": "K"
+          },
+          "f1_mean": {
+            "type": "number",
+            "title": "F1 Mean"
+          },
+          "f1_std": {
+            "type": "number",
+            "title": "F1 Std"
+          }
+        },
+        "type": "object",
+        "required": [
+          "k",
+          "f1_mean",
+          "f1_std"
+        ],
+        "title": "CrossValidation"
+      },
       "DailyPoint": {
         "properties": {
           "date": {
@@ -5262,6 +5368,49 @@
           "plan"
         ],
         "title": "DashboardOut"
+      },
+      "DatasetSummary": {
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "students": {
+            "type": "integer",
+            "title": "Students"
+          },
+          "synthetic_rows": {
+            "type": "integer",
+            "title": "Synthetic Rows"
+          },
+          "real_rows": {
+            "type": "integer",
+            "title": "Real Rows"
+          },
+          "train_students": {
+            "type": "integer",
+            "title": "Train Students"
+          },
+          "test_students": {
+            "type": "integer",
+            "title": "Test Students"
+          },
+          "positive_rate": {
+            "type": "number",
+            "title": "Positive Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rows",
+          "students",
+          "synthetic_rows",
+          "real_rows",
+          "train_students",
+          "test_students",
+          "positive_rate"
+        ],
+        "title": "DatasetSummary"
       },
       "DayCapacityOut": {
         "properties": {
@@ -5638,6 +5787,34 @@
         ],
         "title": "ExceptionIn"
       },
+      "FairnessRow": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "n",
+          "accuracy",
+          "f1"
+        ],
+        "title": "FairnessRow"
+      },
       "Feasibility": {
         "properties": {
           "feasible": {
@@ -5681,6 +5858,24 @@
           "message"
         ],
         "title": "Feasibility"
+      },
+      "FeatureValue": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "value"
+        ],
+        "title": "FeatureValue"
       },
       "GenerateIn": {
         "properties": {
@@ -6039,6 +6234,29 @@
           "correct"
         ],
         "title": "LaterAccuracy"
+      },
+      "LearningCurvePoint": {
+        "properties": {
+          "train_size": {
+            "type": "integer",
+            "title": "Train Size"
+          },
+          "train_f1": {
+            "type": "number",
+            "title": "Train F1"
+          },
+          "val_f1": {
+            "type": "number",
+            "title": "Val F1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_size",
+          "train_f1",
+          "val_f1"
+        ],
+        "title": "LearningCurvePoint"
       },
       "LearningSessionOut": {
         "properties": {
@@ -6995,6 +7213,128 @@
         ],
         "title": "ModeOut"
       },
+      "ModelEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "baseline_formula | logistic_regression | decision_tree | mlp"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "ml"
+            ],
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ClassificationMetrics"
+          },
+          "cv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrossValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confusion_matrix": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Confusion Matrix",
+            "description": "[[TN, FP], [FN, TP]]"
+          },
+          "feature_importance": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureValue"
+            },
+            "type": "array",
+            "title": "Feature Importance",
+            "default": []
+          },
+          "learning_curve": {
+            "items": {
+              "$ref": "#/components/schemas/LearningCurvePoint"
+            },
+            "type": "array",
+            "title": "Learning Curve",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "description",
+          "metrics",
+          "confusion_matrix"
+        ],
+        "title": "ModelEntry"
+      },
+      "ModelReport": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetSummary"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelEntry"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "best_model_id": {
+            "type": "string",
+            "title": "Best Model Id"
+          },
+          "fairness": {
+            "items": {
+              "$ref": "#/components/schemas/FairnessRow"
+            },
+            "type": "array",
+            "title": "Fairness",
+            "default": []
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "dataset",
+          "models",
+          "best_model_id"
+        ],
+        "title": "ModelReport"
+      },
       "NotesIn": {
         "properties": {
           "notes": {
@@ -7711,6 +8051,27 @@
           "topic_ids"
         ],
         "title": "PracticeIn"
+      },
+      "PredictionsOut": {
+        "properties": {
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicPrediction"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics",
+          "note"
+        ],
+        "title": "PredictionsOut"
       },
       "PrerequisitesIn": {
         "properties": {
@@ -11024,6 +11385,111 @@
           "calibration"
         ],
         "title": "TopicOut"
+      },
+      "TopicPrediction": {
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Topic Id"
+          },
+          "topic_name": {
+            "type": "string",
+            "title": "Topic Name"
+          },
+          "subject_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "predicted",
+              "not_enough_data"
+            ],
+            "title": "Status"
+          },
+          "graded_answers": {
+            "type": "integer",
+            "title": "Graded Answers"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "is_fallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Fallback"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureValue"
+            },
+            "type": "array",
+            "title": "Contributions"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic_id",
+          "topic_name",
+          "subject_id",
+          "subject_name",
+          "status",
+          "graded_answers",
+          "probability",
+          "model_id",
+          "model_name",
+          "is_fallback",
+          "contributions",
+          "explanation"
+        ],
+        "title": "TopicPrediction"
       },
       "TopicPriorityOut": {
         "properties": {

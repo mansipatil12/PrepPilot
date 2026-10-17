@@ -1553,6 +1553,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ml/model-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Model Report
+         * @description How each trained model compares with the rule-based baseline (404 until trained).
+         */
+        get: operations["get_model_report_ml_model_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ml/predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Predictions
+         * @description Advisory chance of getting the next question right, per topic, with its main reasons.
+         */
+        get: operations["get_predictions_ml_predictions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1910,6 +1950,19 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /** ClassificationMetrics */
+        ClassificationMetrics: {
+            /** Accuracy */
+            accuracy: number;
+            /** Precision */
+            precision: number;
+            /** Recall */
+            recall: number;
+            /** F1 */
+            f1: number;
+            /** Roc Auc */
+            roc_auc?: number | null;
+        };
         /** CommitmentIn */
         CommitmentIn: {
             /**
@@ -1958,6 +2011,15 @@ export interface components {
          * @enum {string}
          */
         ConfidenceKind: "self_rating" | "answer_confidence";
+        /** CrossValidation */
+        CrossValidation: {
+            /** K */
+            k: number;
+            /** F1 Mean */
+            f1_mean: number;
+            /** F1 Std */
+            f1_std: number;
+        };
         /** DailyPoint */
         DailyPoint: {
             /**
@@ -1999,6 +2061,23 @@ export interface components {
              * @default 0
              */
             open_mistakes?: number;
+        };
+        /** DatasetSummary */
+        DatasetSummary: {
+            /** Rows */
+            rows: number;
+            /** Students */
+            students: number;
+            /** Synthetic Rows */
+            synthetic_rows: number;
+            /** Real Rows */
+            real_rows: number;
+            /** Train Students */
+            train_students: number;
+            /** Test Students */
+            test_students: number;
+            /** Positive Rate */
+            positive_rate: number;
         };
         /** DayCapacityOut */
         DayCapacityOut: {
@@ -2157,6 +2236,17 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** FairnessRow */
+        FairnessRow: {
+            /** Group */
+            group: string;
+            /** N */
+            n: number;
+            /** Accuracy */
+            accuracy: number;
+            /** F1 */
+            f1: number;
+        };
         /** Feasibility */
         Feasibility: {
             /** Feasible */
@@ -2171,6 +2261,13 @@ export interface components {
             warnings: string[];
             /** Message */
             message: string;
+        };
+        /** FeatureValue */
+        FeatureValue: {
+            /** Feature */
+            feature: string;
+            /** Value */
+            value: number;
         };
         /** GenerateIn */
         GenerateIn: {
@@ -2321,6 +2418,15 @@ export interface components {
             answered: number;
             /** Correct */
             correct: number;
+        };
+        /** LearningCurvePoint */
+        LearningCurvePoint: {
+            /** Train Size */
+            train_size: number;
+            /** Train F1 */
+            train_f1: number;
+            /** Val F1 */
+            val_f1: number;
         };
         /** LearningSessionOut */
         LearningSessionOut: {
@@ -2651,6 +2757,63 @@ export interface components {
             /** Description */
             description: string;
         };
+        /** ModelEntry */
+        ModelEntry: {
+            /**
+             * Id
+             * @description baseline_formula | logistic_regression | decision_tree | mlp
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "baseline" | "ml";
+            /** Description */
+            description: string;
+            metrics: components["schemas"]["ClassificationMetrics"];
+            cv?: components["schemas"]["CrossValidation"] | null;
+            /**
+             * Confusion Matrix
+             * @description [[TN, FP], [FN, TP]]
+             */
+            confusion_matrix: number[][];
+            /**
+             * Feature Importance
+             * @default []
+             */
+            feature_importance?: components["schemas"]["FeatureValue"][];
+            /**
+             * Learning Curve
+             * @default []
+             */
+            learning_curve?: components["schemas"]["LearningCurvePoint"][];
+        };
+        /** ModelReport */
+        ModelReport: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            dataset: components["schemas"]["DatasetSummary"];
+            /** Models */
+            models: components["schemas"]["ModelEntry"][];
+            /** Best Model Id */
+            best_model_id: string;
+            /**
+             * Fairness
+             * @default []
+             */
+            fairness?: components["schemas"]["FairnessRow"][];
+            /**
+             * Notes
+             * @default []
+             */
+            notes?: string[];
+        };
         /** NotesIn */
         NotesIn: {
             /** Notes */
@@ -2908,6 +3071,13 @@ export interface components {
              * @default 5
              */
             count?: number;
+        };
+        /** PredictionsOut */
+        PredictionsOut: {
+            /** Topics */
+            topics: components["schemas"]["TopicPrediction"][];
+            /** Note */
+            note: string;
         };
         /** PrerequisitesIn */
         PrerequisitesIn: {
@@ -4148,6 +4318,42 @@ export interface components {
             /** Priority Score */
             priority_score?: number | null;
             priority_bucket?: components["schemas"]["PriorityBucket"] | null;
+        };
+        /** TopicPrediction */
+        TopicPrediction: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "predicted" | "not_enough_data";
+            /** Graded Answers */
+            graded_answers: number;
+            /** Probability */
+            probability: number | null;
+            /** Model Id */
+            model_id: string | null;
+            /** Model Name */
+            model_name: string | null;
+            /** Is Fallback */
+            is_fallback: boolean | null;
+            /** Contributions */
+            contributions: components["schemas"]["FeatureValue"][];
+            /** Explanation */
+            explanation: string;
         };
         /** TopicPriorityOut */
         TopicPriorityOut: {
@@ -7341,6 +7547,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_report_ml_model_report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelReport"];
+                };
+            };
+        };
+    };
+    get_predictions_ml_predictions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PredictionsOut"];
                 };
             };
         };
