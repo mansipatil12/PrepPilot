@@ -1,0 +1,70 @@
+{
+  "name": "Sample: Class 11 Science (Physics, Maths, Chemistry)",
+  "description": "A small demonstration syllabus. Weightages are illustrative, and some are deliberately left unknown.",
+  "subjects": [
+    {
+      "name": "Physics",
+      "chapters": [
+        {
+          "name": "Units and Measurement",
+          "topics": [
+            {"key": "physics.units.si-units", "name": "SI units and dimensions", "description": "Base and derived SI units; dimensional formulae and dimensional analysis.", "difficulty": 1, "weightage": 6, "estimated_minutes": 60},
+            {"key": "physics.units.significant-figures", "name": "Significant figures and errors", "description": "Counting significant figures, rounding in calculations, absolute and percentage error.", "difficulty": 2, "weightage": 4, "estimated_minutes": 60}
+          ]
+        },
+        {
+          "name": "Kinematics",
+          "topics": [
+            {"key": "physics.kinematics.motion-graphs", "name": "Position–time and velocity–time graphs", "description": "Reading slope and area from motion graphs.", "difficulty": 2, "weightage": 8, "estimated_minutes": 90, "prerequisites": ["physics.units.si-units"]},
+            {"key": "physics.kinematics.equations-of-motion", "name": "Equations of motion", "description": "Uniformly accelerated motion in a straight line, including free fall.", "difficulty": 2, "weightage": 10, "estimated_minutes": 120, "prerequisites": ["physics.kinematics.motion-graphs"]}
+          ]
+        },
+        {
+          "name": "Laws of Motion",
+          "topics": [
+            {"key": "physics.laws.newtons-laws", "name": "Newton's laws of motion", "description": "Force, mass and acceleration; action–reaction; apparent weight.", "difficulty": 2, "weightage": 12, "estimated_minutes": 120, "prerequisites": ["physics.kinematics.equations-of-motion"]},
+            {"key": "physics.laws.friction", "name": "Friction", "description": "Static and kinetic friction, coefficient of friction, motion on inclines.", "difficulty": 3, "weightage": null, "estimated_minutes": 90, "prerequisites": ["physics.laws.newtons-laws"]}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maths",
+      "chapters": [
+        {
+          "name": "Quadratic Equations",
+          "topics": [
+            {"key": "maths.quadratics.roots", "name": "Solving quadratic equations", "description": "Factorisation, the quadratic formula, and relations between roots and coefficients.", "difficulty": 1, "weightage": 8, "estimated_minutes": 90},
+            {"key": "maths.quadratics.nature-of-roots", "name": "Nature of roots and the discriminant", "description": "Using the discriminant to decide whether roots are real, equal or distinct.", "difficulty": 2, "weightage": 6, "estimated_minutes": 60, "prerequisites": ["maths.quadratics.roots"]}
+          ]
+        },
+        {
+          "name": "Sequences and Series",
+          "topics": [
+            {"key": "maths.sequences.ap", "name": "Arithmetic progressions", "description": "nth term and sum of an AP.", "difficulty": 1, "weightage": 8, "estimated_minutes": 90},
+            {"key": "maths.sequences.gp", "name": "Geometric progressions", "description": "nth term, finite sums and sum to infinity of a GP.", "difficulty": 2, "weightage": 8, "estimated_minutes": 90, "prerequisites": ["maths.sequences.ap"]}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "chapters": [
+        {
+          "name": "Some Basic Concepts of Chemistry",
+          "topics": [
+            {"key": "chemistry.basics.mole-concept", "name": "Mole concept and molar mass", "description": "Moles, Avogadro's number, molar mass and counting particles.", "difficulty": 2, "weightage": 10, "estimated_minutes": 120},
+            {"key": "chemistry.basics.stoichiometry", "name": "Stoichiometry and limiting reagent", "description": "Mole ratios from balanced equations, limiting reagent and product mass.", "difficulty": 3, "weightage": null, "estimated_minutes": 120, "prerequisites": ["chemistry.basics.mole-concept"]}
+          ]
+        },
+        {
+          "name": "Structure of Atom",
+          "topics": [
+            {"key": "chemistry.atomic.bohr-model", "name": "Bohr's model of the atom", "description": "Quantised orbits, energy levels and orbit radii in hydrogen.", "difficulty": 2, "weightage": 8, "estimated_minutes": 90},
+            {"key": "chemistry.atomic.quantum-numbers", "name": "Quantum numbers and orbitals", "description": "The four quantum numbers, allowed combinations and shell capacity.", "difficulty": 3, "weightage": 8, "estimated_minutes": 90, "prerequisites": ["chemistry.atomic.bohr-model"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

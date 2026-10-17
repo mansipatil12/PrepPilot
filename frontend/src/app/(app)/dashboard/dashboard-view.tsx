@@ -1,0 +1,226 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+import { ErrorBlock, LoadingBlock, MasteryBadge } from "@/components/common";
+import { TaskCard } from "@/components/task-card";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { api, type Schemas } from "@/lib/api/client";
+import { dateLabel, daysLeftLabel, minutesLabel, percent } from "@/lib/format";
+import { useAuth } from "@/lib/auth";
+import { useResource } from "@/lib/use-resource";
+
+type Dashboard = Schemas["DashboardOut"];
+
+function NextStep({ setup }: { setup: Dashboard["setup"] }) {
+  const step = !setup.subjects
+    ? { text: "Add your syllabus", href: "/syllabus" }
+    : !setup.exams
+      ? { text: "Add your exam dates", href: "/exams" }
+      : !setup.diagnostic
+        ? { text: "Take a diagnostic so the plan knows where you stand", href: "/assessments" }
+        : !setup.plan
+          ? { text: "Generate your study plan", href: "/planner" }
+          : null;
+  if (!step) return null;
+  return (
+    <Card className="border-primary/40">
+      <CardHeader>
+        <CardTitle>
+          <h2>Next step</h2>
+        </CardTitle>
+        <CardDescription>{step.text}.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href={step.href} className={buttonVariants()}>
+          Continue
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function DashboardView() {
+  const { user } = useAuth();
+  const router = useRouter();
+  const dashboard = useResource(() => api.GET("/dashboard"));
+  const data = dashboard.data as Dashboard | undefined;
+
+  useEffect(() => {
+    if (data && !data.setup.onboarding_completed) router.replace("/onboarding");
+  }, [data, router]);
+
+  if (dashboard.loading && !data) return <LoadingBlock rows={4} />;
+  if (dashboard.error) return <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />;
+  if (!data || !data.setup.onboarding_completed) return <LoadingBlock rows={4} />;
+
+  const todayMinutes = data.today_tasks.reduce((s, t) => s + t.duration_minutes, 0);
+  const todayDone = data.today_tasks.filter((t) => t.status === "completed").length;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Hi, {user?.display_name}</h1>
+
+      <NextStep setup={data.setup} />
+
+      {data.plan.has_plan && data.plan.feasible === false && (
+        <Card className="border-amber-300">
+          <CardHeader>
+            <CardTitle>
+              <h2>Preparation risk</h2>
+            </CardTitle>
+            <CardDescription>{data.plan.message}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/planner" className={buttonVariants({ variant: "outline" })}>
+              See the plan
+            </Link>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>
+              <h2>Today</h2>
+            </CardTitle>
+            <CardDescription>
+              {data.today_tasks.length
+                ? `${todayDone} of ${data.today_tasks.length} done · ${minutesLabel(todayMinutes)} planned`
+                : data.plan.has_plan
+                  ? "Nothing scheduled today."
+                  : "No plan yet."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {data.today_tasks.map((t) => (
+              <TaskCard key={t.id} task={t} onChanged={() => void dashboard.reload()} />
+            ))}
+            {data.plan.has_plan && (
+              <Link href="/planner" className="text-sm underline underline-offset-4">
+                Full plan
+              </Link>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Upcoming exams</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {data.exams.length ? (
+              <ul className="flex flex-col gap-3">
+                {data.exams.map((e) => (
+                  <li key={e.id} className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-medium">{e.subject_name}</p>
+                      <p className="text-sm text-muted-foreground">{dateLabel(e.exam_date)}</p>
+                    </div>
+                    <Badge variant={e.days_left <= 7 ? "default" : "secondary"}>{daysLeftLabel(e.days_left)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No upcoming exams. <Link href="/exams" className="underline underline-offset-4">Add dates</Link>
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Subject progress</h2>
+            </CardTitle>
+            <CardDescription>Syllabus completion and assessed mastery are tracked separately.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {data.subjects.map((s) => (
+              <div key={s.id} className="flex flex-col gap-1">
+                <Progress
+                  value={s.topics_total ? (s.topics_completed / s.topics_total) * 100 : 0}
+                  aria-label={`${s.name}: ${s.topics_completed} of ${s.topics_total} topics completed`}
+                >
+                  <div className="flex w-full justify-between text-sm">
+                    <span className="font-medium">{s.name}</span>
+                    <span className="text-muted-foreground">
+                      {s.topics_completed}/{s.topics_total} topics done
+                    </span>
+                  </div>
+                </Progress>
+                <p className="text-xs text-muted-foreground">
+                  {s.topics_assessed
+                    ? `Average assessed mastery ${percent(s.average_mastery)} across ${s.topics_assessed} topic${s.topics_assessed > 1 ? "s" : ""}`
+                    : "Not assessed yet"}
+                </p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Needs attention</h2>
+            </CardTitle>
+            <CardDescription>Weak or unassessed topics, highest priority first.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {data.attention.length ? (
+              <ul className="flex flex-col gap-3">
+                {data.attention.map((a) => (
+                  <li key={a.topic_id}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{a.topic_name}</span>
+                      <span className="text-sm text-muted-foreground">{a.subject_name}</span>
+                      <MasteryBadge band={a.mastery_band} value={a.mastery} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">{a.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Nothing flagged right now.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {data.recent_assessments.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Recent results</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {data.recent_assessments.map((a) => (
+                <li key={a.id} className="flex items-center justify-between py-2">
+                  <Link href={`/assessments/${a.id}`} className="underline-offset-4 hover:underline">
+                    {a.title}
+                  </Link>
+                  <span className="text-sm">
+                    {a.correct_count}/{a.total_count} ({percent((a.correct_count ?? 0) / a.total_count)})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
