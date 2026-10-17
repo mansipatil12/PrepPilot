@@ -1,0 +1,37 @@
+[project]
+name = "adaptive-study-os-notebook-tests"
+version = "0.1.0"
+description = "Executes the practical-file notebooks and checks the Orange and Excel helpers"
+requires-python = ">=3.12"
+dependencies = [
+    # What the notebooks themselves import (README: "pip install numpy pandas matplotlib ...")
+    "matplotlib>=3.10",
+    "numpy>=2.3",
+    "openpyxl>=3.1",
+    "pandas>=2.3",
+    "scikit-learn>=1.7",
+    # Running notebooks headless
+    "ipykernel>=6.30",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "pytest>=8.4",
+]
+
+[dependency-groups]
+# Optional: `uv run --group tensorflow pytest` runs P7's Keras cells for real.
+tensorflow = ["tensorflow>=2.20"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+isort.known-first-party = ["conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+addopts = "-q"

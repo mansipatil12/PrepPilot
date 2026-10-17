@@ -69,6 +69,24 @@ Minimum met: Python **P1–P7** (7 ≥ 6), Orange **O1–O6** (6 ≥ 3), data st
 
 The `.ows` files for O1–O3 open directly in Orange (**File → Open**); you only need to choose the CSV in the File widget. They were saved with Orange 3.40. Build the workflows yourself as well: the lab test checks your own skill.
 
+## Automated checks (for developers)
+
+`tests/` holds a separate test suite, with its own `pyproject.toml` so the backend test run stays fast. It needs [uv](https://docs.astral.sh/uv/) and the project dataset `backend/ml/data/responses.csv`. From the repo root:
+
+```
+cd notebooks/tests && uv run pytest
+```
+
+It works in a temporary copy of this folder, so no committed file is changed, and checks that:
+
+- every notebook P1–P8 runs top to bottom without a cell error on the full project dataset (each cell may take up to 15 minutes; set `NOTEBOOK_CELL_TIMEOUT` in seconds to change that);
+- P7 still runs to the end when TensorFlow is missing (the test hides it even if it is installed). To run P7's Keras cells as well, use `uv run --group tensorflow pytest`;
+- `prepare_orange_csv.py` writes the Orange header row and one row per dataset row, and the committed `data/responses_orange.csv` is up to date;
+- `excel/make_u2_metrics.py` writes **formulas**, not values, for MSE, RMSE, accuracy, precision, recall and F1;
+- each `orange/*.ows` file is valid XML with nodes and links that point at real nodes.
+
+The whole suite takes about 5 minutes. Almost all of that is P6's learning-curve cell, which trains five large networks on the full dataset; the other notebooks take a few seconds each.
+
 ## Put screenshots in your practical file
 
 For every program, paste into the practical file:
@@ -91,5 +109,6 @@ notebooks/
 │   ├── responses_orange.csv   Orange version (regenerate with prepare_orange_csv.py)
 │   └── mistake_notes.csv      160 synthetic mistake notes for the word cloud
 ├── orange/                    O1–O6 guides, O1–O3 .ows workflows
-└── excel/                     U2_metrics.xlsx, the script that builds it, and a guide
+├── excel/                     U2_metrics.xlsx, the script that builds it, and a guide
+└── tests/                     automated checks for developers (not part of the practical file)
 ```
