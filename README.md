@@ -52,7 +52,7 @@ docker-compose.yml
 
 ### Milestones
 
-Delivery follows the priority order in the spec: **M0** foundation → **M1** P0 core MVP → **M2** P1 adaptive engine → **M3** P2 learning intelligence → **M4** P3 AI enhancements → **M5** P4 exam tools. See [CHECKLIST.md](CHECKLIST.md) for status.
+Delivery followed the priority order in the spec: **M0** foundation → **M1** P0 core MVP → **M2** P1 adaptive engine → **M3** P2 learning intelligence → **M4** P3 AI enhancements → **M5** P4 exam tools. **All six milestones are complete**; see [CHECKLIST.md](CHECKLIST.md) and [Status](#status-and-known-limitations).
 
 ## Running locally (without Docker)
 
@@ -78,6 +78,14 @@ npm run dev
 # App: http://localhost:3000
 ```
 
+### Demo data
+
+```bash
+cd backend && uv run python -m scripts.seed_demo
+```
+
+This creates (or resets) **demo@example.com / demo-password-1**: a Class 11 student with the sample syllabus, exams 2–4 weeks away, two diagnostics with mixed results, a week of completed and skipped tasks, mistakes, a spaced-revision recall, a past-paper question, a finished mock test and a weekly goal. Only the demo user is touched.
+
 ## Running with Docker Compose
 
 ```bash
@@ -86,8 +94,10 @@ docker compose up --build
 ```
 
 - App: http://localhost:3000. API: http://localhost:8000 (docs at `/docs`).
-- Postgres is exposed on host port **5433** so it doesn't clash with a local install.
+- If those ports are taken (for example by a local dev server), pick others: `FRONTEND_PORT=3100 BACKEND_PORT=8100 docker compose up --build`.
+- Postgres is exposed on host port **5433** so it doesn't clash with a local install. Uploaded materials live in the `materials` volume.
 - The backend container runs `alembic upgrade head` before starting.
+- Demo data: `docker compose exec backend python -m scripts.seed_demo`.
 
 ## Tests and checks
 
@@ -208,18 +218,36 @@ All scheduling and mastery logic is deterministic Python, with no LLM involved. 
   - **Validation:** output is validated again before saving. Invalid questions are dropped, and generated questions are stored with source `generated`, never shown as past papers.
   - **Fallback:** without an API key, material uploads produce a labelled rule-based extract.
 
-## Known limitations (after Milestone 4)
+- **Past papers** ([backend/app/services/exam_tools.py](backend/app/services/exam_tools.py)):
+  - `verified_pyq` is reserved for an authorised dataset loaded with `import_verified_dataset`, and none ships with the app.
+  - Questions a student enters are `past_paper`, labelled "as entered, not independently verified".
+  - A database CHECK constraint rejects either label without an exam year and a source, and the API offers no way to relabel a question. So AI-generated questions can never become past papers.
+  - Topic frequency statistics come with a note that past frequency doesn't guarantee future coverage.
+- **Mock tests:**
+  - **Questions:** spread across topics by exam weightage using a largest-remainder split, at roughly 2 minutes per question, preferring past-paper questions.
+  - **Deadline:** fixed when the test starts. Answers saved after it, plus a 60-second grace period, are rejected or dropped.
+  - **Report:** score; accuracy and time per topic; slow questions (more than 2× the median time and at least 90 s); rushed wrong answers (under 15 s); unanswered questions; follow-ups. It says it's a practice score, not a prediction.
+- **Weekly review** ([backend/app/services/weekly.py](backend/app/services/weekly.py)):
+  - Covers planned versus completed work, days studied, missed sessions with their reasons, mastery that improved or slipped, topics still weak, goal progress, a 6-week consistency trend, and suggestions for next week.
+  - Finished weeks are frozen. There are no streaks or comparisons with other students.
+- **Accountability sharing:** off by default.
+  - A student can create a revocable read-only link; only a hash of its token is stored.
+  - It shows study time and consistency, and quiz scores only if the student allows it. Nothing is public or ranked.
 
-- **External services untested live:** the YouTube and Anthropic providers are tested against mocked transports and clients. They haven't been run against the live APIs here because no keys are configured.
-- **Scanned PDFs:** no OCR, so image-only PDFs are kept but produce no text.
-- **Video progress:** watching a video is self-reported. There's no transcript analysis or playback-event tracking.
-- **Upload storage:** files are stored on local disk (`MATERIALS_DIR`). Move them to object storage before running more than one backend instance.
+## Status and known limitations
 
-## Known limitations (after Milestone 2)
+**Done:** all milestones, M0–M5.
+- **Tests:** 164 backend tests (pytest, including the spec's §29 list) and 23 frontend tests (Vitest), with lint, typecheck and a production build passing.
+- **Docker:** `docker compose up --build` was verified end to end, including demo seeding and file uploads.
 
-- **Revision timing:** revision is only scheduled on the day before each exam. Spaced revision and forgetting risk are Milestone 3, and recovery modes for an infeasible plan are also Milestone 3.
-- **Guessing:** multiple-choice guessing isn't modelled beyond the prior.
-- **Missed-task detection:** missed tasks are detected when the app is opened (the frontend calls `/study-plans/sync`), not by a background job.
-- **History growth:** completed tasks are copied into each new plan version so every version is a complete snapshot. Storage grows with the number of versions.
-- **Questions:** only sample-syllabus topics have questions. Topics you add yourself are listed as "skipped" in diagnostics until question generation (Milestone 4).
-- **Providers:** the real Anthropic and YouTube providers aren't implemented yet. Selecting them falls back to mocks, and the fallback reason is shown at `/providers/status`.
+**Not verified live:**
+- **External services:** the YouTube Data API and Anthropic providers are tested against mocked transports and clients only, because no API keys were available. Set `VIDEO_SEARCH_PROVIDER=youtube` + `YOUTUBE_API_KEY` and `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` to use them.
+
+**Known limitations:**
+- **Guessing:** multiple-choice guessing isn't modelled beyond the mastery prior. Mock-test time per question is reported by the browser, and capped by the server.
+- **Missed tasks:** detected when the app is opened (`POST /study-plans/sync`), not by a background job.
+- **History growth:** each plan version copies completed tasks so it's a complete snapshot. Storage grows with the number of versions.
+- **Scanned PDFs:** no OCR, so image-only PDFs are kept but produce no text. Watching a video is self-reported.
+- **Single-instance assumptions:** rate limiting is in-process and uploads are on local disk. Move both to shared stores (Redis, object storage) before running several backend instances.
+- **No verified dataset:** no verified past-paper dataset is included; students add their own past-paper questions.
+- **Not built (P3 "AI study companion"):** no chat over your notes and no retrieval layer. Generation puts a capped amount of an uploaded file straight into the prompt.

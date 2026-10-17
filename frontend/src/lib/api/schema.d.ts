@@ -1320,6 +1320,239 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/past-papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Past Papers */
+        get: operations["list_past_papers_past_papers_get"];
+        put?: never;
+        /**
+         * Add Past Paper
+         * @description Add a question from a past paper you have. It's labelled as entered by you — the app
+         *     can't verify it — and keeps its year and source.
+         */
+        post: operations["add_past_paper_past_papers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/past-papers/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Past Paper Stats
+         * @description How often each topic appears in your past-paper questions, by year.
+         */
+        get: operations["past_paper_stats_past_papers_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/past-papers/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Past Paper Practice
+         * @description Topic-wise practice from past-paper questions only.
+         */
+        post: operations["past_paper_practice_past_papers_practice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mock-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mocks */
+        get: operations["list_mocks_mock_tests_get"];
+        put?: never;
+        /**
+         * Create Mock
+         * @description Start a timed mock test. The clock starts now.
+         */
+        post: operations["create_mock_mock_tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mock-tests/{assessment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mock */
+        get: operations["get_mock_mock_tests__assessment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mock-tests/{assessment_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Mock
+         * @description Submit (or auto-submit at time-up). Answers saved after the deadline don't count.
+         */
+        post: operations["submit_mock_mock_tests__assessment_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mock-tests/{assessment_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mock Report */
+        get: operations["mock_report_mock_tests__assessment_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weekly-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Weekly Review
+         * @description What happened this week (or a past week), what improved, what's still weak and what to
+         *     change next week. Finished weeks are frozen so history doesn't shift.
+         */
+        get: operations["weekly_review_weekly_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/weekly-goals/{week_start}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Goal */
+        put: operations["put_goal_weekly_goals__week_start__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Shares
+         * @description Sharing is off unless you create a link. Nothing is ever public or ranked.
+         */
+        get: operations["list_shares_sharing_get"];
+        put?: never;
+        /** Create Share */
+        post: operations["create_share_sharing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sharing/{share_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Share */
+        delete: operations["revoke_share_sharing__share_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shared/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shared View
+         * @description Public, read-only view for a study partner holding the link (no login).
+         */
+        get: operations["shared_view_shared__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1343,12 +1576,17 @@ export interface components {
              * @description How sure: 1 guessing, 2 fairly sure, 3 certain.
              */
             confidence?: number | null;
+            /**
+             * Time Spent Seconds
+             * @description Total seconds spent on this question so far.
+             */
+            time_spent_seconds?: number | null;
         };
         /**
          * AssessmentKind
          * @enum {string}
          */
-        AssessmentKind: "diagnostic" | "quiz" | "recall" | "checkpoint" | "followup" | "rescue";
+        AssessmentKind: "diagnostic" | "quiz" | "recall" | "checkpoint" | "followup" | "rescue" | "mock";
         /** AssessmentOut */
         AssessmentOut: {
             /**
@@ -1972,6 +2210,28 @@ export interface components {
              */
             created_at: string;
         };
+        /** GoalIn */
+        GoalIn: {
+            /** Target Minutes */
+            target_minutes: number;
+            /** Focus Topic Ids */
+            focus_topic_ids?: string[];
+            /** Note */
+            note?: string | null;
+        };
+        /** GoalOut */
+        GoalOut: {
+            /** Target Minutes */
+            target_minutes: number;
+            /** Focus Topic Ids */
+            focus_topic_ids: string[];
+            /** Focus Topics */
+            focus_topics: string[];
+            /** Note */
+            note: string | null;
+            /** Progress */
+            progress: number | null;
+        };
         /** GraphEdge */
         GraphEdge: {
             /**
@@ -2276,6 +2536,115 @@ export interface components {
          * @enum {string}
          */
         MistakeStatus: "open" | "reviewed" | "resolved";
+        /** MockIn */
+        MockIn: {
+            /** Subject Id */
+            subject_id?: string | null;
+            /**
+             * Minutes
+             * @default 30
+             */
+            minutes?: number;
+            /**
+             * Prefer Past Papers
+             * @default true
+             */
+            prefer_past_papers?: boolean;
+        };
+        /** MockOut */
+        MockOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AssessmentKind"];
+            status: components["schemas"]["AssessmentStatus"];
+            /** Title */
+            title: string;
+            /** Subject Id */
+            subject_id: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Answered Count */
+            answered_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Correct Count */
+            correct_count: number | null;
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Skipped Topics */
+            skipped_topics?: components["schemas"]["SkippedTopic"][];
+            /**
+             * Resumed
+             * @default false
+             */
+            resumed?: boolean;
+            result?: components["schemas"]["AssessmentResult"] | null;
+            plan_update?: components["schemas"]["PlanUpdate"] | null;
+            /** Time Limit Seconds */
+            time_limit_seconds: number | null;
+            /** Deadline At */
+            deadline_at: string | null;
+            /** Seconds Left */
+            seconds_left: number | null;
+        };
+        /** MockReportOut */
+        MockReportOut: {
+            /**
+             * Assessment Id
+             * Format: uuid
+             */
+            assessment_id: string;
+            /** Title */
+            title: string;
+            /** Score */
+            score: number;
+            /** Correct */
+            correct: number;
+            /** Answered */
+            answered: number;
+            /** Total */
+            total: number;
+            /** Time Limit Seconds */
+            time_limit_seconds: number | null;
+            /** Time Used Seconds */
+            time_used_seconds: number | null;
+            /** Submitted Late */
+            submitted_late: boolean;
+            /** Median Seconds Per Question */
+            median_seconds_per_question: number | null;
+            /** Per Topic */
+            per_topic: components["schemas"]["TopicLine"][];
+            /** Strengths */
+            strengths: string[];
+            /** Weak Topics */
+            weak_topics: string[];
+            /** Timing Issues */
+            timing_issues: string[];
+            /** Slow Questions */
+            slow_questions: components["schemas"]["TimingItem"][];
+            /** Rushed Questions */
+            rushed_questions: components["schemas"]["TimingItem"][];
+            /** Error Categories */
+            error_categories: {
+                [key: string]: number;
+            };
+            /** Follow Ups */
+            follow_ups: string[];
+            /** Sources */
+            sources: {
+                [key: string]: number;
+            };
+            /** Note */
+            note: string;
+        };
         /** ModeOut */
         ModeOut: {
             mode: components["schemas"]["RecoveryMode"];
@@ -2307,6 +2676,83 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /** PastPaperIn */
+        PastPaperIn: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Stem */
+            stem: string;
+            /** Options */
+            options: string[];
+            /** Correct Index */
+            correct_index: number;
+            /** Explanation */
+            explanation?: string | null;
+            /**
+             * Difficulty
+             * @default 2
+             */
+            difficulty?: number;
+            /** Exam Year */
+            exam_year: number;
+            /**
+             * Source Name
+             * @description e.g. 'CBSE Class 11 Physics'
+             */
+            source_name: string;
+            /**
+             * Paper Reference
+             * @description e.g. 'Q14, Set B'
+             */
+            paper_reference?: string | null;
+            /**
+             * Question Format
+             * @default mcq
+             */
+            question_format?: string | null;
+        };
+        /** PastPaperOut */
+        PastPaperOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Stem */
+            stem: string;
+            /** Difficulty */
+            difficulty: number;
+            source: components["schemas"]["QuestionSource"];
+            /** Source Label */
+            source_label: string;
+            /** Exam Year */
+            exam_year: number | null;
+            /** Source Name */
+            source_name: string | null;
+            /** Paper Reference */
+            paper_reference: string | null;
+            /** Question Format */
+            question_format: string | null;
+        };
+        /** PastPaperStatsOut */
+        PastPaperStatsOut: {
+            /** Topics */
+            topics: components["schemas"]["TopicFrequency"][];
+            /** Years */
+            years: string[];
+            /** Note */
+            note: string;
         };
         /** PatternsOut */
         PatternsOut: {
@@ -2452,6 +2898,16 @@ export interface components {
             feasible: boolean;
             /** Changes */
             changes: string | null;
+        };
+        /** PracticeIn */
+        PracticeIn: {
+            /** Topic Ids */
+            topic_ids: string[];
+            /**
+             * Count
+             * @default 5
+             */
+            count?: number;
         };
         /** PrerequisitesIn */
         PrerequisitesIn: {
@@ -2669,7 +3125,7 @@ export interface components {
          * QuestionSource
          * @enum {string}
          */
-        QuestionSource: "seeded" | "generated" | "verified_pyq";
+        QuestionSource: "seeded" | "generated" | "verified_pyq" | "past_paper";
         /** ReadinessOverviewOut */
         ReadinessOverviewOut: {
             /** Subjects */
@@ -3129,6 +3585,98 @@ export interface components {
             /** Plan */
             plan: boolean;
         };
+        /** ShareCreatedOut */
+        ShareCreatedOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Partner Label */
+            partner_label: string;
+            /** Include Scores */
+            include_scores: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Last Viewed At */
+            last_viewed_at: string | null;
+            /**
+             * Token
+             * @description Shown once. Build the link as /shared/<token>.
+             */
+            token: string;
+        };
+        /** ShareIn */
+        ShareIn: {
+            /**
+             * Partner Label
+             * @description Who it's for, e.g. 'Riya'
+             */
+            partner_label: string;
+            /**
+             * Include Scores
+             * @default false
+             */
+            include_scores?: boolean;
+        };
+        /** ShareOut */
+        ShareOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Partner Label */
+            partner_label: string;
+            /** Include Scores */
+            include_scores: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Last Viewed At */
+            last_viewed_at: string | null;
+        };
+        /** SharedViewOut */
+        SharedViewOut: {
+            /** Student */
+            student: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Completed Minutes */
+            completed_minutes: number;
+            /** Completion Rate */
+            completion_rate: number | null;
+            /** Days Studied */
+            days_studied: number;
+            /** Goal Progress */
+            goal_progress: number | null;
+            /** Trend */
+            trend: {
+                [key: string]: unknown;
+            }[];
+            /** Scores Shared */
+            scores_shared: boolean;
+            /** Assessments */
+            assessments: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Note */
+            note: string;
+        };
         /** ShortfallOut */
         ShortfallOut: {
             /**
@@ -3454,6 +4002,15 @@ export interface components {
          * @enum {string}
          */
         TaskStatus: "pending" | "completed" | "skipped" | "missed";
+        /** TimingItem */
+        TimingItem: {
+            /** Position */
+            position: number;
+            /** Topic Name */
+            topic_name: string;
+            /** Seconds */
+            seconds: number;
+        };
         /** TopicCount */
         TopicCount: {
             /**
@@ -3496,6 +4053,42 @@ export interface components {
             position?: number | null;
             /** Self Rating */
             self_rating?: number | null;
+        };
+        /** TopicFrequency */
+        TopicFrequency: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Total */
+            total: number;
+            /** By Year */
+            by_year: {
+                [key: string]: number;
+            };
+        };
+        /** TopicLine */
+        TopicLine: {
+            /**
+             * Topic Id
+             * Format: uuid
+             */
+            topic_id: string;
+            /** Topic Name */
+            topic_name: string;
+            /** Correct */
+            correct: number;
+            /** Answered */
+            answered: number;
+            /** Total */
+            total: number;
+            /** Accuracy */
+            accuracy: number | null;
+            /** Seconds */
+            seconds: number;
         };
         /** TopicOut */
         TopicOut: {
@@ -3693,6 +4286,68 @@ export interface components {
              */
             live?: boolean;
             provenance: components["schemas"]["Provenance"];
+        };
+        /** WeeklyReviewOut */
+        WeeklyReviewOut: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /** Finished */
+            finished: boolean;
+            /** Frozen */
+            frozen: boolean;
+            /** Planned Tasks */
+            planned_tasks: number;
+            /** Completed Tasks */
+            completed_tasks: number;
+            /** Skipped Or Missed */
+            skipped_or_missed: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Completed Minutes */
+            completed_minutes: number;
+            /** Completion Rate */
+            completion_rate: number | null;
+            /** Days Studied */
+            days_studied: number;
+            /** Minutes By Day */
+            minutes_by_day: {
+                [key: string]: unknown;
+            }[];
+            /** Missed */
+            missed: {
+                [key: string]: unknown;
+            }[];
+            /** Improved */
+            improved: {
+                [key: string]: unknown;
+            }[];
+            /** Declined */
+            declined: {
+                [key: string]: unknown;
+            }[];
+            /** Still Weak */
+            still_weak: {
+                [key: string]: unknown;
+            }[];
+            /** Assessments */
+            assessments: {
+                [key: string]: unknown;
+            }[];
+            goal: components["schemas"]["GoalOut"] | null;
+            /** Trend */
+            trend: {
+                [key: string]: unknown;
+            }[];
+            /** Next Week */
+            next_week: string[];
         };
         /** WindowIn */
         WindowIn: {
@@ -6230,6 +6885,453 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeneratedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_past_papers_past_papers_get: {
+        parameters: {
+            query?: {
+                topic_id?: string | null;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPaperOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_past_paper_past_papers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PastPaperIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    past_paper_stats_past_papers_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPaperStatsOut"];
+                };
+            };
+        };
+    };
+    past_paper_practice_past_papers_practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mocks_mock_tests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockOut"][];
+                };
+            };
+        };
+    };
+    create_mock_mock_tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mock_mock_tests__assessment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_mock_mock_tests__assessment_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mock_report_mock_tests__assessment_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekly_review_weekly_review_get: {
+        parameters: {
+            query?: {
+                week_start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_goal_weekly_goals__week_start__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                week_start: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shares_sharing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareOut"][];
+                };
+            };
+        };
+    };
+    create_share_sharing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_share_sharing__share_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                share_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shared_view_shared__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedViewOut"];
                 };
             };
             /** @description Validation Error */

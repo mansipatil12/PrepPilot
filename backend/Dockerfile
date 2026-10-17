@@ -16,7 +16,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
 RUN uv sync --frozen --no-dev
 
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser \
+    && mkdir -p /data/materials \
+    && chown appuser:appuser /data/materials
 USER appuser
 
 EXPOSE 8000

@@ -33,6 +33,7 @@ from app.schemas.assessment import (
 from app.services import mastery as mastery_svc
 from app.services import mistakes as mistakes_svc
 from app.services import revision as revision_svc
+from app.services.exam_tools import enforce_deadline, past_deadline
 
 STRENGTH_ACCURACY = 0.75
 WEAKNESS_ACCURACY = 0.5
@@ -144,7 +145,7 @@ def summary(a: Assessment) -> AssessmentSummary:
     )
 
 
-def _apply_answer(assessment: Assessment, answer: AnswerIn, now: datetime) -> None:
+def apply_answer(assessment: Assessment, answer: AnswerIn, now: datetime) -> None:
     response = next((r for r in assessment.responses if r.question_id == answer.question_id), None)
     if response is None:
         raise AppError(404, "not_found", "That question isn't part of this assessment")
@@ -154,6 +155,8 @@ def _apply_answer(assessment: Assessment, answer: AnswerIn, now: datetime) -> No
         raise AppError(422, "invalid_option", "That option doesn't belong to this question")
     response.selected_option_id = answer.option_id
     response.answered_at = now if answer.option_id else None
+    if answer.time_spent_seconds is not None:
+        response.time_spent_seconds = min(3600, answer.time_spent_seconds)
     if answer.confidence is not None or answer.option_id is None:
         response.confidence = answer.confidence
 
@@ -161,7 +164,9 @@ def _apply_answer(assessment: Assessment, answer: AnswerIn, now: datetime) -> No
 def save_answer(db: Session, assessment: Assessment, answer: AnswerIn, now: datetime) -> None:
     if assessment.status != AssessmentStatus.IN_PROGRESS:
         raise AppError(409, "already_submitted", "This assessment has already been submitted")
-    _apply_answer(assessment, answer, now)
+    if past_deadline(assessment, now):
+        raise AppError(409, "time_up", "Time's up for this mock test — submit to see your report")
+    apply_answer(assessment, answer, now)
     db.commit()
 
 
@@ -180,8 +185,11 @@ def submit(
     if assessment.status != AssessmentStatus.IN_PROGRESS:
         raise AppError(409, "already_submitted", "This assessment has already been submitted")
     for answer in answers:
-        _apply_answer(assessment, answer, now)
-    if not any(r.selected_option_id for r in assessment.responses):
+        apply_answer(assessment, answer, now)
+    enforce_deadline(assessment, now)  # mock tests: late answers don't count
+    if assessment.kind != AssessmentKind.MOCK and not any(
+        r.selected_option_id for r in assessment.responses
+    ):
         raise AppError(422, "no_answers", "Answer at least one question before submitting")
 
     correct_count = 0

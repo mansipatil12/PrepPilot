@@ -26,11 +26,15 @@ from app.models.resources import (
     StudyMaterial,
     TopicResource,
 )
+from app.models.review import AccountabilityShare, WeeklyGoal, WeeklySummary
 from app.models.student import AvailabilityException, AvailabilityWindow, Commitment, StudentProfile
 from app.models.syllabus import Chapter, Exam, StudentTopicState, Subject, Topic, TopicPrerequisite
 from app.models.user import User, UserSession
 
 __all__ = [
+    "AccountabilityShare",
+    "WeeklyGoal",
+    "WeeklySummary",
     "GeneratedContent",
     "LearningResource",
     "LearningSession",
