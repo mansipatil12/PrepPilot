@@ -34,6 +34,7 @@ dev = [
 testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+markers = ["slow: long-running checks, skipped unless RUN_SLOW=1 or -m slow"]
 
 [tool.ruff]
 line-length = 100

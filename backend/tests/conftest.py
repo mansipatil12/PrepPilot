@@ -92,3 +92,13 @@ def register(client: TestClient, email: str, password: str = "correct-horse-1", 
     )
     assert res.status_code == 201, res.text
     return res.json()
+
+
+def pytest_collection_modifyitems(config, items):
+    """`slow` tests run only with RUN_SLOW=1 or when selected with `-m slow`."""
+    if os.environ.get("RUN_SLOW") == "1" or "slow" in (config.option.markexpr or ""):
+        return
+    skip = pytest.mark.skip(reason="slow: set RUN_SLOW=1 or use -m slow")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)
