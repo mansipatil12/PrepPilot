@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Brand />
         </div>
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 pb-4">
-          <AppNav idPrefix="side" />
+          <AppNav idPrefix="side" dense />
         </nav>
         <div className="flex flex-col gap-2 border-t px-3 py-3">
           <ThemeToggle />

@@ -90,15 +90,22 @@ export function isActive(pathname: string | null, href: string): boolean {
  * the active-link highlight is read behind a Suspense boundary (the fallback is the same nav,
  * unhighlighted).
  */
-export function AppNav({ onNavigate, idPrefix }: { onNavigate?: () => void; idPrefix: string }) {
+type NavProps = {
+  onNavigate?: () => void;
+  idPrefix: string;
+  /** Compact rows, so every group fits a laptop-height sidebar; the phone drawer uses roomier touch targets. */
+  dense?: boolean;
+};
+
+export function AppNav(props: NavProps) {
   return (
-    <Suspense fallback={<NavList pathname={null} onNavigate={onNavigate} idPrefix={idPrefix} />}>
-      <CurrentNavList onNavigate={onNavigate} idPrefix={idPrefix} />
+    <Suspense fallback={<NavList pathname={null} {...props} />}>
+      <CurrentNavList {...props} />
     </Suspense>
   );
 }
 
-function CurrentNavList(props: { onNavigate?: () => void; idPrefix: string }) {
+function CurrentNavList(props: NavProps) {
   const pathname = usePathname();
   const ref = useRef<HTMLDivElement>(null);
   // Keep the current page's link in view when the list is taller than the screen.
@@ -112,15 +119,7 @@ function CurrentNavList(props: { onNavigate?: () => void; idPrefix: string }) {
   );
 }
 
-function NavList({
-  pathname,
-  onNavigate,
-  idPrefix,
-}: {
-  pathname: string | null;
-  onNavigate?: () => void;
-  idPrefix: string;
-}) {
+function NavList({ pathname, onNavigate, idPrefix, dense = false }: NavProps & { pathname: string | null }) {
   const status = useAuthStatus();
   // Warm the destination's data while the pointer is on its way (or the link has focus).
   const warm = (href: string) => {
@@ -128,7 +127,7 @@ function NavList({
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className={cn("flex flex-col", dense ? "gap-2.5" : "gap-4")}>
       {NAV_GROUPS.map((group) => {
         const headingId = `${idPrefix}-${group.title.toLowerCase()}`;
         return (
@@ -149,7 +148,8 @@ function NavList({
                       onFocus={() => warm(href)}
                       onTouchStart={() => warm(href)}
                       className={cn(
-                        "relative flex items-center gap-2.5 rounded-md px-3 py-[5px] text-sm text-pencil hover:bg-wash hover:text-ink",
+                        "relative flex items-center gap-2.5 rounded-md px-3 text-sm text-pencil hover:bg-wash hover:text-ink",
+                        dense ? "py-1 leading-snug" : "py-2.5",
                         active &&
                           "bg-pen-soft font-medium text-ink before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-pen",
                       )}
