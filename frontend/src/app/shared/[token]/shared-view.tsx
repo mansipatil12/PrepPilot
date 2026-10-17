@@ -10,7 +10,7 @@ import { useResource } from "@/lib/use-resource";
 /** Read-only page a study partner opens from a shared link (no login). */
 export function SharedView() {
   const { token } = useParams<{ token: string }>();
-  const data = useResource(() => api.GET("/shared/{token}", { params: { path: { token } } }));
+  const data = useResource(() => api.GET("/shared/{token}", { params: { path: { token } } }), { public: true });
   if (data.loading && !data.data) return <p className="text-muted-foreground">Loading…</p>;
   if (data.error || !data.data) {
     return <p>This link isn&apos;t active. Ask your study partner for a new one.</p>;

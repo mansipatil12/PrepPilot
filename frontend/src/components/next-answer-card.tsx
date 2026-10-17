@@ -4,9 +4,8 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { api } from "@/lib/api/client";
 import { percent } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 
 const SHOWN = 5;
 
@@ -15,7 +14,7 @@ const SHOWN = 5;
  * (or the formula when no model is trained). It never changes the plan.
  */
 export function NextAnswerCard() {
-  const predictions = useResource(() => api.GET("/ml/predictions"));
+  const predictions = useQuery(queries.predictions, { live: true });
   const data = predictions.data;
   // Optional extra: if it can't load, the rest of the dashboard carries on without it.
   if (!data || predictions.error) return null;

@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { ErrorBlock, LoadingBlock } from "@/components/common";
 import { RatingInput } from "@/components/rating-input";
 import { api, errorMessage, type Schemas } from "@/lib/api/client";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 
 type Syllabus = Schemas["SyllabusOut"];
 
 /** Quick self-ratings for every topic. These never count as demonstrated mastery. */
 export function SelfRatingList() {
-  const syllabus = useResource(() => api.GET("/syllabus"));
+  const syllabus = useQuery(queries.syllabus);
 
   async function rate(topicId: string, value: number) {
     const { data, error } = await api.PATCH("/topics/{topic_id}", {

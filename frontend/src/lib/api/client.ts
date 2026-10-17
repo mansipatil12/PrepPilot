@@ -1,5 +1,7 @@
 import createClient from "openapi-fetch";
 
+import { invalidateAll } from "@/lib/query-cache";
+
 import type { components, paths } from "./schema";
 
 /**
@@ -14,6 +16,38 @@ export const api = createClient<paths>({
   // Resolve fetch per call rather than capturing it at import time (lets tests stub it).
   fetch: (request) => globalThis.fetch(request),
 });
+
+// POSTs that only read: they never make cached data out of date.
+const READ_ONLY_POSTS = new Set(["/notes/ask"]);
+
+const unauthorizedListeners = new Set<() => void>();
+
+/** Called when any request comes back 401 (expired or revoked session). */
+export function onUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
+
+api.use({
+  async onResponse({ request, response, schemaPath }) {
+    if (response.status === 401 && schemaPath !== "/auth/login") {
+      for (const listener of [...unauthorizedListeners]) listener();
+      return;
+    }
+    if (request.method === "GET" || !response.ok || READ_ONLY_POSTS.has(schemaPath)) return;
+    if (schemaPath === "/study-plans/sync") {
+      // Opening the app syncs the plan; only a sync that actually changed something counts.
+      const body = (await response.clone().json().catch(() => null)) as { adapted?: unknown; backlog?: unknown } | null;
+      if (!body?.adapted && !body?.backlog) return;
+    }
+    invalidateAll();
+  },
+});
+
+/** For uploads sent with plain `fetch` (multipart): keep the cache honest afterwards. */
+export function afterMutation(response: Response): void {
+  if (response.ok) invalidateAll();
+}
 
 export type Schemas = components["schemas"];
 export type User = Schemas["UserOut"];
