@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { NextAnswerCard } from "@/components/next-answer-card";
 import { mockApi } from "@/test/utils";
 
-import REPORT from "../../../../../backend/tests/fixtures/ml_metrics_sample.json";
+import REPORT from "@/test/fixtures/ml_metrics_sample.json";
 import { ModelLabView, QUESTION } from "./model-lab-view";
 
 beforeAll(() => {

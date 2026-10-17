@@ -1,0 +1,326 @@
+{
+  "generated_at": "2026-10-17T12:00:00+00:00",
+  "dataset": {
+    "rows": 48000,
+    "students": 400,
+    "synthetic_rows": 48000,
+    "real_rows": 0,
+    "train_students": 320,
+    "test_students": 80,
+    "positive_rate": 0.61
+  },
+  "models": [
+    {
+      "id": "baseline_formula",
+      "name": "Rule-based formula",
+      "kind": "baseline",
+      "description": "Predicts 'correct' when the existing beta-recency mastery estimate is at least 50%.",
+      "metrics": {
+        "accuracy": 0.6869,
+        "precision": 0.7355,
+        "recall": 0.7599,
+        "f1": 0.7475,
+        "roc_auc": 0.7312
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.7441,
+        "f1_std": 0.0112
+      },
+      "confusion_matrix": [
+        [
+          2144,
+          1600
+        ],
+        [
+          1406,
+          4450
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "baseline_mastery",
+          "value": 1.0
+        }
+      ],
+      "learning_curve": []
+    },
+    {
+      "id": "logistic_regression",
+      "name": "Logistic regression",
+      "kind": "ml",
+      "description": "Adds up each feature times a learned weight, then squashes the total into a probability.",
+      "metrics": {
+        "accuracy": 0.7546,
+        "precision": 0.7778,
+        "recall": 0.8367,
+        "f1": 0.8062,
+        "roc_auc": 0.8204
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.8011,
+        "f1_std": 0.0094
+      },
+      "confusion_matrix": [
+        [
+          2344,
+          1400
+        ],
+        [
+          956,
+          4900
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.412
+        },
+        {
+          "feature": "baseline_mastery",
+          "value": 0.268
+        },
+        {
+          "feature": "question_difficulty",
+          "value": 0.141
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.083
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.041
+        },
+        {
+          "feature": "confidence",
+          "value": 0.031
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.016
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.008
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2000,
+          "train_f1": 0.812,
+          "val_f1": 0.781
+        },
+        {
+          "train_size": 8000,
+          "train_f1": 0.809,
+          "val_f1": 0.796
+        },
+        {
+          "train_size": 16000,
+          "train_f1": 0.807,
+          "val_f1": 0.8
+        },
+        {
+          "train_size": 32000,
+          "train_f1": 0.806,
+          "val_f1": 0.801
+        }
+      ]
+    },
+    {
+      "id": "decision_tree",
+      "name": "Decision tree",
+      "kind": "ml",
+      "description": "Asks a series of yes/no questions about the features, like a flowchart, to reach a prediction.",
+      "metrics": {
+        "accuracy": 0.7233,
+        "precision": 0.7581,
+        "recall": 0.8026,
+        "f1": 0.7797,
+        "roc_auc": 0.7893
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.7754,
+        "f1_std": 0.0161
+      },
+      "confusion_matrix": [
+        [
+          2244,
+          1500
+        ],
+        [
+          1156,
+          4700
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.455
+        },
+        {
+          "feature": "baseline_mastery",
+          "value": 0.191
+        },
+        {
+          "feature": "question_difficulty",
+          "value": 0.162
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.097
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.042
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.031
+        },
+        {
+          "feature": "confidence",
+          "value": 0.015
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.007
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2000,
+          "train_f1": 0.931,
+          "val_f1": 0.721
+        },
+        {
+          "train_size": 8000,
+          "train_f1": 0.884,
+          "val_f1": 0.752
+        },
+        {
+          "train_size": 16000,
+          "train_f1": 0.851,
+          "val_f1": 0.769
+        },
+        {
+          "train_size": 32000,
+          "train_f1": 0.832,
+          "val_f1": 0.776
+        }
+      ]
+    },
+    {
+      "id": "mlp",
+      "name": "Neural network (MLP)",
+      "kind": "ml",
+      "description": "A small neural network with two hidden layers (16 and 8 neurons, ReLU) that learns combinations of features.",
+      "metrics": {
+        "accuracy": 0.765,
+        "precision": 0.783,
+        "recall": 0.8504,
+        "f1": 0.8153,
+        "roc_auc": 0.8297
+      },
+      "cv": {
+        "k": 5,
+        "f1_mean": 0.8098,
+        "f1_std": 0.0103
+      },
+      "confusion_matrix": [
+        [
+          2364,
+          1380
+        ],
+        [
+          876,
+          4980
+        ]
+      ],
+      "feature_importance": [
+        {
+          "feature": "prior_accuracy_topic",
+          "value": 0.387
+        },
+        {
+          "feature": "baseline_mastery",
+          "value": 0.244
+        },
+        {
+          "feature": "question_difficulty",
+          "value": 0.158
+        },
+        {
+          "feature": "days_since_last_practice",
+          "value": 0.102
+        },
+        {
+          "feature": "prior_attempts_topic",
+          "value": 0.047
+        },
+        {
+          "feature": "confidence",
+          "value": 0.033
+        },
+        {
+          "feature": "time_spent_seconds",
+          "value": 0.018
+        },
+        {
+          "feature": "self_rating",
+          "value": 0.011
+        }
+      ],
+      "learning_curve": [
+        {
+          "train_size": 2000,
+          "train_f1": 0.851,
+          "val_f1": 0.772
+        },
+        {
+          "train_size": 8000,
+          "train_f1": 0.828,
+          "val_f1": 0.799
+        },
+        {
+          "train_size": 16000,
+          "train_f1": 0.82,
+          "val_f1": 0.808
+        },
+        {
+          "train_size": 32000,
+          "train_f1": 0.817,
+          "val_f1": 0.811
+        }
+      ]
+    }
+  ],
+  "best_model_id": "mlp",
+  "fairness": [
+    {
+      "group": "weak students",
+      "n": 3120,
+      "accuracy": 0.7412,
+      "f1": 0.6935
+    },
+    {
+      "group": "average",
+      "n": 3360,
+      "accuracy": 0.7533,
+      "f1": 0.8104
+    },
+    {
+      "group": "strong students",
+      "n": 3120,
+      "accuracy": 0.8011,
+      "f1": 0.8817
+    }
+  ],
+  "notes": [
+    "Synthetic data: every row comes from the simulated-student generator, not real students.",
+    "Split by student: 80% of students train, 20% test; 5-fold grouped cross-validation on train."
+  ]
+}
