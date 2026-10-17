@@ -22,3 +22,6 @@ next-env.d.ts
 .vscode/
 .idea/
 var/
+
+# Agent worktrees (local only)
+.claude/worktrees/
