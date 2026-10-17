@@ -1,75 +1,185 @@
-# Adding CBSE Class 12 AI concepts to Adaptive Study OS
+# Capstone plan: Adaptive Study OS for CBSE Class 12 AI (843)
 
-The app as it stands uses very little of what a CBSE AI project is marked on. That was deliberate: the spec asked for rule-based scheduling with no model training, so there's no dataset, no trained model and no evaluation metrics. For a Class 12 AI project, examiners will want exactly those. This plan shows how to add them without breaking what already works.
+This plan turns Adaptive Study OS into a CBSE Class 12 Artificial Intelligence capstone for a **team of 3**. It has been checked against the official **2026-27 curriculum** ([843-AI-XII.pdf](https://cbseacademic.nic.in/web_material/Curriculum27/SrSec/843-AI-XII.pdf)) and the **CBSE-IBM AI Projects Cookbook** project guidelines ([pages 3–15](https://cbseacademic.nic.in/web_material/Curriculum25/publication/srsec/843_AI_Projects_Cookbook.pdf)).
 
-> **Check this against your syllabus.** This is based on an understanding of the CBSE Class 12 AI syllabus (subject code 843). Its units are roughly:
->
-> - Python Programming-II
-> - Data Science Methodology
-> - Making Machines See (computer vision)
-> - AI with the Orange data-mining tool
-> - Big Data and Data Analytics
-> - Neural Networks
-> - Generative AI
-> - Data Storytelling
->
-> There's also the capstone project, built around the AI project cycle and model evaluation. CBSE revises this every year, so compare with your current curriculum document or ask your teacher.
+## 1. What the marks are for
 
-## The big idea: rule-based baseline vs trained models
+Total: 100 marks, 50 theory and 50 practical. The project feeds 30 of the practical marks directly and helps with 10 more.
 
-Keep the current rule-based engine as the **baseline**. Add trained models next to it and **compare them with proper metrics**. "Our ML model predicts quiz results better than the formula: F1 0.81 vs 0.74" makes a strong project. It covers training data, modelling, evaluation and explainability in one story.
+| Component | Marks | What earns it |
+|---|---|---|
+| Capstone project | 15 | Working AI solution, SDG-aligned, built by the team |
+| Project documentation | 6 | The cookbook's 12 steps (section 6) |
+| Video | 4 | **Exactly 3 minutes**, fixed order (section 7) |
+| Viva voce | 5 | Questions on the capstone and practical file; every member must explain their part |
+| Practical file | 10 | 6+ Python programs, 3+ Orange programs, 1 data story (our notebooks double as these) |
+| Lab test | 10 | Individual Python and Orange skill; not affected by the project |
 
-## Suggested changes, mapped to syllabus units
+Capstone rules from the curriculum:
+- groups of 3–5 students;
+- aligned with an SDG;
+- documented following the cookbook;
+- either Python or Orange may be used.
 
-| # | Change | What it is | Syllabus link |
-|---|---|---|---|
-| 1 | **Predict whether a student will get the next question right** | Train a classifier on features: question difficulty, past accuracy on the topic, days since last practice, self-rating, confidence, time spent. It replaces or competes with the current mastery formula. | Supervised learning, train/test split, cross-validation, accuracy / precision / recall / F1, confusion matrix |
-| 2 | **Compare models** | Logistic regression vs decision tree vs a small neural network (sklearn `MLPClassifier`) vs the current formula. Show overfitting, learning curves and the effect of hidden layers and activations. | Neural networks, model evaluation |
-| 3 | **Predict study time needed** | A regression model predicting how many minutes a topic takes, from difficulty, mastery and past session data. It feeds the planner instead of the fixed estimate. | Regression, MAE / MSE / RMSE / R² |
-| 4 | **Training data** | A **synthetic student simulator**: each simulated student has a hidden "true" ability per topic, and answers are generated from it (the item response theory idea). That gives labelled data with known ground truth, so you can measure how well each model recovers it. Optionally add real anonymised data from classmates, with consent. | Data acquisition, data quality, bias, ethics |
-| 5 | **Clustering study patterns** | k-means on behaviour data (consistency, session length, skip rate) to find patterns like "steady", "last-minute" or "irregular". It describes habits only, never labels people. | Unsupervised learning, ethics |
-| 6 | **NLP pipeline** | (a) Upgrade materials processing to show the classic pipeline visibly: tokenisation, stopword removal, stemming/lemmatisation, bag of words, **TF-IDF** keywords. (b) A **Naive Bayes / TF-IDF text classifier** that *suggests* a mistake category from your note ("I mixed up sin and cos" → "formula/method"). The student confirms it, keeping the "never auto-assign" rule. | NLP, text classification |
-| 7 | **RAG: "Ask my notes"** | Split uploaded notes into chunks, retrieve the relevant ones (TF-IDF/BM25 first, embeddings as an extension), and have Claude answer **with citations** to the page. Show retrieval quality and a demo where answering *without* retrieval makes things up. | Generative AI, hallucination, grounding, prompt engineering |
-| 8 | **Computer vision: handwritten notes** | Photograph your handwritten summary (already a task in the plan). OpenCV preprocessing (greyscale, thresholding, deskew), then OCR, then check which key terms you covered. It also fixes the current "no OCR for scanned PDFs" gap. | Making machines see, image processing |
-| 9 | **Orange export** | A "Download anonymised dataset (CSV)" button, so the same models can be rebuilt and visualised in Orange (confusion matrix, ROC). | AI with Orange |
-| 10 | **Notebooks** | A `notebooks/` folder with NumPy/Pandas/Matplotlib exploration of the dataset: cleaning, distributions, correlations. | Python-II, data exploration |
-| 11 | **Analytics framing** | Describe the existing features using the four types of analytics: dashboard = descriptive, SWOT = diagnostic, ML = predictive, planner = prescriptive. Little code needed. | Big Data and Data Analytics |
-| 12 | **Data storytelling** | Turn the analytics page and the project report into narrative charts ("why my plan changed"). | Data storytelling |
-| 13 | **Model card and ethics** | A short document per model: data used, metrics, limitations, bias checks (does it work equally well for weak and strong students?), privacy. | AI ethics |
+## 2. Project framing
 
-## Report structure
+- **SDG 4: Quality Education.** Target 4.1 (effective learning outcomes) and 4.4 (relevant skills).
+- **Problem statement (cookbook template):** *How can we help Class 11–12 students preparing for board exams find a way to spend limited study time on the topics they actually don't know yet, so that they can raise their measured topic mastery before the exam rather than re-studying what they already know?*
+- **AI question:** can a model trained on quiz history predict whether a student will answer the next question on a topic correctly, better than a hand-written formula? The planner then uses that prediction to prioritise topics.
+- **The story:** the original rule-based engine is the **baseline**. Trained models are compared with it using proper metrics, and the best one is deployed into the website with explanations.
 
-The report can follow the Data Science Methodology stages one by one, with the AI project cycle as the overall frame:
+## 3. Scope
 
-1. Business understanding
-2. Analytic approach
-3. Data requirements
-4. Data collection
-5. Data understanding
-6. Data preparation
-7. Modelling
-8. Evaluation
-9. Deployment
-10. Feedback
+### Build (today)
 
-## What to prioritise
+| ID | Deliverable | Syllabus units |
+|---|---|---|
+| **W1** | Synthetic student simulator, dataset export, trained models (logistic regression, decision tree, MLP neural network) vs the rule-based baseline, with full evaluation | U2 Data Science Methodology (validation, metrics), U6 Neural Networks, U1 Python-II |
+| **W2** | "Model Lab" page in the app (metrics, confusion matrices, feature importance, fairness check) plus a per-topic "chance you'll get the next question right" with explanation | U2, U3 "website containing an ML model", U8 Data Storytelling |
+| **W3** | "Ask my notes": retrieval-augmented answers from uploaded notes with page citations, and a side-by-side "without retrieval" demo of hallucination | U7 Generative AI (LLMs, generative vs discriminative, ethics) |
+| **W4** | `notebooks/` practical-file programs, Orange workflows and guides, and a data story notebook | U1 Python-II, U4 Orange, U5 Big Data (Orange analytics), U8 Data Storytelling |
+| **W5** | Capstone documentation, 3-minute video script, model card, viva preparation | All units; cookbook steps 1–12 |
 
-If time is limited, these four cover the most units for the effort:
+### Stretch (only if W1–W5 are done)
 
-1. **#4 + #1 + #2: simulator data, the next-question classifier and the model comparison.** This is the core ML story with real metrics.
-2. **#7 RAG "Ask my notes".** Generative AI and RAG, with a clear demo.
-3. **#6 the NLP pipeline and the mistake-category suggester.** Classic NLP that examiners recognise.
-4. **#8 handwritten-note OCR.** Computer vision tied to an existing feature.
+- **Handwritten-notes OCR** (U3 Making Machines See), framed with the four computer-vision stages: acquisition, preprocessing, feature extraction, analysis.
 
-Then #9 and #10 (Orange export, notebooks) are cheap wins for the practical and the viva.
+### Dropped, and why
 
-## Design rules to keep
+- **k-means clustering of study patterns:** clustering isn't in the 2026-27 syllabus.
+- **Regression model for study time:** low marks value for the effort. Regression is still covered by notebook program P5 (linear regression with a train-test split).
+- **A full NLP pipeline in the app:** Class 12 covers NLP only through Orange. W4 covers it with an Orange word cloud of mistake notes.
+- **Calling the app "big data":** it isn't. U5 is covered honestly through Orange analytics in W4 and in the documentation.
 
-- **Fallback:** trained models advise, and the rule-based engine stays as a fallback.
-- **Explainability:** every prediction is explained, for example by showing feature importance.
-- **Honest labelling:** synthetic data is clearly labelled as synthetic.
+## 4. Team roles (3 students)
 
-## Open questions
+Each member owns one area deeply, so they can answer viva questions on it without help. Cookbook roles are in brackets.
 
-1. **Which of these to build?** Suggested: the top four plus Orange export and notebooks.
-2. **When is the submission or viva?** That decides how deep to go, for example a neural network comparison versus logistic regression only.
+| Member | Owns | Cookbook roles |
+|---|---|---|
+| **Student A** | W1 + W2: data, models, evaluation, Model Lab | Data expert, prototype builder |
+| **Student B** | W3 + the app demo: generative AI, RAG, ethics of LLMs | Information researcher, designer, project leader |
+| **Student C** | W4 + W5: notebooks, Orange, data story, documentation, video | Tester, marketing/communications leader, video producer |
+
+All three take part in user testing and write their own individual reflection.
+
+## 5. Shared technical contracts
+
+The workstreams are built in parallel, so they must agree on these.
+
+### 5.1 Dataset CSV: `backend/ml/data/responses.csv`
+
+One row per graded answer. Features are computed only from the student's history **before** that answer, to avoid leakage.
+
+| Column | Type | Notes |
+|---|---|---|
+| `student_id` | str | Anonymised (`S0001`… for synthetic data, salted hash for real data) |
+| `source` | `synthetic` \| `real` | Always present; synthetic data is labelled as such |
+| `subject` | str | |
+| `topic` | str | |
+| `attempt_index` | int | Nth answer by this student on this topic (1-based) |
+| `question_difficulty` | int 1–3 | |
+| `prior_attempts_topic` | int | Graded answers on this topic before this one |
+| `prior_accuracy_topic` | float \| blank | Blank when there are no prior attempts |
+| `baseline_mastery` | float | The existing `beta-recency-v2` estimate just before this answer |
+| `days_since_last_practice` | float \| blank | |
+| `self_rating` | int 1–5 \| blank | Deliberately often missing, for the missing-value practical |
+| `confidence` | int 1–5 \| blank | |
+| `time_spent_seconds` | int \| blank | |
+| `true_ability` | float \| blank | Synthetic only: the hidden ground truth |
+| `correct` | 0/1 | **Label** |
+
+The split is **by student**: 80% of students train, 20% test, and 5-fold cross-validation (grouped by student) runs on the training set.
+
+### 5.2 Metrics file: `backend/ml/artifacts/metrics.json`
+
+```json
+{
+  "generated_at": "ISO-8601",
+  "dataset": {"rows": 0, "students": 0, "synthetic_rows": 0, "real_rows": 0,
+              "train_students": 0, "test_students": 0, "positive_rate": 0.0},
+  "models": [{
+    "id": "baseline_formula | logistic_regression | decision_tree | mlp",
+    "name": "Human-readable name",
+    "kind": "baseline | ml",
+    "description": "One sentence a Class 12 student can say in the viva",
+    "metrics": {"accuracy": 0.0, "precision": 0.0, "recall": 0.0, "f1": 0.0, "roc_auc": 0.0},
+    "cv": {"k": 5, "f1_mean": 0.0, "f1_std": 0.0},
+    "confusion_matrix": [[0, 0], [0, 0]],
+    "feature_importance": [{"feature": "prior_accuracy_topic", "value": 0.0}],
+    "learning_curve": [{"train_size": 0, "train_f1": 0.0, "val_f1": 0.0}]
+  }],
+  "best_model_id": "…",
+  "fairness": [{"group": "weak students | average | strong students", "n": 0,
+                "accuracy": 0.0, "f1": 0.0}],
+  "notes": ["Synthetic data: …"]
+}
+```
+
+`confusion_matrix` is `[[TN, FP], [FN, TP]]`. The best model is saved as `backend/ml/artifacts/model.joblib`.
+
+### 5.3 Prediction API in Python: `backend/app/ml/predict.py`
+
+```python
+def predict_next_correct(features: dict) -> dict:
+    """features: the CSV feature columns (no label, ids or true_ability).
+    Returns {"probability": float, "model_id": str, "model_name": str,
+             "contributions": [{"feature": str, "value": float}], "is_fallback": bool}.
+    Falls back to the baseline formula (is_fallback=True) if no trained model exists."""
+
+def features_for_topic(db, student_id, topic_id, difficulty: int = 2) -> dict:
+    """Build the same features from the live database for the next question on a topic."""
+```
+
+### 5.4 Rules every workstream follows
+
+- **Advisory only:** trained models advise, and the deterministic planner stays in charge and stays the fallback.
+- **Explainability:** every prediction shown to a student comes with its main contributing factors.
+- **Labelling:** synthetic data and AI-generated text are always labelled.
+- **No new heavy runtime dependencies in the app:** scikit-learn, numpy, pandas and joblib are allowed. TensorFlow/Keras appears only in an optional notebook.
+- **Existing tests keep passing:** new code gets its own tests, and `ruff` stays clean.
+
+## 6. Documentation (cookbook steps → files in `docs/capstone/`)
+
+| Cookbook step | Content | Who / how |
+|---|---|---|
+| 1. Prepare for the project | Local issue: wasted revision time before boards | Drafted; team edits |
+| 2. Form a team | Roles table (section 4), communication plan, **meeting minutes log** | Team fills in minutes |
+| 3. Define the problem | Problem statement (section 2); why AI fits (pattern-finding in data, recommender) | Drafted |
+| 4. Understand your users | Interview questions, **empathy map**, refined statement | **Team interviews 3–5 classmates** |
+| 5. Brainstorm | Ideas list, **priority grid** (value vs ease), chosen idea | Drafted; team confirms |
+| 6. Design the solution | User flow / storyboard | Drafted from the app |
+| 7. Collect data | Simulator, consented real data, privacy, bias | Drafted from W1 |
+| 8. Build the prototype | Architecture, models, tools used | Drafted from W1–W3 |
+| 9. Test the prototype | Test plan, **feedback form**, observations, changes made | **Team runs sessions** |
+| 10. Team reflection | Template | Team writes |
+| 11. Individual reflections | One template per member | **Each member writes their own** |
+| 12. Video pitch | Script (section 7) | Team records |
+
+The **Data Science Methodology** report (Business understanding → Analytic approach → Data requirements → Data collection → Data understanding → Data preparation → Modelling → Evaluation → Deployment → Feedback) is a separate chapter, mapped onto W1's actual numbers.
+
+## 7. Video: exactly 3:00
+
+| Time | Segment (required order) | Speaker |
+|---|---|---|
+| 0:00–0:25 | Problem statement | B |
+| 0:25–0:40 | SDG 4 alignment | B |
+| 0:40–1:30 | AI concepts used: dataset, classifier vs baseline, metrics, neural network, RAG, generative vs discriminative | A |
+| 1:30–2:30 | Working of the project: live demo | C |
+| 2:30–2:50 | Conclusion and future work | C |
+| 2:50–3:00 | Acknowledgement to the teacher | All |
+
+## 8. Things only the team can do
+
+- Interview classmates and build the empathy map.
+- Run user tests with 3–5 classmates and record feedback.
+- Get consent before using any real classmate data.
+- Build the Orange workflows in the Orange GUI and paste screenshots into the practical file. The guides are written for you, but the lab test checks *your* skill.
+- Write meeting minutes and individual reflections.
+- Record and edit the video.
+- Read and understand your own workstream before the viva (`docs/capstone/viva-prep.md`).
+
+## 9. Open questions
+
+1. **Submission and viva dates:** not yet known.
+2. **Real data:** confirm with the teacher whether consented classmate data is expected, or whether clearly labelled synthetic data is acceptable.
