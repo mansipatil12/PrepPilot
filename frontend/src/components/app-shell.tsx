@@ -23,6 +23,7 @@ const NAV = [
   { href: "/past-papers", label: "Past papers" },
   { href: "/weekly", label: "Weekly" },
   { href: "/analytics", label: "Analytics" },
+  { href: "/model-lab", label: "Model Lab" },
   { href: "/rescue", label: "Rescue" },
   { href: "/exams", label: "Exams" },
   { href: "/settings", label: "Settings" },

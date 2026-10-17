@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ErrorBlock, LoadingBlock, MasteryBadge } from "@/components/common";
+import { NextAnswerCard } from "@/components/next-answer-card";
 import { PlanChanges } from "@/components/plan-changes";
 import { ReadinessPanel } from "@/components/readiness-panel";
 import { TaskCard } from "@/components/task-card";
@@ -257,6 +258,8 @@ export function DashboardView() {
           </CardContent>
         </Card>
       </div>
+
+      {data.setup.subjects && <NextAnswerCard />}
 
       {data.recent_assessments.length > 0 && (
         <Card>
