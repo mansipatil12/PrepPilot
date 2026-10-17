@@ -103,6 +103,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
           <Button type="submit" className="w-full" disabled={pending}>
             {pending ? "Please wait…" : copy.submit}
           </Button>
+          {mode === "register" && (
+            <p className="text-sm text-muted-foreground">
+              By creating an account you agree to the{" "}
+              <Link href="/terms" className="underline underline-offset-4">Terms</Link> and{" "}
+              <Link href="/privacy" className="underline underline-offset-4">Privacy Policy</Link>.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             {mode === "login" ? (
               <>

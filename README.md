@@ -4,6 +4,7 @@ Adaptive Study OS is a personalized exam-preparation platform. It builds a day-w
 
 - **Spec:** [SPEC.md](SPEC.md)
 - **Build checklist / progress:** [CHECKLIST.md](CHECKLIST.md)
+- **Privacy Policy and Terms of Use:** served at `/privacy` and `/terms` (`frontend/src/app/privacy/`, `frontend/src/app/terms/`). Update them whenever the app's data handling changes.
 
 ## Architecture
 
@@ -43,7 +44,8 @@ backend/
   tests/
 frontend/
   src/app/          (auth)/login|register; (app)/dashboard|onboarding|planner|syllabus|
-                    assessments|assessments/[id]|mistakes|analytics|exams|settings|account
+                    assessments|assessments/[id]|mistakes|analytics|exams|settings|account;
+                    page.tsx (landing), privacy, terms: public, statically prerendered
   src/components/   app shell, auth form, provider notice, ui/ (shadcn)
   src/lib/          api client (+ generated schema.d.ts), auth context
   src/proxy.ts      optimistic redirect for signed-out visitors
