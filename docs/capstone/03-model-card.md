@@ -4,12 +4,12 @@ A model card is a short, honest summary of what a model is for, what it was trai
 
 | | |
 |---|---|
-| **Model** | {{BEST_MODEL_NAME}} (`{{BEST_MODEL_ID}}`) |
+| **Model** | Logistic regression (`logistic_regression`) |
 | **Built by** | Student A, Student B, Student C, for the CBSE Class 12 AI (843) capstone |
 | **File** | `backend/ml/artifacts/model.joblib` |
-| **Metrics generated** | {{METRICS_GENERATED_AT}} |
+| **Metrics generated** | 2026-10-17 |
 | **Library** | scikit-learn |
-| **Trained on** | **Synthetic data** from our student simulator ({{SYNTHETIC_ROWS}} rows), plus {{REAL_ROWS}} consented real rows |
+| **Trained on** | **Synthetic data** from our student simulator (45,945 rows), plus 0 consented real rows |
 
 ## Purpose
 
@@ -29,10 +29,10 @@ A model card is a short, honest summary of what a model is for, what it was trai
 ## Data
 
 - **Source:** a synthetic student simulator. Each pretend student has a hidden "true ability" per topic, and their answers are generated from it using the item response theory idea (higher ability and easier questions mean a higher chance of being right). **The data is synthetic and is labelled as synthetic** in the dataset (`source` column), on the Model Lab page, and here.
-- **Real data:** {{REAL_ROWS}} rows from classmates who gave written consent, de-identified (see [Privacy](#privacy)).
-- **Size:** {{DATASET_ROWS}} graded answers from {{DATASET_STUDENTS}} students.
-- **Split:** by student. {{TRAIN_STUDENTS}} students for training, {{TEST_STUDENTS}} for testing. No student appears in both.
-- **Label:** `correct` (1 = right, 0 = wrong). {{POSITIVE_RATE}} of answers are correct.
+- **Real data:** 0 rows from classmates who gave written consent, de-identified (see [Privacy](#privacy)).
+- **Size:** 45,945 graded answers from 300 students.
+- **Split:** by student. 240 students for training, 60 for testing. No student appears in both.
+- **Label:** `correct` (1 = right, 0 = wrong). 64% of answers are correct.
 
 ## Features
 
@@ -51,7 +51,7 @@ All features use only the student's history **before** the answer being predicte
 
 Not used as features: `student_id`, `subject`, `topic`, `attempt_index`, `source`, and `true_ability` (the hidden ground truth, which a real app could never know).
 
-Most important features for this model: **{{TOP_FEATURE_1}}**, then **{{TOP_FEATURE_2}}**.
+Most important features for this model: **the formula's mastery estimate**, then **question difficulty**.
 
 ## Metrics
 
@@ -59,16 +59,16 @@ On the test students (never seen during training):
 
 | Metric | This model | Baseline formula |
 |---|---|---|
-| Accuracy | {{BEST_ACCURACY}} | {{BASELINE_ACCURACY}} |
-| Precision | {{BEST_PRECISION}} | {{BASELINE_PRECISION}} |
-| Recall | {{BEST_RECALL}} | {{BASELINE_RECALL}} |
-| **F1** | **{{BEST_F1}}** | **{{BASELINE_F1}}** |
-| ROC-AUC | {{BEST_ROC_AUC}} | {{BASELINE_ROC_AUC}} |
-| 5-fold CV F1 (grouped by student) | {{BEST_CV_F1_MEAN}} ± {{BEST_CV_F1_STD}} | {{BASELINE_CV_F1_MEAN}} ± {{BASELINE_CV_F1_STD}} |
+| Accuracy | 0.70 | 0.65 |
+| Precision | 0.74 | 0.72 |
+| Recall | 0.83 | 0.74 |
+| **F1** | **0.78** | **0.73** |
+| ROC-AUC | 0.76 | 0.69 |
+| 5-fold CV F1 (grouped by student) | 0.79 ± 0.005 | 0.73 ± 0.005 |
 
-Confusion matrix (test set): TN = {{BEST_TN}}, FP = {{BEST_FP}}, FN = {{BEST_FN}}, TP = {{BEST_TP}}.
+Confusion matrix (test set): TN = 1,549, FP = 1,751, FN = 981, TP = 4,859.
 
-Overfitting check (learning curve, largest training size): training F1 {{BEST_TRAIN_F1}}, validation F1 {{BEST_VAL_F1}}.
+Overfitting check (learning curve, largest training size): training F1 0.79, validation F1 0.79.
 
 How each metric is calculated: [02-data-science-methodology.md, stage 8](02-data-science-methodology.md#8-evaluation).
 
@@ -78,9 +78,9 @@ We split the test students into weak, average and strong groups and measured the
 
 | Group | n | Accuracy | F1 |
 |---|---|---|---|
-| Weak students | {{FAIR_WEAK_N}} | {{FAIR_WEAK_ACCURACY}} | {{FAIR_WEAK_F1}} |
-| Average | {{FAIR_AVERAGE_N}} | {{FAIR_AVERAGE_ACCURACY}} | {{FAIR_AVERAGE_F1}} |
-| Strong students | {{FAIR_STRONG_N}} | {{FAIR_STRONG_ACCURACY}} | {{FAIR_STRONG_F1}} |
+| Weak students | 2,944 | 0.60 | 0.56 |
+| Average | 2,986 | 0.68 | 0.77 |
+| Strong students | 3,210 | 0.82 | 0.89 |
 
 > ✍️ TEAM TO FILL (Student A): In 2–3 sentences, say whether the gap between groups is small or large, which group the model is worst for, and one likely reason. Note that F1 for a group can look low simply because that group has few correct answers (few positives), so look at accuracy and n as well.
 

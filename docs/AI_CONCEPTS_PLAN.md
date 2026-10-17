@@ -37,7 +37,7 @@ Capstone rules from the curriculum:
 | **W1** | Synthetic student simulator, dataset export, trained models (logistic regression, decision tree, MLP neural network) vs the rule-based baseline, with full evaluation | U2 Data Science Methodology (validation, metrics), U6 Neural Networks, U1 Python-II |
 | **W2** | "Model Lab" page in the app (metrics, confusion matrices, feature importance, fairness check) plus a per-topic "chance you'll get the next question right" with explanation | U2, U3 "website containing an ML model", U8 Data Storytelling |
 | **W3** | "Ask my notes": retrieval-augmented answers from uploaded notes with page citations, and a side-by-side "without retrieval" demo of hallucination | U7 Generative AI (LLMs, generative vs discriminative, ethics) |
-| **W4** | `notebooks/` practical-file programs, Orange workflows and guides, and a data story notebook | U1 Python-II, U4 Orange, U5 Big Data (Orange analytics), U8 Data Storytelling |
+| **W4** | `notebooks/` practical-file programs (including the TensorFlow °C→°F model), an Excel sheet for U2's MSE/RMSE and confusion-matrix activities, Orange guides, TensorFlow Playground guide, and a data story notebook | U1 Python-II, U4 Orange, U5 Big Data (Orange analytics), U8 Data Storytelling |
 | **W5** | Capstone documentation, 3-minute video script, model card, viva preparation | All units; cookbook steps 1–12 |
 
 ### Stretch (only if W1–W5 are done)
@@ -84,7 +84,7 @@ One row per graded answer. Features are computed only from the student's history
 | `baseline_mastery` | float | The existing `beta-recency-v2` estimate just before this answer |
 | `days_since_last_practice` | float \| blank | |
 | `self_rating` | int 1–5 \| blank | Deliberately often missing, for the missing-value practical |
-| `confidence` | int 1–5 \| blank | |
+| `confidence` | int 1–5 \| blank | The app records 1–3 per question, mapped to 1, 3 or 5 |
 | `time_spent_seconds` | int \| blank | |
 | `true_ability` | float \| blank | Synthetic only: the hidden ground truth |
 | `correct` | 0/1 | **Label** |
@@ -136,7 +136,8 @@ def features_for_topic(db, student_id, topic_id, difficulty: int = 2) -> dict:
 - **Advisory only:** trained models advise, and the deterministic planner stays in charge and stays the fallback.
 - **Explainability:** every prediction shown to a student comes with its main contributing factors.
 - **Labelling:** synthetic data and AI-generated text are always labelled.
-- **No new heavy runtime dependencies in the app:** scikit-learn, numpy, pandas and joblib are allowed. TensorFlow/Keras appears only in an optional notebook.
+- **No new heavy runtime dependencies in the app:** scikit-learn, numpy, pandas and joblib are allowed. TensorFlow appears only in notebooks. The **TensorFlow Celsius→Fahrenheit model is evaluated in practicals** (U6) and is a required practical-file program; only its Keras variant is for advanced learners.
+- **Privacy:** with an API key set, Ask my notes and revision packs send note text to the Anthropic API. Students must be told this, and it is disclosed in the docs.
 - **Existing tests keep passing:** new code gets its own tests, and `ruff` stays clean.
 
 ## 6. Documentation (cookbook steps → files in `docs/capstone/`)
@@ -177,7 +178,7 @@ The **Data Science Methodology** report (Business understanding → Analytic app
 - Build the Orange workflows in the Orange GUI and paste screenshots into the practical file. The guides are written for you, but the lab test checks *your* skill.
 - Write meeting minutes and individual reflections.
 - Record and edit the video.
-- Read and understand your own workstream before the viva (`docs/capstone/viva-prep.md`).
+- Read and understand your own workstream before the viva (`docs/capstone/06-viva-prep.md`).
 
 ## 9. Open questions
 

@@ -25,7 +25,7 @@ Our project has both kinds, which makes it a good example for Unit 7.
 
 | | **Discriminative** | **Generative** |
 |---|---|---|
-| **Where** | The next-question classifier ({{BEST_MODEL_NAME}}) | Claude in Ask my notes, revision packs and practice questions |
+| **Where** | The next-question classifier (Logistic regression) | Claude in Ask my notes, revision packs and practice questions |
 | **What it learns** | The boundary between two classes: given these features, is the answer right (1) or wrong (0)? In maths terms, P(label given features). | Patterns in huge amounts of text, so it can produce new text one token at a time |
 | **Output** | A probability and a yes/no label | New text: an answer, a question, a summary |
 | **Trained by** | Us, on our dataset, in seconds | Anthropic, on a huge text corpus; we only use it through the API |
@@ -48,7 +48,7 @@ What we do cover:
 
 ## Unit 5: how we cover it honestly
 
-**Our app is not big data.** Big data means data so large, fast-moving or varied (volume, velocity, variety, and also veracity and value) that ordinary tools can't handle it. Our dataset is a single CSV file of {{DATASET_ROWS}} rows that fits on any laptop and opens in pandas or Orange in seconds.
+**Our app is not big data.** Big data means data so large, fast-moving or varied (volume, velocity, variety, and also veracity and value) that ordinary tools can't handle it. Our dataset is a single CSV file of 45,945 rows that fits on any laptop and opens in pandas or Orange in seconds.
 
 How we cover the unit:
 

@@ -22,7 +22,7 @@ This folder holds everything we submit for the capstone apart from the code itse
 | [06-viva-prep.md](06-viva-prep.md) | About 40 likely viva questions with short answers, by owner | Everyone |
 | [PLACEHOLDERS.md](PLACEHOLDERS.md) | Every `{{PLACEHOLDER}}` in these files and where its value comes from | Student A |
 
-Values written like `{{BEST_F1}}` are model results. They come from `backend/ml/artifacts/metrics.json` after the models are trained. Replace them all before submitting (see [PLACEHOLDERS.md](PLACEHOLDERS.md)).
+Model results in these files come from `backend/ml/artifacts/metrics.json` (filled in on 2026-10-17). If the models are retrained, update them using [PLACEHOLDERS.md](PLACEHOLDERS.md). Only `{{DEMO_PROBABILITY}}` and `{{TEACHER_NAME}}` are left for the team to fill.
 
 ## What the marks are for
 
@@ -69,7 +69,7 @@ All three of us take part in user testing, and each of us writes our own individ
 
 ### Documentation (this folder)
 
-- [ ] Every `{{PLACEHOLDER}}` replaced with the real value from `metrics.json` ([PLACEHOLDERS.md](PLACEHOLDERS.md))
+- [ ] `{{DEMO_PROBABILITY}}` and `{{TEACHER_NAME}}` filled in; metrics re-checked against `metrics.json` if the models were retrained ([PLACEHOLDERS.md](PLACEHOLDERS.md))
 - [ ] Every `✍️ TEAM TO FILL` section filled in (search the folder for "TEAM TO FILL")
 - [ ] Real names in place of Student A / B / C
 - [ ] Screenshots added where the logbook asks for them

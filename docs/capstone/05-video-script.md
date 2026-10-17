@@ -21,7 +21,7 @@ We speak at about **140 words a minute**, which is calm and clear. That gives a 
 | 2:50–3:00 | 10 s | 6. Acknowledgement to the teacher | All | ≈ 23 | 18 |
 | | **3:00** | | | **≈ 420** | **369** |
 
-The word counts treat each placeholder as the 2–3 words it will be when spoken ("zero point eight one"). Real names may be longer than "Student A", so re-time segment 1 once they're in. Placeholders like `{{BEST_F1}}` are filled from `metrics.json` (see [PLACEHOLDERS.md](PLACEHOLDERS.md)). Read numbers aloud simply: "zero point eight one", or "eighty-one percent" if the Model Lab shows percentages. Use whichever matches the screen.
+The word counts treat each placeholder as the 2–3 words it will be when spoken ("zero point eight one"). Real names may be longer than "Student A", so re-time segment 1 once they're in. Placeholders like `0.78` are filled from `metrics.json` (see [PLACEHOLDERS.md](PLACEHOLDERS.md)). Read numbers aloud simply: "zero point eight one", or "eighty-one percent" if the Model Lab shows percentages. Use whichever matches the screen.
 
 ---
 
@@ -50,10 +50,10 @@ This links to Sustainable Development Goal 4, Quality Education: target 4.1, eff
 **On screen:** a simple slide or animation for each idea as it's mentioned: (1) "baseline formula" vs "trained models"; (2) a small table of rows labelled **SYNTHETIC**; (3) icons for logistic regression, decision tree, neural network (a few circles joined by lines); (4) "split by student · 5-fold cross-validation"; (5) a bar chart of F1 for all four models from the Model Lab page; (6) two boxes: "Discriminative: right or wrong?" and "Generative: writes new text".
 
 <!-- say -->
-Our app already had a hand-written formula for mastery, so we kept it as the baseline. We built a simulator of {{DATASET_STUDENTS}} pretend students, clearly labelled synthetic, and trained three classifiers to predict whether the next answer will be right: logistic regression, a decision tree, and a small neural network with hidden layers and activation functions. We split by student and used five-fold cross-validation. Accuracy can mislead, so we compared F1 scores. The best, {{BEST_MODEL_NAME}}, scored {{BEST_F1}}, against the formula's {{BASELINE_F1}}. That classifier is discriminative: it separates right from wrong. For generative AI, Ask my notes uses retrieval, so Claude answers from your own notes.
+Our app already had a hand-written formula for mastery, so we kept it as the baseline. We built a simulator of 300 pretend students, clearly labelled synthetic, and trained three classifiers to predict whether the next answer will be right: logistic regression, a decision tree, and a small neural network with hidden layers and activation functions. We split by student and used five-fold cross-validation. Accuracy can mislead, so we compared F1 scores. The best, Logistic regression, scored 0.78, against the formula's 0.73. That classifier is discriminative: it separates right from wrong. For generative AI, Ask my notes uses retrieval, so Claude answers from your own notes.
 <!-- /say -->
 
-> ✍️ TEAM TO FILL: If the baseline turned out better than every trained model, change the result sentence to say so honestly, for example: "Surprisingly, the formula's {{BASELINE_F1}} beat our best model's {{BEST_F1}}, so the app keeps the formula in charge." Also change segment 5.
+> ✍️ TEAM TO FILL: If the baseline turned out better than every trained model, change the result sentence to say so honestly, for example: "Surprisingly, the formula's 0.73 beat our best model's 0.78, so the app keeps the formula in charge." Also change segment 5.
 
 ## Segment 4 — Working of the project: live demo (1:30–2:30) · Student C
 

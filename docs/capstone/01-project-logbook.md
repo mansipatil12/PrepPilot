@@ -323,8 +323,8 @@ We didn't have thousands of real quiz answers, and we didn't want to collect the
 
 1. **A synthetic student simulator (our main data).** We wrote a program that creates pretend students. Each one has a hidden "true ability" for each topic. When a pretend student answers a question, the chance of getting it right depends on their ability and the question's difficulty (the idea behind *item response theory*). Because we made the students, we know the ground truth, so we can check whether a model has learned something real.
    - **Labelled as synthetic:** every row has `source = synthetic`, and the Model Lab page and every chart say "synthetic data".
-   - **Size:** {{DATASET_ROWS}} answers from {{DATASET_STUDENTS}} simulated students ({{SYNTHETIC_ROWS}} synthetic rows).
-2. **Real data from classmates (optional, only with consent).** If our teacher agrees, a few classmates can use the app and let us include their quiz answers. Rows from them are marked `source = real`. Real rows used: {{REAL_ROWS}}.
+   - **Size:** 45,945 answers from 300 simulated students (45,945 synthetic rows).
+2. **Real data from classmates (optional, only with consent).** If our teacher agrees, a few classmates can use the app and let us include their quiz answers. Rows from them are marked `source = real`. Real rows used: 0.
 
 > ✍️ TEAM TO FILL: Ask your teacher whether consented real data is expected or whether clearly labelled synthetic data is fine. Write their answer here, with the date. If you do collect real data, record how many classmates agreed, and keep the signed consent slips (don't paste them here; just say where they're kept).
 
@@ -357,9 +357,9 @@ The cookbook asks: will collecting data harm anyone, will it put their privacy o
 
 | Student group | Answers (n) | Accuracy | F1 |
 |---|---|---|---|
-| Weak students | {{FAIR_WEAK_N}} | {{FAIR_WEAK_ACCURACY}} | {{FAIR_WEAK_F1}} |
-| Average | {{FAIR_AVERAGE_N}} | {{FAIR_AVERAGE_ACCURACY}} | {{FAIR_AVERAGE_F1}} |
-| Strong students | {{FAIR_STRONG_N}} | {{FAIR_STRONG_ACCURACY}} | {{FAIR_STRONG_F1}} |
+| Weak students | 2,944 | 0.60 | 0.56 |
+| Average | 2,986 | 0.68 | 0.77 |
+| Strong students | 3,210 | 0.82 | 0.89 |
 
 > ✍️ TEAM TO FILL: After the numbers are in, write 2–3 sentences: is there a big gap between groups? Which group is it worst for? Why might that be? (Hint: if weak students get few answers right, the model sees fewer examples of them being right.)
 
@@ -392,7 +392,7 @@ Student's browser ──► Next.js website ──► FastAPI backend (Python) �
 | Decision tree | Learns a flowchart of yes/no questions about the features |
 | Neural network (MLP) | A small multi-layer perceptron: layers of neurons with activation functions, trained by backpropagation |
 
-Best model: **{{BEST_MODEL_NAME}}** with F1 = {{BEST_F1}}, against the baseline's F1 = {{BASELINE_F1}}. Full results are in [02-data-science-methodology.md](02-data-science-methodology.md#8-evaluation).
+Best model: **Logistic regression** with F1 = 0.78, against the baseline's F1 = 0.73. Full results are in [02-data-science-methodology.md](02-data-science-methodology.md#8-evaluation).
 
 ### Tools we used
 

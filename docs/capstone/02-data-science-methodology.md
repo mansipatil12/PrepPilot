@@ -14,7 +14,7 @@ The stages are usually grouped like this:
 
 The stages aren't a straight line. After evaluation or feedback you often go back to an earlier stage, and we did too.
 
-Values like `{{BEST_F1}}` are filled in from `backend/ml/artifacts/metrics.json` (see [PLACEHOLDERS.md](PLACEHOLDERS.md)). **All model results in this chapter are on synthetic data** unless the dataset row counts show real rows.
+Results in this chapter come from `backend/ml/artifacts/metrics.json`. **All model results are on synthetic data** unless the dataset row counts show real rows.
 
 ---
 
@@ -102,13 +102,13 @@ Because we created the students, we know the ground truth. That lets us check th
 
 | | Value |
 |---|---|
-| Total rows (graded answers) | {{DATASET_ROWS}} |
-| Students | {{DATASET_STUDENTS}} |
-| Synthetic rows | {{SYNTHETIC_ROWS}} |
-| Real rows | {{REAL_ROWS}} |
-| Students in training set | {{TRAIN_STUDENTS}} |
-| Students in test set | {{TEST_STUDENTS}} |
-| Share of answers that were correct | {{POSITIVE_RATE}} |
+| Total rows (graded answers) | 45,945 |
+| Students | 300 |
+| Synthetic rows | 45,945 |
+| Real rows | 0 |
+| Students in training set | 240 |
+| Students in test set | 60 |
+| Share of answers that were correct | 64% |
 
 ## 5. Data understanding
 
@@ -121,7 +121,7 @@ We explored the dataset in our notebooks (`notebooks/`) with pandas and Matplotl
 - histograms of each feature, and the share of correct answers by question difficulty;
 - a correlation table between the features and `correct`.
 
-**Class balance:** {{POSITIVE_RATE}} of answers are correct. If this is far from 50%, accuracy alone can be misleading (see stage 8), so we look at precision, recall and F1 too.
+**Class balance:** 64% of answers are correct. If this is far from 50%, accuracy alone can be misleading (see stage 8), so we look at precision, recall and F1 too.
 
 > ✍️ TEAM TO FILL: After running the exploration notebook, write 3–4 findings in plain words, with one chart pasted in. For example: which feature is most strongly related to getting the answer right, whether harder questions really are answered wrong more often, and how many self-ratings are missing.
 
@@ -146,8 +146,8 @@ We used **scikit-learn** for all three trained models:
 
 - `LogisticRegression`: learns one weight per feature. It adds up the weighted features and squashes the total into a probability between 0 and 1 with the **sigmoid** function, σ(z) = 1 / (1 + e^(−z)).
 - `DecisionTreeClassifier`: repeatedly splits the data with the yes/no question that best separates right from wrong answers. A tree with no depth limit can grow a branch for almost every row, which is overfitting, so the tree's depth is controlled with the `max_depth` setting.
-- `MLPClassifier`: a **multi-layer perceptron**, a small neural network. It has an input layer (one neuron per feature), hidden layer(s), and an output neuron that gives the probability. Each neuron computes a weighted sum of its inputs plus a bias, then applies an **activation function** (such as ReLU, which outputs max(0, z)). It learns its weights by **backpropagation**: it measures the error on the training data and adjusts the weights a little in the direction that reduces it, over many rounds (epochs). Our network: {{MLP_ARCHITECTURE}}.
-- **Baseline:** the existing `beta-recency-v2` mastery formula. It isn't trained. We treat its mastery estimate as the probability of a correct answer and predict "correct" when it is at least {{DECISION_THRESHOLD}}.
+- `MLPClassifier`: a **multi-layer perceptron**, a small neural network. It has an input layer (one neuron per feature), hidden layer(s), and an output neuron that gives the probability. Each neuron computes a weighted sum of its inputs plus a bias, then applies an **activation function** (such as ReLU, which outputs max(0, z)). It learns its weights by **backpropagation**: it measures the error on the training data and adjusts the weights a little in the direction that reduces it, over many rounds (epochs). Our network: one hidden layer of 16 neurons with ReLU activation.
+- **Baseline:** the existing `beta-recency-v2` mastery formula. It isn't trained. We treat its mastery estimate as the probability of a correct answer and predict "correct" when it is at least 0.5.
 
 All four are evaluated on exactly the same test students.
 
@@ -188,7 +188,7 @@ For a regression model (our practical file program on linear regression), the me
 | **MSE** (mean squared error) | (1/n) × Σ (actual − predicted)² |
 | **RMSE** (root mean squared error) | √MSE, in the same units as the thing being predicted |
 
-**Why we use F1 as the main metric:** if most answers are correct ({{POSITIVE_RATE}} in our data), a lazy model that always says "correct" gets high accuracy without learning anything. F1 punishes that, because it needs both precision and recall to be good.
+**Why we use F1 as the main metric:** if most answers are correct (64% in our data), a lazy model that always says "correct" gets high accuracy without learning anything. F1 punishes that, because it needs both precision and recall to be good.
 
 **Why precision and recall both matter here:** a false positive means we tell a student "you'll get this right" when they won't, so they skip a topic they need. A false negative means we send them to revise something they already know, which wastes time. The first is worse for the student, so we keep an eye on precision.
 
@@ -196,27 +196,27 @@ For a regression model (our practical file program on linear regression), the me
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | 5-fold CV F1 (mean ± std) |
 |---|---|---|---|---|---|---|
-| Baseline formula | {{BASELINE_ACCURACY}} | {{BASELINE_PRECISION}} | {{BASELINE_RECALL}} | {{BASELINE_F1}} | {{BASELINE_ROC_AUC}} | {{BASELINE_CV_F1_MEAN}} ± {{BASELINE_CV_F1_STD}} |
-| Logistic regression | {{LOGREG_ACCURACY}} | {{LOGREG_PRECISION}} | {{LOGREG_RECALL}} | {{LOGREG_F1}} | {{LOGREG_ROC_AUC}} | {{LOGREG_CV_F1_MEAN}} ± {{LOGREG_CV_F1_STD}} |
-| Decision tree | {{TREE_ACCURACY}} | {{TREE_PRECISION}} | {{TREE_RECALL}} | {{TREE_F1}} | {{TREE_ROC_AUC}} | {{TREE_CV_F1_MEAN}} ± {{TREE_CV_F1_STD}} |
-| MLP neural network | {{MLP_ACCURACY}} | {{MLP_PRECISION}} | {{MLP_RECALL}} | {{MLP_F1}} | {{MLP_ROC_AUC}} | {{MLP_CV_F1_MEAN}} ± {{MLP_CV_F1_STD}} |
+| Baseline formula | 0.65 | 0.72 | 0.74 | 0.73 | 0.69 | 0.73 ± 0.005 |
+| Logistic regression | 0.70 | 0.74 | 0.83 | 0.78 | 0.76 | 0.79 ± 0.005 |
+| Decision tree | 0.70 | 0.74 | 0.82 | 0.78 | 0.74 | 0.78 ± 0.005 |
+| MLP neural network | 0.70 | 0.76 | 0.79 | 0.77 | 0.76 | 0.78 ± 0.006 |
 
-**Best model: {{BEST_MODEL_NAME}}**, F1 = {{BEST_F1}} against the baseline's {{BASELINE_F1}} (a difference of {{F1_GAIN}}).
+**Best model: Logistic regression**, F1 = 0.78 against the baseline's 0.73 (a difference of +0.05).
 
 ### Confusion matrix of the best model
 
 | | Predicted wrong | Predicted correct |
 |---|---|---|
-| **Actually wrong** | TN = {{BEST_TN}} | FP = {{BEST_FP}} |
-| **Actually correct** | FN = {{BEST_FN}} | TP = {{BEST_TP}} |
+| **Actually wrong** | TN = 1,549 | FP = 1,751 |
+| **Actually correct** | FN = 981 | TP = 4,859 |
 
 ### Which features mattered most
 
-The top features for the best model were **{{TOP_FEATURE_1}}** and **{{TOP_FEATURE_2}}** (full chart on the Model Lab page).
+The top features for the best model were **the formula's mastery estimate** and **question difficulty** (full chart on the Model Lab page).
 
 ### Overfitting check
 
-At the largest training size, the best model's training F1 was {{BEST_TRAIN_F1}} and its validation F1 was {{BEST_VAL_F1}}.
+At the largest training size, the best model's training F1 was 0.79 and its validation F1 was 0.79.
 
 > ✍️ TEAM TO FILL: After the numbers are in, write 4–6 sentences in your own words:
 > - Did the trained model beat the baseline? By how much? Is that a big difference or a small one?
@@ -231,9 +231,9 @@ At the largest training size, the best model's training F1 was {{BEST_TRAIN_F1}}
 
 | Student group | n | Accuracy | F1 |
 |---|---|---|---|
-| Weak students | {{FAIR_WEAK_N}} | {{FAIR_WEAK_ACCURACY}} | {{FAIR_WEAK_F1}} |
-| Average | {{FAIR_AVERAGE_N}} | {{FAIR_AVERAGE_ACCURACY}} | {{FAIR_AVERAGE_F1}} |
-| Strong students | {{FAIR_STRONG_N}} | {{FAIR_STRONG_ACCURACY}} | {{FAIR_STRONG_F1}} |
+| Weak students | 2,944 | 0.60 | 0.56 |
+| Average | 2,986 | 0.68 | 0.77 |
+| Strong students | 3,210 | 0.82 | 0.89 |
 
 See the [model card](03-model-card.md#fairness-by-student-group) for what this means.
 

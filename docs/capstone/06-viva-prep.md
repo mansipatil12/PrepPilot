@@ -9,7 +9,7 @@ How to use this:
 - If you don't know something, say what you do know and be honest. "I'm not sure, but I think…" is better than bluffing.
 - Have the app, the Model Lab page and the notebooks open during the viva, if allowed, so you can *show* things.
 
-Numbers like `{{BEST_F1}}` come from `metrics.json` (see [PLACEHOLDERS.md](PLACEHOLDERS.md)). Learn the real ones.
+Numbers like `0.78` come from `metrics.json` (see [PLACEHOLDERS.md](PLACEHOLDERS.md)). Learn the real ones.
 
 ---
 
@@ -40,7 +40,7 @@ Student A built the data simulator, trained and evaluated the models, and the Mo
 ## Student A: data, models, metrics, neural networks
 
 **7. What data did you use, and why synthetic?**
-We built a simulator of {{DATASET_STUDENTS}} pretend students, giving {{DATASET_ROWS}} graded answers. Each pretend student has a hidden "true ability" per topic, and their answers are generated from it. We used synthetic data because we didn't have thousands of real answers, and collecting them from classmates needs consent and time. A bonus is that we know the ground truth, so we can check whether the model learned something real.
+We built a simulator of 300 pretend students, giving 45,945 graded answers. Each pretend student has a hidden "true ability" per topic, and their answers are generated from it. We used synthetic data because we didn't have thousands of real answers, and collecting them from classmates needs consent and time. A bonus is that we know the ground truth, so we can check whether the model learned something real.
 
 **8. What are the limits of synthetic data?**
 The model can only learn patterns we put into the simulator. Real students guess, get tired, have bad days, and learn differently. So our numbers show the method works, but the real-world accuracy would probably be lower and we'd need real data to know. That's why we label everything "synthetic".
@@ -55,16 +55,16 @@ Leakage is when the model sees information it wouldn't have in real life, like t
 By student: 80% of the students for training and 20% for testing. If one student's answers were in both, the model could learn that student instead of general patterns, and the test score would look too good.
 
 **12. What is cross-validation, and why did you use it?**
-We split the training students into 5 groups, train on 4 and test on the 5th, and repeat 5 times so each group is tested once. Then we average the F1 scores. It shows whether the model is consistently good or just got lucky with one split. Our best model's CV F1 was {{BEST_CV_F1_MEAN}} ± {{BEST_CV_F1_STD}}.
+We split the training students into 5 groups, train on 4 and test on the 5th, and repeat 5 times so each group is tested once. Then we average the F1 scores. It shows whether the model is consistently good or just got lucky with one split. Our best model's CV F1 was 0.79 ± 0.005.
 
 **13. What is a baseline, and why do you need one?**
-A baseline is the simple method you compare against. Ours is the app's original hand-written mastery formula. Without a baseline, an F1 of {{BEST_F1}} means nothing: is that good or bad? Comparing against the formula's {{BASELINE_F1}} tells us whether training a model was actually worth it.
+A baseline is the simple method you compare against. Ours is the app's original hand-written mastery formula. Without a baseline, an F1 of 0.78 means nothing: is that good or bad? Comparing against the formula's 0.73 tells us whether training a model was actually worth it.
 
 **14. What is a confusion matrix?**
-A 2×2 table of what the model predicted against what really happened. True positives: predicted right, was right. True negatives: predicted wrong, was wrong. False positives: predicted right, but was wrong. False negatives: predicted wrong, but was right. For our best model: TN {{BEST_TN}}, FP {{BEST_FP}}, FN {{BEST_FN}}, TP {{BEST_TP}}.
+A 2×2 table of what the model predicted against what really happened. True positives: predicted right, was right. True negatives: predicted wrong, was wrong. False positives: predicted right, but was wrong. False negatives: predicted wrong, but was right. For our best model: TN 1,549, FP 1,751, FN 981, TP 4,859.
 
 **15. Why can accuracy be misleading?**
-If most answers are correct, say 80%, a model that always says "correct" gets 80% accuracy without learning anything. In our data {{POSITIVE_RATE}} of answers are correct. So we also look at precision, recall and F1.
+If most answers are correct, say 80%, a model that always says "correct" gets 80% accuracy without learning anything. In our data 64% of answers are correct. So we also look at precision, recall and F1.
 
 **16. What's the difference between precision and recall?**
 Precision: when the model says "you'll get it right", how often is it actually right? TP / (TP + FP). Recall: out of all the answers that really were right, how many did the model catch? TP / (TP + FN). F1 combines them: 2 × P × R / (P + R).
@@ -73,10 +73,10 @@ Precision: when the model says "you'll get it right", how often is it actually r
 A false positive tells a student "you'll be fine" on a topic they'd get wrong, so they might skip it. That's worse than a false negative, which only makes them revise something they already know. So precision matters a bit more for us, but we use F1 so neither gets ignored.
 
 **18. What is overfitting, and how did you check for it?**
-Overfitting is when a model memorises the training data instead of learning general patterns, so it does well on training data and badly on new data. We checked it three ways: learning curves (training F1 {{BEST_TRAIN_F1}} vs validation F1 {{BEST_VAL_F1}}: a big gap means overfitting), cross-validation, and testing on students the model never saw. The decision tree's depth is also controlled (`max_depth`) so it can't grow a branch for every row.
+Overfitting is when a model memorises the training data instead of learning general patterns, so it does well on training data and badly on new data. We checked it three ways: learning curves (training F1 0.79 vs validation F1 0.79: a big gap means overfitting), cross-validation, and testing on students the model never saw. The decision tree's depth is also controlled (`max_depth`) so it can't grow a branch for every row.
 
 **19. What is a neural network? Explain yours.**
-It's layers of connected neurons. Each neuron multiplies its inputs by weights, adds a bias, and passes the result through an activation function. Ours is an MLP (multi-layer perceptron): an input layer with one neuron per feature, hidden layer(s), and one output neuron giving the probability of a correct answer. Ours: {{MLP_ARCHITECTURE}}.
+It's layers of connected neurons. Each neuron multiplies its inputs by weights, adds a bias, and passes the result through an activation function. Ours is an MLP (multi-layer perceptron): an input layer with one neuron per feature, hidden layer(s), and one output neuron giving the probability of a correct answer. Ours: one hidden layer of 16 neurons with ReLU activation.
 
 **20. What is an activation function, and why is it needed?**
 It decides how strongly a neuron "fires". Examples: ReLU, which outputs max(0, x), and sigmoid, which squashes any number to between 0 and 1. Without activation functions, stacking layers would still just give a straight-line (linear) model, so the network couldn't learn curved patterns.
@@ -85,17 +85,17 @@ It decides how strongly a neuron "fires". Examples: ReLU, which outputs max(0, x
 It makes predictions, measures how wrong they are with a loss function, and then uses backpropagation to work out how much each weight contributed to the error. It nudges each weight to reduce the error, and repeats this over many passes through the data (epochs).
 
 **22. Which model won, and why do you think so?**
-{{BEST_MODEL_NAME}}, with F1 {{BEST_F1}} vs the baseline's {{BASELINE_F1}}.
+Logistic regression, with F1 0.78 vs the baseline's 0.73.
 
 > ✍️ TEAM TO FILL (Student A): Add your own one-sentence reason why this model won. For example, if logistic regression beat the neural network: "our data is a small table with a fairly simple pattern, so a simpler model was enough and the neural network didn't have much extra to learn."
 
 **23. How do you explain a prediction to a student?**
-The card shows the main factors behind each prediction, like "low accuracy on this topic so far" or "not practised for a while". On the Model Lab page there's a feature-importance chart for the whole model. Our top features were {{TOP_FEATURE_1}} and {{TOP_FEATURE_2}}.
+The card shows the main factors behind each prediction, like "low accuracy on this topic so far" or "not practised for a while". On the Model Lab page there's a feature-importance chart for the whole model. Our top features were the formula's mastery estimate and question difficulty.
 
 > ✍️ TEAM TO FILL (Student A): Check how our code calculates feature importance and contributions for the best model (for example, the weights of logistic regression, the tree's split importance, or permutation importance, which shuffles one feature and sees how much the score drops) and write it here in one sentence.
 
 **24. How did you check for bias?**
-We measured accuracy and F1 separately for weak, average and strong students. If the model were much worse for weak students, it would give the worst advice to the students who need help most. Weak: F1 {{FAIR_WEAK_F1}}; average: {{FAIR_AVERAGE_F1}}; strong: {{FAIR_STRONG_F1}}.
+We measured accuracy and F1 separately for weak, average and strong students. If the model were much worse for weak students, it would give the worst advice to the students who need help most. Weak: F1 0.56; average: 0.77; strong: 0.89.
 
 **25. Where is the ML model in the website? (Unit 3)**
 We saved the trained model with joblib. The FastAPI backend loads it, builds the same features from the student's live history, and returns a probability, which the Next.js site shows on the topic card. If the model file is missing, it falls back to the formula and says so. This is the "website containing an ML model" activity in Unit 3.
@@ -174,7 +174,7 @@ It's a five-part story structure: exposition (set the scene), rising action (bui
 It combines data, visuals and narrative. Choose the right chart for the data (bar for comparing groups, line for change over time, histogram for distribution). Ethics: don't cherry-pick results, don't use misleading axes, say where the data came from (ours is synthetic) and what its limits are.
 
 **45. Is your project "big data"?**
-No. Big data is defined by volume, velocity and variety, and ours is a single CSV of {{DATASET_ROWS}} rows that runs on a laptop. We covered the unit with Orange analytics, and by describing our app with the four types of analytics: descriptive (dashboard), diagnostic (SWOT on the analytics page), predictive (our classifier) and prescriptive (the planner).
+No. Big data is defined by volume, velocity and variety, and ours is a single CSV of 45,945 rows that runs on a laptop. We covered the unit with Orange analytics, and by describing our app with the four types of analytics: descriptive (dashboard), diagnostic (SWOT on the analytics page), predictive (our classifier) and prescriptive (the planner).
 
 **46. How did you test the prototype with users?**
 We tested with classmates, gave them tasks, let them explore without explaining, and noted where they got stuck and what they asked. Then they filled in a feedback form with the cookbook's questions, and we made changes.
@@ -190,10 +190,10 @@ We tested with classmates, gave them tasks, let them explore without explaining,
 | Fact | Value |
 |---|---|
 | SDG and targets | 4: Quality Education; 4.1 and 4.4 |
-| Dataset size | {{DATASET_ROWS}} answers, {{DATASET_STUDENTS}} students, synthetic |
-| Train / test students | {{TRAIN_STUDENTS}} / {{TEST_STUDENTS}} |
-| Best model | {{BEST_MODEL_NAME}} |
-| Best F1 vs baseline F1 | {{BEST_F1}} vs {{BASELINE_F1}} |
-| Cross-validation | 5-fold, grouped by student; F1 {{BEST_CV_F1_MEAN}} ± {{BEST_CV_F1_STD}} |
-| Top features | {{TOP_FEATURE_1}}, {{TOP_FEATURE_2}} |
+| Dataset size | 45,945 answers, 300 students, synthetic |
+| Train / test students | 240 / 60 |
+| Best model | Logistic regression |
+| Best F1 vs baseline F1 | 0.78 vs 0.73 |
+| Cross-validation | 5-fold, grouped by student; F1 0.79 ± 0.005 |
+| Top features | the formula's mastery estimate, question difficulty |
 | Retrieval method | BM25 over note chunks, answers by Claude with page citations |
