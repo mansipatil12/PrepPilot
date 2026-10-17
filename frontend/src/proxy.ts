@@ -27,6 +27,7 @@ export const config = {
     "/resources/:path*",
     "/learn/:path*",
     "/materials/:path*",
+    "/ask/:path*",
     "/rescue/:path*",
     "/mock-tests/:path*",
     "/past-papers/:path*",

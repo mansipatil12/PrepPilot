@@ -196,6 +196,7 @@ All scheduling and mastery logic is deterministic Python, with no LLM involved. 
   - **Before exams:** due dates are pulled back to before the exam.
   - **Forgetting risk** is about 50% on the due date and rises when overdue. It feeds into priority and readiness.
   - **Scheduling:** revision gets its own lane in the scheduler, so new learning can't push it out.
+- **Ask my notes (RAG)** ([backend/app/rag/retrieval.py](backend/app/rag/retrieval.py), [backend/app/services/notes_qa.py](backend/app/services/notes_qa.py)) splits the student's own materials into overlapping ~700-character chunks (per PDF page), ranks them with BM25 and answers `POST /notes/ask` from the top chunks only, with validated `[S1]` citations. With no LLM configured it quotes the best passages verbatim. `compare_without_notes` adds a labelled no-notes answer for the hallucination demo. Sample notes: `backend/app/seed/sample_notes_generative_ai.md`.
 - **Readiness** ([backend/app/planning/readiness.py](backend/app/planning/readiness.py)) keeps three measures separate:
   - **coverage** — share of the syllabus whose learning is finished;
   - **mastery** — average mastery of the topics that have been assessed;

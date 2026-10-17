@@ -4059,6 +4059,48 @@
           }
         }
       }
+    },
+    "/notes/ask": {
+      "post": {
+        "tags": [
+          "ask my notes"
+        ],
+        "summary": "Ask Notes",
+        "description": "Answer a question from your own uploaded notes, citing the passages used.\n\nRetrieval is BM25 over chunks of your materials. With an AI model configured the answer is\ngenerated from the retrieved passages only; without one, the best passages are quoted. Set\n`compare_without_notes` to also see the model's answer with no notes (hallucination demo).",
+        "operationId": "ask_notes_notes_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4131,6 +4173,170 @@
           "option_id"
         ],
         "title": "AnswerIn"
+      },
+      "AskIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Question"
+          },
+          "material_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "maxItems": 50
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Ids",
+            "description": "Only search these materials (default: all)."
+          },
+          "compare_without_notes": {
+            "type": "boolean",
+            "title": "Compare Without Notes",
+            "description": "Also answer with no notes, to show hallucination.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskIn"
+      },
+      "AskOut": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "grounded",
+              "extractive",
+              "not_found",
+              "no_materials"
+            ],
+            "title": "Mode",
+            "description": "\"grounded\": AI answer from retrieved passages; \"extractive\": passages quoted verbatim (no AI); otherwise nothing relevant was found."
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationOut"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "retrieval": {
+            "items": {
+              "$ref": "#/components/schemas/RetrievedChunkOut"
+            },
+            "type": "array",
+            "title": "Retrieval",
+            "description": "Top-k chunks with BM25 scores."
+          },
+          "query_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Query Terms",
+            "description": "Question words after tokenising/stopwords."
+          },
+          "materials_searched": {
+            "type": "integer",
+            "title": "Materials Searched"
+          },
+          "chunks_searched": {
+            "type": "integer",
+            "title": "Chunks Searched"
+          },
+          "dropped_citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dropped Citations",
+            "description": "Invalid citations removed from the answer."
+          },
+          "without_notes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WithoutNotesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "ai_generated": {
+            "type": "boolean",
+            "title": "Ai Generated"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "mode",
+          "answer",
+          "covered",
+          "citations",
+          "retrieval",
+          "query_terms",
+          "materials_searched",
+          "chunks_searched",
+          "dropped_citations",
+          "without_notes",
+          "provider",
+          "model",
+          "is_mock",
+          "ai_generated",
+          "labels"
+        ],
+        "title": "AskOut"
       },
       "AssessmentKind": {
         "type": "string",
@@ -5059,6 +5265,68 @@
         },
         "type": "object",
         "title": "ChapterUpdate"
+      },
+      "CitationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Source id used in the answer, e.g. \"S1\"."
+          },
+          "material_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Material Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "PDF page number; null for text/Markdown files."
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section",
+            "description": "Nearest Markdown heading, for files without pages."
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "BM25 retrieval score."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "material_id",
+          "filename",
+          "page",
+          "section",
+          "snippet",
+          "score"
+        ],
+        "title": "CitationOut"
       },
       "CommitmentIn": {
         "properties": {
@@ -8893,6 +9161,79 @@
         ],
         "title": "ResourceOut"
       },
+      "RetrievedChunkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "material_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Material Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "chunk_index": {
+            "type": "integer",
+            "title": "Chunk Index"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "BM25 score (higher = more relevant)."
+          },
+          "matched_terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Terms",
+            "description": "Question words found in this chunk."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "material_id",
+          "filename",
+          "page",
+          "section",
+          "chunk_index",
+          "text",
+          "score",
+          "matched_terms"
+        ],
+        "title": "RetrievedChunkOut"
+      },
       "RetryIn": {
         "properties": {
           "option_id": {
@@ -11656,6 +11997,64 @@
           "end_time"
         ],
         "title": "WindowIn"
+      },
+      "WithoutNotesOut": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "description": "False when no model is configured or the call failed."
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "available",
+          "provider",
+          "model",
+          "is_mock",
+          "label",
+          "error"
+        ],
+        "title": "WithoutNotesOut"
       }
     }
   }
