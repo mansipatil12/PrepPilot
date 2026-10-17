@@ -80,4 +80,18 @@ describe("AuthForm", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("minLength", "8");
     expect(screen.getByRole("button", { name: "Create account" })).toBeInTheDocument();
   });
+
+  it("shows the terms and privacy links only when registering", () => {
+    mockApi([{ path: "/api/auth/me", status: 401, body: {} }]);
+    const { unmount } = renderForm("register");
+    expect(screen.getByText(/By creating an account you agree to the/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    unmount();
+
+    renderForm("login");
+    expect(screen.queryByText(/By creating an account/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Terms" })).not.toBeInTheDocument();
+  });
 });
