@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# end-to-end tests
+/.next-e2e/
+/e2e/screenshots/
+/e2e/.auth/
+/e2e/results/
+/test-results/
+/playwright-report/
+/.next-dev/
