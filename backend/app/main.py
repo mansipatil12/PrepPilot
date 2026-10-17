@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -30,6 +31,14 @@ from app.core.logging import configure_logging, request_id_var
 from app.providers.registry import get_providers
 
 logger = logging.getLogger("app.request")
+
+
+# Share-link tokens are secrets (only their hash is stored), so they never go into the logs.
+_SHARED_TOKEN = re.compile(r"^(/shared/)[^/]+")
+
+
+def _loggable_path(path: str) -> str:
+    return _SHARED_TOKEN.sub(r"\1<token>", path)
 
 
 @asynccontextmanager
@@ -72,7 +81,7 @@ def create_app() -> FastAPI:
             extra={
                 "request_id": request_id,
                 "method": request.method,
-                "path": request.url.path,
+                "path": _loggable_path(request.url.path),
                 "status": response.status_code,
                 "duration_ms": int((time.monotonic() - started) * 1000),
             },

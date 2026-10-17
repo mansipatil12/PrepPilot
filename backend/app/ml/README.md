@@ -118,3 +118,13 @@ uv run python -m scripts.train_models
 ```
 
 Keep the salt secret, and use the same one each time so a student's anonymous id stays the same. Training takes about 10 seconds.
+
+## Checking the committed numbers are reproducible
+
+A slow test retrains from the committed `responses.csv` into a temporary folder and checks that every number in the new `metrics.json` equals the committed one (within 1e-6; only `generated_at` may differ) and that `decision_tree.txt` is identical. It is skipped in the normal `uv run pytest` run. From `backend/`:
+
+```bash
+RUN_SLOW=1 uv run pytest tests/unit/test_training_reproducible.py -s   # or: uv run pytest -m slow -s
+```
+
+It takes about 20 seconds (17.5 s of training on a 16-core laptop). If it fails after you changed the training code or the data on purpose, retrain and commit the new artifacts, then update the docs: `tests/unit/test_capstone_docs.py` checks that `docs/capstone/` quotes the numbers in `metrics.json`.
