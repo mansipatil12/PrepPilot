@@ -266,7 +266,7 @@ All scheduling and mastery logic is deterministic Python, with no LLM involved. 
 ## Status and known limitations
 
 **Done:** all milestones, M0–M5.
-- **Tests:** 164 backend tests (pytest, including the spec's §29 list) and 23 frontend tests (Vitest), with lint, typecheck and a production build passing.
+- **Tests:** 274 backend tests (pytest, including the spec's §29 list; one slow reproducibility test runs with `RUN_SLOW=1`), 56 frontend unit tests (Vitest) and 21 end-to-end tests (Playwright, with axe), with lint, typecheck and a production build passing.
 - **Docker:** `docker compose up --build` was verified end to end, including demo seeding and file uploads.
 
 **Not verified live:**
