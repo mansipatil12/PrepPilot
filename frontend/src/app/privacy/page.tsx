@@ -251,8 +251,9 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           There are no advertising, tracking or analytics cookies, and no analytics scripts. The app doesn&apos;t keep
-          your study data in your browser&apos;s storage. If the app offers a light or dark theme switch, your choice may
-          be remembered in your browser&apos;s local storage; it stays on your device.
+          your study data in your browser&apos;s storage. Your theme choice (light, dark or system) is saved in your
+          browser&apos;s local storage under the key <code>theme</code>; it stays on your device and is never sent to
+          the server.
         </p>
       </>
     ),
