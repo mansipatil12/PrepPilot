@@ -5,17 +5,17 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { api, type Schemas } from "@/lib/api/client";
+import type { Schemas } from "@/lib/api/client";
 import { daysLeftLabel, percent } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 type Overview = Schemas["ReadinessOverviewOut"];
 
 const RISK_STYLE: Record<string, string> = {
-  low: "border-emerald-300",
-  medium: "border-amber-300",
-  high: "border-red-400",
+  low: "border-good/40",
+  medium: "border-warn/40",
+  high: "border-bad/40",
 };
 
 const RISK_LABEL: Record<string, string> = {
@@ -40,7 +40,7 @@ function Measure({ label, value, hint }: { label: string; value: number | null |
 
 /** Coverage, mastery and readiness per subject — three separate measures (SPEC §22). */
 export function ReadinessPanel({ showRiskCard = true }: { showRiskCard?: boolean }) {
-  const data = useResource(() => api.GET("/readiness"));
+  const data = useQuery(queries.readiness, { live: true });
   if (!data.data) return null;
   const { subjects, risk, note } = data.data as Overview;
 

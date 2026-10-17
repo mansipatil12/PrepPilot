@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { api, type Schemas } from "@/lib/api/client";
+import type { Schemas } from "@/lib/api/client";
+import { queries, useQuery } from "@/lib/queries";
 
 type ProviderStatus = Schemas["ProviderStatus"];
 
@@ -17,23 +16,12 @@ const LABELS: Record<string, string> = {
  * results are never mistaken for real ones (SPEC §2, §14).
  */
 export function ProviderNotice() {
-  const [statuses, setStatuses] = useState<ProviderStatus[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    api.GET("/providers/status").then(({ data }) => {
-      if (!cancelled && data) setStatuses(data);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+  const statuses = useQuery(queries.providers).data as ProviderStatus[] | undefined;
   const mocked = statuses?.filter((s) => s.is_mock) ?? [];
   if (mocked.length === 0) return null;
 
   return (
-    <div role="status" className="border-b bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+    <div role="status" className="border-b bg-warn-bg text-warn">
       <p className="mx-auto w-full max-w-6xl px-4 py-2 text-sm">
         <span className="font-medium">Demo mode:</span>{" "}
         {mocked.map((s) => LABELS[s.kind] ?? s.kind).join(", ")}{" "}
