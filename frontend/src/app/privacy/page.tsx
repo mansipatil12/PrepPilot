@@ -277,8 +277,8 @@ const SECTIONS: LegalSection[] = [
           <li>quiz titles, dates and scores, but only if you chose to include scores when making the link.</li>
         </ul>
         <p>
-          Links don&apos;t expire on their own, so revoke the ones you no longer need. The link is a web address, so like
-          any other request it appears in the server&apos;s request log.
+          Links don&apos;t expire on their own, so revoke the ones you no longer need. The secret part of the link is
+          left out of the server&apos;s request log.
         </p>
       </>
     ),
