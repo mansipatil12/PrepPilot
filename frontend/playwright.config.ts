@@ -52,6 +52,9 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Charts then draw at once (they honour reduced motion), so screenshots never catch them
+    // mid-animation.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     { name: "setup", testMatch: /global\.setup\.ts/ },

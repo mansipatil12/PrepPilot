@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 import {
   Bar,
   BarChart,
@@ -21,6 +21,27 @@ import { dateLabel, minutesLabel, percent } from "@/lib/format";
  * ends, recessive grid, a hover tooltip on every chart, a legend whenever there are ≥ 2 series,
  * and a table view so no value is only readable from colour or position.
  */
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotionPreference(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/**
+ * Whether charts may animate. Recharts animates in JavaScript, so the global CSS rule for
+ * `prefers-reduced-motion` doesn't reach it; pass this to each series' `isAnimationActive`.
+ */
+export function useChartAnimation(): boolean {
+  return useSyncExternalStore(
+    subscribeToMotionPreference,
+    () => typeof window.matchMedia !== "function" || !window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
+}
 
 export const SERIES = ["var(--viz-series-1)", "var(--viz-series-2)", "var(--viz-series-3)"];
 export const axis = { stroke: "var(--viz-axis)", fontSize: 12, tickLine: false, axisLine: false };
@@ -99,6 +120,7 @@ export function StudyTimeChart({
 }: {
   data: { date: string; planned_minutes: number; completed_minutes: number }[];
 }) {
+  const animate = useChartAnimation();
   return (
     <ChartFrame
       title="Planned vs completed study time"
@@ -122,8 +144,8 @@ export function StudyTimeChart({
             formatter={(v, name) => [minutesLabel(Number(v)), name]}
           />
           <Legend iconType="circle" wrapperStyle={{ fontSize: 13, color: "var(--foreground)" }} />
-          <Bar dataKey="planned_minutes" name="Planned" fill="var(--viz-neutral)" radius={[4, 4, 0, 0]} maxBarSize={14} />
-          <Bar dataKey="completed_minutes" name="Completed" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={14} />
+          <Bar isAnimationActive={animate} dataKey="planned_minutes" name="Planned" fill="var(--viz-neutral)" radius={[4, 4, 0, 0]} maxBarSize={14} />
+          <Bar isAnimationActive={animate} dataKey="completed_minutes" name="Completed" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={14} />
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -131,6 +153,7 @@ export function StudyTimeChart({
 }
 
 export function ScoreTrendChart({ data }: { data: { date: string; title: string; score: number }[] }) {
+  const animate = useChartAnimation();
   return (
     <ChartFrame
       title="Quiz and diagnostic scores"
@@ -150,7 +173,7 @@ export function ScoreTrendChart({ data }: { data: { date: string; title: string;
             }}
             formatter={(v) => [percent(Number(v)), "Score"]}
           />
-          <Line type="monotone" dataKey="score" name="Score" stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "var(--viz-surface)" }} activeDot={{ r: 5 }} />
+          <Line isAnimationActive={animate} type="monotone" dataKey="score" name="Score" stroke={SERIES[0]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "var(--viz-surface)" }} activeDot={{ r: 5 }} />
         </LineChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -158,6 +181,7 @@ export function ScoreTrendChart({ data }: { data: { date: string; title: string;
 }
 
 export function MasteryTrendChart({ data }: { data: { date: string; subjects: Record<string, number> }[] }) {
+  const animate = useChartAnimation();
   // Fixed colour per subject, by first appearance (never by rank). Max 3 series; more → table.
   const subjects: string[] = [];
   for (const point of data) for (const s of Object.keys(point.subjects)) if (!subjects.includes(s)) subjects.push(s);
@@ -189,6 +213,7 @@ export function MasteryTrendChart({ data }: { data: { date: string; subjects: Re
           {shown.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 13, color: "var(--foreground)" }} />}
           {shown.map((s, i) => (
             <Line
+              isAnimationActive={animate}
               key={s}
               type="monotone"
               dataKey={s}

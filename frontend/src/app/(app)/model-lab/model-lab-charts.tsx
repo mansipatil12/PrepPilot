@@ -13,7 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { axis, ChartFrame, SERIES, Table, tooltipStyle } from "@/components/charts";
+import { axis, ChartFrame, SERIES, Table, tooltipStyle, useChartAnimation } from "@/components/charts";
 import type { Schemas } from "@/lib/api/client";
 import { featureLabel } from "@/lib/ml";
 
@@ -46,6 +46,7 @@ const legendStyle = { fontSize: 13, color: "var(--foreground)" };
 const score = (v: unknown) => Number(v).toFixed(2);
 
 export function MetricComparisonChart({ models }: { models: ModelEntry[] }) {
+  const animate = useChartAnimation();
   const colors = modelColors(models);
   const charted = models.filter((m) => colors[m.id]);
   const rows = METRICS.map((metric) => ({
@@ -77,6 +78,7 @@ export function MetricComparisonChart({ models }: { models: ModelEntry[] }) {
           <Legend iconType="circle" wrapperStyle={legendStyle} />
           {charted.map((m) => (
             <Bar
+              isAnimationActive={animate}
               key={m.id}
               dataKey={m.id}
               name={m.kind === "baseline" ? `${m.name} (baseline)` : m.name}
@@ -94,6 +96,7 @@ export function MetricComparisonChart({ models }: { models: ModelEntry[] }) {
 }
 
 export function FeatureImportanceChart({ model }: { model: ModelEntry }) {
+  const animate = useChartAnimation();
   const data = [...(model.feature_importance ?? [])]
     .sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
     .map((f) => ({ label: featureLabel(f.feature), value: f.value }));
@@ -112,7 +115,7 @@ export function FeatureImportanceChart({ model }: { model: ModelEntry }) {
           <XAxis type="number" domain={[0, max || 1]} tickFormatter={(v) => Number(v).toFixed(2)} {...axis} />
           <YAxis type="category" dataKey="label" width={170} {...axis} />
           <Tooltip {...tooltipStyle} cursor={{ fill: "var(--muted)" }} formatter={(v) => [Number(v).toFixed(3), "Importance"]} />
-          <Bar dataKey="value" name="Importance" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={18} />
+          <Bar isAnimationActive={animate} dataKey="value" name="Importance" fill={SERIES[0]} radius={[0, 4, 4, 0]} maxBarSize={18} />
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -120,6 +123,7 @@ export function FeatureImportanceChart({ model }: { model: ModelEntry }) {
 }
 
 export function LearningCurveChart({ model }: { model: ModelEntry }) {
+  const animate = useChartAnimation();
   const data = model.learning_curve ?? [];
   return (
     <ChartFrame
@@ -135,8 +139,8 @@ export function LearningCurveChart({ model }: { model: ModelEntry }) {
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -8 }}>
           <CartesianGrid vertical={false} stroke="var(--viz-grid)" />
-          <XAxis dataKey="train_size" tickFormatter={(v) => Number(v).toLocaleString()} {...axis} />
-          <YAxis domain={["auto", "auto"]} tickFormatter={score} {...axis} width={44} />
+          <XAxis dataKey="train_size" tickFormatter={(v) => Number(v).toLocaleString()} padding={{ left: 12, right: 28 }} {...axis} />
+          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={score} {...axis} width={44} />
           <Tooltip
             {...tooltipStyle}
             cursor={{ stroke: "var(--viz-axis)", strokeDasharray: "3 3" }}
@@ -146,6 +150,7 @@ export function LearningCurveChart({ model }: { model: ModelEntry }) {
           <Legend iconType="circle" wrapperStyle={legendStyle} />
           {(["train_f1", "val_f1"] as const).map((key, i) => (
             <Line
+              isAnimationActive={animate}
               key={key}
               type="monotone"
               dataKey={key}
