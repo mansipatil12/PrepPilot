@@ -80,7 +80,8 @@ def test_model_report_supports_conditional_requests(client, metrics_path, tmp_pa
     assert again.headers["etag"] == etag
 
     # A strong form of the same tag, or one of several, also matches.
-    assert client.get("/ml/model-report", headers={"If-None-Match": f'"x", {etag[2:]}'}).status_code == 304
+    either = client.get("/ml/model-report", headers={"If-None-Match": f'"x", {etag[2:]}'})
+    assert either.status_code == 304
 
     # A retrained report gets a new tag and the full body.
     changed = json.loads(FIXTURE.read_text())
