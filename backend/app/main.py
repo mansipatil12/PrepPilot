@@ -16,6 +16,7 @@ from app.api.routes import (
     intelligence,
     learning,
     mistakes,
+    ml,
     planning,
     students,
     syllabus,
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
         intelligence,
         learning,
         exam_tools,
+        ml,
     ):
         app.include_router(module.router)
     return app

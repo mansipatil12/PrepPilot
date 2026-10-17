@@ -1,8 +1,11 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -63,6 +66,9 @@ class Settings(BaseSettings):
     # Missed work above this is proposed as a backlog-recovery plan for review instead of
     # being re-planned automatically (SPEC §23).
     backlog_auto_replan_max_minutes: int = 90
+
+    # Evaluation report written by the training pipeline (docs/AI_CONCEPTS_PLAN.md §5.2).
+    ml_metrics_path: str = str(BACKEND_DIR / "ml" / "artifacts" / "metrics.json")
 
     @field_validator("cors_origins", "trusted_proxies", mode="before")
     @classmethod
