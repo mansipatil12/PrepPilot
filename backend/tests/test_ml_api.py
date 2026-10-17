@@ -65,6 +65,41 @@ def test_model_report_returns_typed_metrics(client, metrics_path):
     assert {g["group"] for g in body["fairness"]} == {"weak students", "average", "strong students"}
 
 
+def test_model_report_supports_conditional_requests(client, metrics_path, tmp_path):
+    metrics_path(FIXTURE)
+    ready_student(client)
+    first = client.get("/ml/model-report")
+    assert first.status_code == 200
+    etag = first.headers["etag"]
+    assert etag.startswith('W/"')
+    assert first.headers["cache-control"] == "private, no-cache"
+
+    again = client.get("/ml/model-report", headers={"If-None-Match": etag})
+    assert again.status_code == 304
+    assert again.content == b""
+    assert again.headers["etag"] == etag
+
+    # A strong form of the same tag, or one of several, also matches.
+    assert client.get("/ml/model-report", headers={"If-None-Match": f'"x", {etag[2:]}'}).status_code == 304
+
+    # A retrained report gets a new tag and the full body.
+    changed = json.loads(FIXTURE.read_text())
+    changed["best_model_id"] = "decision_tree"
+    retrained = tmp_path / "metrics.json"
+    retrained.write_text(json.dumps(changed))
+    metrics_path(retrained)
+    fresh = client.get("/ml/model-report", headers={"If-None-Match": etag})
+    assert fresh.status_code == 200
+    assert fresh.headers["etag"] != etag
+    assert fresh.json()["best_model_id"] == "decision_tree"
+
+
+def test_model_report_conditional_request_still_needs_a_session(client, metrics_path):
+    metrics_path(FIXTURE)
+    res = client.get("/ml/model-report", headers={"If-None-Match": "*"})
+    assert res.status_code == 401
+
+
 def test_missing_model_report_is_a_clear_error(client, metrics_path, tmp_path):
     metrics_path(tmp_path / "does-not-exist.json")
     ready_student(client)

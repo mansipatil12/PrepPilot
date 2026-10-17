@@ -4078,6 +4078,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "The report hasn't changed since the given ETag."
           }
         }
       }
