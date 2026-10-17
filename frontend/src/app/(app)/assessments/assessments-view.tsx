@@ -5,22 +5,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api/client";
 import { percent } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { pageQueries, useQuery } from "@/lib/queries";
 
 export function AssessmentsView() {
   const router = useRouter();
   const [starting, setStarting] = useState<string | null>(null);
-  const data = useResource(async () => {
-    const [syllabus, assessments] = await Promise.all([api.GET("/syllabus"), api.GET("/assessments")]);
-    if (syllabus.error || assessments.error) return { error: syllabus.error ?? assessments.error };
-    return { data: { subjects: syllabus.data!.subjects, assessments: assessments.data! } };
-  });
+  const data = useQuery(pageQueries.assessments);
 
   async function start(subjectId: string) {
     setStarting(subjectId);
@@ -35,7 +31,7 @@ export function AssessmentsView() {
     router.push(`/assessments/${assessment.id}`);
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Diagnostics" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { subjects, assessments } = data.data!;
 
@@ -46,9 +42,16 @@ export function AssessmentsView() {
         description="Short multiple-choice checks across easy, medium and hard questions. Results set your starting mastery and shape your plan."
       />
       {subjects.length === 0 && (
-        <p className="text-muted-foreground">
-          Add a syllabus first in <Link href="/syllabus" className="underline underline-offset-4">Syllabus</Link>.
-        </p>
+        <EmptyState
+          title="Add your syllabus first"
+          action={
+            <Link href="/syllabus" className={buttonVariants({ size: "sm" })}>
+              Add your syllabus
+            </Link>
+          }
+        >
+          Diagnostics are built from the topics in your syllabus.
+        </EmptyState>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((s) => {

@@ -7916,6 +7916,13 @@ export interface operations {
                     "application/json": components["schemas"]["ModelReport"];
                 };
             };
+            /** @description The report hasn't changed since the given ETag. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     get_predictions_ml_predictions_get: {

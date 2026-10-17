@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { api, errorCode, errorMessage, type Schemas } from "@/lib/api/client";
 import { dateLabel, percent } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
@@ -41,7 +42,7 @@ export default function RevisionPage() {
     void data.reload();
   }
 
-  if (data.loading && !data.data) return <LoadingBlock />;
+  if (data.loading && !data.data) return <PageSkeleton title="Spaced revision" />;
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const rows = data.data ?? [];
   const due = rows.filter((r) => r.is_due);
@@ -86,7 +87,18 @@ export default function RevisionPage() {
         title="Spaced revision"
         description="Topics come back for revision just as you're likely to start forgetting them — sooner if recall was hard, further apart when it was easy. A recall quiz counts toward mastery; a self-check only moves the date."
       />
-      {rows.length === 0 && <p className="text-muted-foreground">Topics join revision once you finish them or score at least “developing” in a quiz.</p>}
+      {rows.length === 0 && (
+        <EmptyState
+          title="Nothing to revise yet"
+          action={
+            <Link href="/assessments" className={buttonVariants({ size: "sm" })}>
+              Take a diagnostic
+            </Link>
+          }
+        >
+          Topics join revision once you finish them or score at least “developing” in a quiz.
+        </EmptyState>
+      )}
       {due.length > 0 && (
         <section aria-labelledby="due-heading" className="flex flex-col gap-2">
           <h2 id="due-heading" className="text-lg font-semibold">Due now</h2>

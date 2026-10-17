@@ -52,11 +52,29 @@ export function afterMutation(response: Response): void {
 export type Schemas = components["schemas"];
 export type User = Schemas["UserOut"];
 
-type ErrorEnvelope = { error?: { code?: string; message?: string } };
+// API field names whose form label reads differently.
+const FIELD_LABELS: Record<string, string> = { display_name: "name" };
+
+type ValidationDetail = { loc?: (string | number)[]; msg?: string };
+type ErrorEnvelope = { error?: { code?: string; message?: string; details?: unknown } };
+
+/**
+ * A rejected form field, in words: "Check the email: value is not a valid email address."
+ * The backend's generic "Request validation failed" would mean nothing to a student.
+ */
+function validationMessage(details: unknown): string {
+  const first = Array.isArray(details) ? (details[0] as ValidationDetail | undefined) : undefined;
+  const field = first?.loc?.filter((part) => typeof part === "string" && part !== "body").at(-1);
+  const reason = first?.msg?.replace(/^Value error, /, "");
+  if (typeof field !== "string" || !reason) return "Some of the details aren't valid. Check the form and try again.";
+  const what = FIELD_LABELS[field] ?? field.replace(/_/g, " ");
+  return `Check the ${what}: ${reason.charAt(0).toLowerCase()}${reason.slice(1).replace(/\.?$/, ".")}`;
+}
 
 /** Turn any backend error body into a message safe to show the student. */
 export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
   const envelope = error as ErrorEnvelope | undefined;
+  if (envelope?.error?.code === "validation_error") return validationMessage(envelope.error.details);
   return envelope?.error?.message ?? fallback;
 }
 

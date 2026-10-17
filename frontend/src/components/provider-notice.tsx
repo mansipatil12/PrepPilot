@@ -7,9 +7,12 @@ type ProviderStatus = Schemas["ProviderStatus"];
 
 const LABELS: Record<string, string> = {
   llm: "AI explanations",
-  video_search: "Video search",
-  questions: "Question generation",
+  video_search: "video search",
+  questions: "question generation",
 };
+
+const LIST = new Intl.ListFormat("en", { type: "conjunction" });
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Tells the student when external services are running on mock data, so placeholder
@@ -24,8 +27,8 @@ export function ProviderNotice() {
     <div role="status" className="border-b bg-warn-bg text-warn">
       <p className="mx-auto w-full max-w-6xl px-4 py-2 text-sm">
         <span className="font-medium">Demo mode:</span>{" "}
-        {mocked.map((s) => LABELS[s.kind] ?? s.kind).join(", ")}{" "}
-        {mocked.length === 1 ? "is" : "are"} using placeholder data, not real external services.
+        {sentenceCase(LIST.format(mocked.map((s) => LABELS[s.kind] ?? s.kind)))}{" "}
+        {mocked.length === 1 ? "uses" : "use"} placeholder data, not real external services.
       </p>
     </div>
   );

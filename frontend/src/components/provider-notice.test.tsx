@@ -22,7 +22,7 @@ describe("ProviderNotice", () => {
     ]);
     render(<ProviderNotice />);
     const notice = await screen.findByRole("status");
-    expect(notice).toHaveTextContent("AI explanations, Video search are using placeholder data");
+    expect(notice).toHaveTextContent("AI explanations and video search use placeholder data");
     expect(notice).not.toHaveTextContent("Question generation");
   });
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ThemeToggle } from "@/components/theme-toggle";
+
 const linkClass =
   "rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -12,20 +14,23 @@ export function SiteFooter() {
           <p className="font-medium text-foreground">A CBSE Class 12 Artificial Intelligence capstone project</p>
           <p>Team: [names]</p>
         </div>
-        <nav aria-label="Legal">
-          <ul className="flex gap-6">
-            <li>
-              <Link href="/privacy" className={linkClass}>
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className={linkClass}>
-                Terms of Use
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <div className="flex flex-col gap-4 sm:items-end">
+          <nav aria-label="Legal">
+            <ul className="flex gap-6">
+              <li>
+                <Link href="/privacy" className={linkClass}>
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className={linkClass}>
+                  Terms of Use
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          <ThemeToggle className="w-fit" />
+        </div>
       </div>
     </footer>
   );

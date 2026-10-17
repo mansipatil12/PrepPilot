@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -227,7 +227,7 @@ export default function RescuePage() {
     void status.reload();
   }
 
-  if (status.loading && !status.data) return <LoadingBlock />;
+  if (status.loading && !status.data) return <PageSkeleton title="Exam rescue" />;
   if (status.error) return <ErrorBlock message={status.error} onRetry={status.reload} />;
   const s = status.data!;
   const pending = s.pending[0];

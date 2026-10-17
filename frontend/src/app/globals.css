@@ -7,9 +7,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans-face);
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --font-heading: var(--font-heading-face);
+  /* Secondary text is never smaller than 15px; body copy is 16px. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-pencil: var(--pencil);
+  --color-pen: var(--pen);
+  --color-pen-soft: var(--pen-soft);
+  --color-margin: var(--margin);
+  --color-rule: var(--rule);
+  --color-wash: var(--wash);
+  --color-good: var(--good-fg);
+  --color-good-bg: var(--good-bg);
+  --color-warn: var(--warn-fg);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad-fg);
+  --color-bad-bg: var(--bad-bg);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,98 +68,154 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Design tokens: "exercise book". Notebook-paper surfaces, fountain-pen ink for text and
+ * actions, and one margin-red rule (the edge of the app's navigation, like the margin line of
+ * a school notebook). No pure white or black, and every text pair meets WCAG AA (4.5:1) in
+ * both themes. The semantic names (--paper, --ink, ...) are the source of truth; the shadcn
+ * names below map onto them, so any page (the landing page included) can use either set,
+ * e.g. `bg-paper text-ink border-rule` or `bg-background text-foreground`.
+ */
 :root {
-  /* Data-viz palette (validated for colour-vision deficiency, light surface #fcfcfb). */
-  --viz-surface: #fcfcfb;
+  color-scheme: light;
+  --paper: #eef1f4;
+  --sheet: #f8f9fb;
+  --ink: #1d2735;
+  --pencil: #4f5b6d;
+  --pen: #2b58ad;
+  --pen-soft: #dde6f6;
+  --margin: #b8443d;
+  --rule: #d5dbe3;
+  --wash: #e4e8ee;
+
+  /* Status tints (badges, notices): soft fill, dark text; AA in both themes. */
+  --good-bg: #dcefe4;
+  --good-fg: #1f5a3a;
+  --warn-bg: #f6ead0;
+  --warn-fg: #6b4a0e;
+  --bad-bg: #f5dcd9;
+  --bad-fg: #7d2620;
+
+  /* Data-viz palette (validated for colour-vision deficiency against --sheet). */
+  --viz-surface: var(--sheet);
   --viz-series-1: #2a78d6;
   --viz-series-2: #eb6834;
   --viz-series-3: #1baf7a;
-  --viz-neutral: #c9c8c2;
-  --viz-grid: #e7e6e1;
-  --viz-axis: #6b6a65;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --viz-neutral: #c4cad3;
+  --viz-grid: #e2e6ec;
+  --viz-axis: #566275;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--pen);
+  --primary-foreground: var(--sheet);
+  --secondary: var(--wash);
+  --secondary-foreground: var(--ink);
+  --muted: var(--wash);
+  --muted-foreground: var(--pencil);
+  --accent: var(--pen-soft);
+  --accent-foreground: var(--ink);
+  --destructive: #b3261e;
+  --border: var(--rule);
+  --input: #c3cbd6;
+  --ring: #5b82cc;
+  --chart-1: var(--viz-series-1);
+  --chart-2: var(--viz-series-2);
+  --chart-3: var(--viz-series-3);
+  --chart-4: var(--viz-neutral);
+  --chart-5: var(--viz-axis);
+  --radius: 0.5rem;
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--pen);
+  --sidebar-primary-foreground: var(--sheet);
+  --sidebar-accent: var(--wash);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --viz-surface: #1a1a19;
+  color-scheme: dark;
+  --paper: #141920;
+  --sheet: #1b212a;
+  --ink: #d2d8e1;
+  --pencil: #9aa5b5;
+  --pen: #8eaeea;
+  --pen-soft: #26324a;
+  --margin: #d77a72;
+  --rule: #2d3542;
+  --wash: #252c37;
+
+  --good-bg: #1d3329;
+  --good-fg: #a9dcbf;
+  --warn-bg: #3a2f17;
+  --warn-fg: #ecd29b;
+  --bad-bg: #3d2224;
+  --bad-fg: #f1b5af;
+
   --viz-series-1: #3987e5;
   --viz-series-2: #d95926;
   --viz-series-3: #199e70;
-  --viz-neutral: #55544f;
-  --viz-grid: #2e2e2c;
-  --viz-axis: #a3a29b;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --viz-neutral: #4f5866;
+  --viz-grid: #2a313c;
+  --viz-axis: #9aa5b5;
+
+  --primary-foreground: var(--paper);
+  --destructive: #ec8a82;
+  --input: #3a4352;
+  --ring: #6f93d6;
+  --sidebar-primary-foreground: var(--paper);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    /* Long study sessions: 16px base, generous leading. */
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  /* Paragraphs never run longer than a comfortable reading line (a max-w-* utility overrides). */
+  p {
+    max-width: 75ch;
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Prose (explanations, notes, policies) stays at a comfortable reading measure. */
+.prose-measure {
+  max-width: 70ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

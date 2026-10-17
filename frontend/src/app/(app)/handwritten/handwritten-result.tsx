@@ -76,7 +76,7 @@ export function RecognisedText({ words, threshold }: { words: Word[]; threshold:
                   {w.low_confidence ? (
                     <mark
                       title={`Confidence ${Math.round(w.confidence)}%`}
-                      className="rounded bg-amber-200 px-0.5 text-amber-950 dark:bg-amber-800 dark:text-amber-50"
+                      className="rounded bg-warn-bg px-0.5 text-warn"
                     >
                       {w.text}
                       <span className="sr-only"> (unsure, {Math.round(w.confidence)}% confidence)</span>
@@ -109,8 +109,8 @@ function TermChip({ term, covered }: { term: Term; covered: boolean }) {
         className={cn(
           "h-auto gap-1 py-0.5",
           covered
-            ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-            : "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
+            ? "bg-good-bg text-good"
+            : "bg-bad-bg text-bad",
         )}
       >
         {covered ? <Check aria-hidden className="size-3" /> : <X aria-hidden className="size-3" />}

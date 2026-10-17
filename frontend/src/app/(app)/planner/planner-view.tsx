@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { PlanChanges } from "@/components/plan-changes";
 import { TaskCard } from "@/components/task-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -12,17 +12,23 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage, type Schemas } from "@/lib/api/client";
 import { dateLabel, minutesLabel, todayIso } from "@/lib/format";
-import { useResource } from "@/lib/use-resource";
+import { syncPlan, useQuery, type Query } from "@/lib/queries";
 
 type Plan = Schemas["PlanOut"];
 type Task = Schemas["TaskOut"];
 
+// Overdue tasks are marked missed (and the plan adapted) by the daily sync. It runs alongside
+// the read; the plan is read again only if the sync changed it.
+const planQuery: Query<Plan> = {
+  key: "study-plans/current",
+  load: async () => {
+    const [sync, first] = await Promise.all([syncPlan(), api.GET("/study-plans/current")]);
+    return sync.changed ? api.GET("/study-plans/current") : first;
+  },
+};
+
 export function PlannerView() {
-  const plan = useResource(async () => {
-    // Mark overdue tasks as missed (and adapt) before showing the plan.
-    await api.POST("/study-plans/sync");
-    return api.GET("/study-plans/current");
-  });
+  const plan = useQuery(planQuery);
   const [generating, setGenerating] = useState(false);
   const [showPast, setShowPast] = useState(false);
 
@@ -63,7 +69,7 @@ export function PlannerView() {
     </Button>
   );
 
-  if (plan.loading && !plan.data) return <LoadingBlock />;
+  if (plan.loading && !plan.data) return <PageSkeleton title="Study plan" />;
   if (plan.errorCode === "no_plan" || plan.errorCode === "profile_required") {
     return (
       <>
@@ -98,7 +104,7 @@ export function PlannerView() {
       />
 
       {!feasibility.feasible && (
-        <Alert role="alert" className="border-amber-300 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100">
+        <Alert role="alert" className="border-warn/40 bg-warn-bg text-warn">
           <AlertTitle>Not everything fits before your exams</AlertTitle>
           <AlertDescription className="flex flex-col gap-2">
             <p>{feasibility.message}</p>

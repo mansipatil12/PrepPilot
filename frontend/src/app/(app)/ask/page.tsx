@@ -5,13 +5,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { AnswerLabels, CitedAnswer, RetrievalPanel, WithoutNotesAnswer } from "@/components/notes-answer";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage, type Schemas } from "@/lib/api/client";
-import { useResource } from "@/lib/use-resource";
+import { queries, useQuery } from "@/lib/queries";
 
 type AskOut = Schemas["AskOut"];
 
@@ -52,7 +52,7 @@ function Explainer() {
 }
 
 export default function AskPage() {
-  const materials = useResource(() => api.GET("/materials"));
+  const materials = useQuery(queries.materials);
   const [question, setQuestion] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [compare, setCompare] = useState(false);
@@ -77,7 +77,7 @@ export default function AskPage() {
     setResult(data);
   }
 
-  if (materials.loading && !materials.data) return <LoadingBlock />;
+  if (materials.loading && !materials.data) return <PageSkeleton title="Ask my notes" />;
   if (materials.error) return <ErrorBlock message={materials.error} onRetry={materials.reload} />;
   const readable = (materials.data ?? []).filter((m) => m.extraction_status === "ok");
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -92,13 +92,18 @@ export default function AskPage() {
       <Card>
         <CardContent className="pt-4">
           {readable.length === 0 && (
-            <p className="mb-3 text-sm text-muted-foreground">
-              You have no readable notes yet.{" "}
-              <Link href="/materials" className="underline underline-offset-4">
-                Upload some on the Materials page
-              </Link>{" "}
-              first.
-            </p>
+            <EmptyState
+              title="Upload your notes first"
+              className="mb-4"
+              action={
+                <Link href="/materials" className={buttonVariants({ size: "sm" })}>
+                  Upload notes
+                </Link>
+              }
+            >
+              Answers come only from notes you&apos;ve uploaded, and you haven&apos;t uploaded any readable notes yet. Add a
+              PDF, Markdown or text file on the Materials page, then come back and ask.
+            </EmptyState>
           )}
           <form onSubmit={ask} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1 text-sm">

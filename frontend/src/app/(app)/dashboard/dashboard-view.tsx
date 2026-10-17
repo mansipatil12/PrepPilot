@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import { ErrorBlock, LoadingBlock, MasteryBadge } from "@/components/common";
+import { ErrorBlock, MasteryBadge } from "@/components/common";
 import { NextAnswerCard } from "@/components/next-answer-card";
 import { PlanChanges } from "@/components/plan-changes";
 import { ReadinessPanel } from "@/components/readiness-panel";
@@ -16,9 +16,37 @@ import { Progress } from "@/components/ui/progress";
 import { api, type Schemas } from "@/lib/api/client";
 import { dateLabel, daysLeftLabel, minutesLabel, percent } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
-import { useResource } from "@/lib/use-resource";
+import { prefetchRoute, syncPlan, useQuery, type Query } from "@/lib/queries";
+
+import { DashboardSkeleton } from "./dashboard-skeleton";
 
 type Dashboard = Schemas["DashboardOut"];
+
+/**
+ * The plan sync and the dashboard read run side by side. Only if the sync changed the plan
+ * (rare: once a day at most) is the dashboard read again, so the usual cost is one round trip.
+ */
+const dashboardQuery: Query<Dashboard & { backlog: boolean }> = {
+  key: "dashboard",
+  load: async () => {
+    // Warm the panels further down the page at the same time.
+    prefetchRoute("/dashboard");
+    const [sync, first] = await Promise.all([syncPlan(), api.GET("/dashboard")]);
+    const res = sync.changed ? await api.GET("/dashboard") : first;
+    if (!res.data) return { error: (res as { error?: unknown }).error };
+    return { data: { ...res.data, backlog: sync.backlog } };
+  },
+};
+
+// The demo pages people usually open next, fetched once the dashboard is idle.
+function prefetchLikelyNext() {
+  const run = () => {
+    prefetchRoute("/model-lab");
+    prefetchRoute("/ask");
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 3000 });
+  else setTimeout(run, 1500);
+}
 
 function NextStep({ setup }: { setup: Dashboard["setup"] }) {
   const step = !setup.subjects
@@ -51,21 +79,21 @@ function NextStep({ setup }: { setup: Dashboard["setup"] }) {
 export function DashboardView() {
   const { user } = useAuth();
   const router = useRouter();
-  const [backlog, setBacklog] = useState(false);
-  const dashboard = useResource(async () => {
-    const sync = await api.POST("/study-plans/sync");
-    setBacklog(Boolean(sync.data?.backlog));
-    return api.GET("/dashboard");
-  });
-  const data = dashboard.data as Dashboard | undefined;
+  const dashboard = useQuery(dashboardQuery);
+  const data = dashboard.data;
+  const backlog = data?.backlog ?? false;
+  const loaded = data !== undefined;
 
   useEffect(() => {
     if (data && !data.setup.onboarding_completed) router.replace("/onboarding");
   }, [data, router]);
 
-  if (dashboard.loading && !data) return <LoadingBlock rows={4} />;
-  if (dashboard.error) return <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />;
-  if (!data || !data.setup.onboarding_completed) return <LoadingBlock rows={4} />;
+  useEffect(() => {
+    if (loaded) prefetchLikelyNext();
+  }, [loaded]);
+
+  if (dashboard.error && !data) return <ErrorBlock message={dashboard.error} onRetry={dashboard.reload} />;
+  if (!data || !data.setup.onboarding_completed) return <DashboardSkeleton />;
 
   const todayMinutes = data.today_tasks.reduce((s, t) => s + t.duration_minutes, 0);
   const todayDone = data.today_tasks.filter((t) => t.status === "completed").length;
@@ -77,7 +105,7 @@ export function DashboardView() {
       <NextStep setup={data.setup} />
 
       {backlog && (
-        <Card className="border-amber-300" role="status">
+        <Card className="border-warn/40" role="status">
           <CardHeader>
             <CardTitle>
               <h2>You&apos;ve missed quite a bit of planned work</h2>
@@ -130,7 +158,7 @@ export function DashboardView() {
       )}
 
       {data.plan.has_plan && data.plan.feasible === false && (
-        <Card className="border-amber-300">
+        <Card className="border-warn/40">
           <CardHeader>
             <CardTitle>
               <h2>Preparation risk</h2>

@@ -4,13 +4,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { api, errorCode, errorMessage } from "@/lib/api/client";
-import { useResource } from "@/lib/use-resource";
+import { afterMutation, errorCode, errorMessage } from "@/lib/api/client";
+import { queries, useQuery } from "@/lib/queries";
 
 import { HandwrittenResult, type HandwrittenOut } from "./handwritten-result";
 
@@ -54,7 +54,7 @@ function EthicsNote() {
 }
 
 export function HandwrittenView() {
-  const syllabus = useResource(() => api.GET("/syllabus"));
+  const syllabus = useQuery(queries.syllabus);
   const [reading, setReading] = useState(false);
   const [result, setResult] = useState<HandwrittenOut | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -68,6 +68,8 @@ export function HandwrittenView() {
     setReading(true);
     // Multipart upload goes straight through the same-origin /api proxy.
     const res = await fetch("/api/vision/handwritten-notes", { method: "POST", body: form, credentials: "same-origin" });
+    // A saved photo becomes one of the student's materials.
+    if (form.get("save_photo") === "true") afterMutation(res);
     setReading(false);
     const body = await res.json().catch(() => undefined);
     if (!res.ok) {
@@ -78,7 +80,7 @@ export function HandwrittenView() {
     setResult(body as HandwrittenOut);
   }
 
-  if (syllabus.loading && !syllabus.data) return <LoadingBlock />;
+  if (syllabus.loading && !syllabus.data) return <PageSkeleton title="Read my handwritten notes" />;
   if (syllabus.error) return <ErrorBlock message={syllabus.error} onRetry={syllabus.reload} />;
   const subjects = syllabus.data?.subjects ?? [];
 
