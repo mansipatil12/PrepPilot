@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Signed-in pages render only after the browser confirms the session (see AppShell), so
+    // Next can't render them while checking for instant navigation and would warn on every
+    // one. Only check segments that opt in with `export const instant = true`.
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   turbopack: {
     rules: {
       "*.css": {
