@@ -234,7 +234,7 @@ export default function MaterialsPage() {
               {(m.size_bytes / 1024).toFixed(0)} KB
               {m.page_count > 0 && ` · ${m.page_count} pages`}
               {m.topic_id && ` · ${topicName.get(m.topic_id) ?? "topic"}`}
-              {m.extraction_status !== "ok" && ` · ${m.extraction_error}`}
+              {m.extraction_error && ` · ${m.extraction_error}`}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">

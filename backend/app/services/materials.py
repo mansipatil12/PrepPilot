@@ -11,6 +11,9 @@ practice questions (SPEC §25).
 - Without an LLM (or if it fails) a rule-based extract is produced instead and labelled as such:
   leading sentences, definition-style sentences as flashcards, frequent terms, lines that look
   like formulas, and recall prompts. It never invents questions.
+- Scanned PDFs: pages with no text layer are read by OCR (`app/vision/ocr.py`) when Tesseract is
+  installed, for at most OCR_MAX_PAGES pages. Those pages are flagged `"ocr": true` and the file
+  carries a note that OCR text may contain recognition errors.
 """
 
 import hashlib
@@ -41,18 +44,63 @@ STOP = set(
 )
 
 
+OCR_MAX_PAGES = 5  # OCR takes about a second a page, and runs during the upload request
+OCR_MAX_IMAGES_PER_PAGE = 2
+
+
+def _ocr_page(page) -> str:
+    """Recognise the text in the scanned images of an image-only PDF page ("" on any failure)."""
+    import numpy as np
+
+    from app.vision import ocr
+
+    texts = []
+    try:
+        images = list(page.images)[:OCR_MAX_IMAGES_PER_PAGE]
+    except Exception:  # unsupported image encodings (e.g. JBIG2) or a malformed page
+        return ""
+    for img in images:
+        try:
+            pil = img.image
+            if pil is None or pil.width * pil.height > ocr.MAX_PIXELS:
+                continue
+            gray = np.asarray(pil.convert("L"))
+            rec = ocr.recognise(ocr.preprocess(gray).deskewed, get_settings().tesseract_cmd)
+        except Exception:
+            continue
+        if rec.text.strip():
+            texts.append(rec.text)
+    return "\n".join(texts)
+
+
 def _extract(path: Path, ext: str) -> tuple[str, list[dict], str | None]:
     """Return (text, page spans, error)."""
     try:
         if ext == ".pdf":
             from pypdf import PdfReader
 
+            from app.vision import ocr
+
             reader = PdfReader(io.BytesIO(path.read_bytes()))
             text, pages = "", []
+            ocr_budget = None  # checked lazily: only image-only pages need Tesseract
             for i, page in enumerate(reader.pages, start=1):
                 start = len(text)
-                text += (page.extract_text() or "") + "\n\n"
-                pages.append({"page": i, "start": start, "end": len(text)})
+                page_text = page.extract_text() or ""
+                used_ocr = False
+                if not page_text.strip():
+                    if ocr_budget is None:
+                        available = ocr.tesseract_version(get_settings().tesseract_cmd)
+                        ocr_budget = OCR_MAX_PAGES if available else 0
+                    if ocr_budget > 0:
+                        ocr_budget -= 1
+                        page_text = _ocr_page(page)
+                        used_ocr = bool(page_text.strip())
+                text += page_text + "\n\n"
+                span = {"page": i, "start": start, "end": len(text)}
+                if used_ocr:
+                    span["ocr"] = True
+                pages.append(span)
             return text, pages, None
         text = path.read_bytes().decode("utf-8", errors="replace")
         return text, [], None
@@ -81,6 +129,13 @@ def upload(
     text, pages, error = _extract(path, ext)
     text = text[:MAX_STORED_TEXT]
     status = "failed" if error else ("ok" if text.strip() else "empty")
+    ocr_pages = [p["page"] for p in pages if p.get("ocr")]
+    note = (
+        f"Read by OCR (no text layer) on page{'s' if len(ocr_pages) > 1 else ''} "
+        f"{', '.join(map(str, ocr_pages))}; that text may contain recognition errors."
+        if ocr_pages and status == "ok"
+        else None
+    )
     material = StudyMaterial(
         user_id=user_id,
         topic_id=topic.id if topic else None,
@@ -91,6 +146,7 @@ def upload(
         storage_path=str(path),
         extraction_status=status,
         extraction_error=error
+        or note
         or ("No text found (it may be a scanned image)." if status == "empty" else None),
         extracted_text=text or None,
         pages=pages,
@@ -224,6 +280,8 @@ def generate(
     limitations = [
         "Made only from this file — it may not cover the whole official syllabus.",
     ]
+    if any(p.get("ocr") for p in material.pages):
+        limitations.append("Some pages were read by OCR, which can misread words.")
     if truncated:
         limitations.append(
             f"Only the first {settings.max_generation_chars:,} characters of the file were used."

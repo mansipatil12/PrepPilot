@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
     max_generation_chars: int = 60_000
 
+    # Tesseract OCR binary for reading photos of handwritten notes (syllabus Unit 3). If it isn't
+    # installed, the endpoint returns `ocr_unavailable` instead of failing.
+    tesseract_cmd: str = "tesseract"
+
     # Exam-rescue activation thresholds (SPEC §10) — any one signal recommends recovery mode.
     recovery_overdue_tasks: int = 5  # missed/skipped tasks in the last 7 days
     recovery_workload_ratio: float = 1.0  # required ÷ available minutes before exams
