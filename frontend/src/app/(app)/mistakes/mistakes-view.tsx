@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
-import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, type Schemas } from "@/lib/api/client";
 import { useResource } from "@/lib/use-resource";
@@ -135,10 +137,19 @@ export function MistakesView() {
         </label>
       </div>
 
-      {visible.length === 0 ? (
-        <p className="text-muted-foreground">
-          {mistakes.length === 0 ? "No mistakes recorded yet. They're added automatically from your quizzes." : "Nothing here with these filters."}
-        </p>
+      {mistakes.length === 0 ? (
+        <EmptyState
+          title="No mistakes recorded yet"
+          action={
+            <Link href="/assessments" className={buttonVariants({ size: "sm" })}>
+              Take a diagnostic
+            </Link>
+          }
+        >
+          Questions you get wrong in quizzes and diagnostics land here automatically, so you can retry them later.
+        </EmptyState>
+      ) : visible.length === 0 ? (
+        <p className="text-muted-foreground">Nothing matches these filters.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {visible.map((m) => (

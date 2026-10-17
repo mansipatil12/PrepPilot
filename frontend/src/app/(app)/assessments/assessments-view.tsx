@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api/client";
 import { percent } from "@/lib/format";
@@ -42,9 +42,16 @@ export function AssessmentsView() {
         description="Short multiple-choice checks across easy, medium and hard questions. Results set your starting mastery and shape your plan."
       />
       {subjects.length === 0 && (
-        <p className="text-muted-foreground">
-          Add a syllabus first in <Link href="/syllabus" className="underline underline-offset-4">Syllabus</Link>.
-        </p>
+        <EmptyState
+          title="Add your syllabus first"
+          action={
+            <Link href="/syllabus" className={buttonVariants({ size: "sm" })}>
+              Add your syllabus
+            </Link>
+          }
+        >
+          Diagnostics are built from the topics in your syllabus.
+        </EmptyState>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects.map((s) => {

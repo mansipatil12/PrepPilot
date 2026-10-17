@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { EmptyState, ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,7 +220,12 @@ export default function MaterialsPage() {
         </CardContent>
       </Card>
 
-      {materials.length === 0 && <p className="text-muted-foreground">No materials yet.</p>}
+      {materials.length === 0 && (
+        <EmptyState title="No materials yet">
+          Upload a PDF, Markdown or text file above. Once it&apos;s read, you can ask questions about it in Ask my notes or
+          turn it into a summary, flashcards and a quiz.
+        </EmptyState>
+      )}
       {materials.map((m) => (
         <Card key={m.id}>
           <CardHeader>

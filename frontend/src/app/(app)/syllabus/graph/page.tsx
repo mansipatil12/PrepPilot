@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "@/components/common";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, type Schemas } from "@/lib/api/client";
 import { percent } from "@/lib/format";
@@ -150,7 +151,18 @@ export default function GraphPage() {
           </CardContent>
         </Card>
       ))}
-      {graph.nodes.length === 0 && <p className="text-muted-foreground">Add topics to see how they connect.</p>}
+      {graph.nodes.length === 0 && (
+        <EmptyState
+          title="No topics yet"
+          action={
+            <Link href="/syllabus" className={buttonVariants({ size: "sm" })}>
+              Add your syllabus
+            </Link>
+          }
+        >
+          Add topics and their prerequisites to see how they connect.
+        </EmptyState>
+      )}
     </div>
   );
 }

@@ -64,9 +64,19 @@ export function PageSkeleton({ title, description, rows = 3 }: { title: string; 
 }
 
 /** Nothing here yet: say what this area is for and offer the one next step. */
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  children,
+  action,
+  className,
+}: {
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-input bg-sheet p-5">
+    <div className={cn("flex flex-col items-start gap-3 rounded-lg border border-dashed border-input bg-sheet p-5", className)}>
       <div>
         <h2 className="text-lg font-semibold">{title}</h2>
         {children && <div className="prose-measure mt-1 text-sm text-pencil">{children}</div>}
