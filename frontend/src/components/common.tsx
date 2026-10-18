@@ -10,15 +10,21 @@ export function PageHeader({
   title,
   description,
   actions,
+  level = 1,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** 2 when the page is a section of another page (a dashboard tab). */
+  level?: 1 | 2;
 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[1.75rem] font-semibold tracking-tight text-ink">{title}</h1>
+        <Heading className={level === 1 ? "text-[1.75rem] font-semibold tracking-tight text-ink" : "text-xl font-semibold tracking-tight text-ink"}>
+          {title}
+        </Heading>
         {description && <p className="prose-measure mt-1 text-pencil">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

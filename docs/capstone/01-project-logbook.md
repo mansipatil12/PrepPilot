@@ -1,4 +1,4 @@
-# Project logbook: Adaptive Study OS
+# Project logbook: PrepPilot
 
 This logbook follows the 12 steps of the project guidelines in the **CBSE-IBM AI Projects Cookbook**. Where something can only come from us (interviews, meetings, testing, reflections), there is a fill-in box like this:
 
@@ -332,7 +332,7 @@ We didn't have thousands of real quiz answers, and we didn't want to collect the
 
 If we use real classmate data, each person signs a slip like this before we use any of it:
 
-> I agree that my quiz answers from Adaptive Study OS can be used, without my name, to train and test the models in [team names]'s AI capstone project. I understand that:
+> I agree that my quiz answers from PrepPilot can be used, without my name, to train and test the models in [team names]'s AI capstone project. I understand that:
 > - my name, email and anything else that identifies me will be removed;
 > - only the team will see the data, and it will be deleted after the project is marked;
 > - I can say no, or change my mind at any time before submission, and my data will be removed.
@@ -447,7 +447,7 @@ The cookbook asks three things: how well does the prototype solve the user's pro
 
 We give this to each tester right after the session. Questions 1–5 are the cookbook's.
 
-**Adaptive Study OS: tester feedback** (no name needed)
+**PrepPilot: tester feedback** (no name needed)
 
 Class and stream: ____  Date: ____
 

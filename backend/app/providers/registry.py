@@ -10,7 +10,12 @@ from functools import lru_cache
 from pydantic import BaseModel
 
 from app.core.config import Settings, get_settings
-from app.providers.llm import AnthropicLLMProvider, LLMProvider, MockLLMProvider
+from app.providers.llm import (
+    AnthropicLLMProvider,
+    LLMProvider,
+    MockLLMProvider,
+    OpenRouterLLMProvider,
+)
 from app.providers.questions import QuestionProvider, SeededQuestionProvider
 from app.providers.video_search import MockVideoSearchProvider, VideoSearchProvider
 from app.providers.youtube import YouTubeSearchProvider
@@ -52,7 +57,14 @@ def build_providers(settings: Settings) -> Providers:
     # LLM
     llm: LLMProvider = MockLLMProvider()
     llm_reason = None
-    if settings.llm_provider == "anthropic":
+    if settings.llm_provider == "openrouter":
+        if settings.openrouter_api_key:
+            llm = OpenRouterLLMProvider(
+                settings.openrouter_api_key, settings.llm_model, settings.llm_timeout_seconds
+            )
+        else:
+            llm_reason = "OPENROUTER_API_KEY is not set"
+    elif settings.llm_provider == "anthropic":
         if settings.anthropic_api_key:
             llm = AnthropicLLMProvider(
                 settings.anthropic_api_key, settings.llm_model, settings.llm_timeout_seconds

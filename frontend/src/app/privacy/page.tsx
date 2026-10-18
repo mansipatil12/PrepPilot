@@ -8,7 +8,7 @@ export const ensureStatic = "navigation";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Adaptive Study OS collects, why, who else sees it, and how to remove it.",
+  description: "What PrepPilot collects, why, who else sees it, and how to remove it.",
 };
 
 const SECTIONS: LegalSection[] = [
@@ -18,7 +18,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Adaptive Study OS was built by a team of three students as a CBSE Class 12 Artificial Intelligence
+          PrepPilot was built by a team of three students as a CBSE Class 12 Artificial Intelligence
           capstone project. The copy of the app you are using is run by <Placeholder>{CONTACT}</Placeholder>, who
           can see the data stored on its server and is the person to contact about it.
         </p>
@@ -176,8 +176,8 @@ const SECTIONS: LegalSection[] = [
           Two outside services can be switched on by whoever runs the server. If neither is on, nothing you enter
           leaves the server, and the app shows a &ldquo;Demo mode&rdquo; notice.
         </p>
-        <h3>Anthropic (only when an Anthropic API key is configured)</h3>
-        <p>When AI is on, these requests go to Anthropic&apos;s API:</p>
+        <h3>OpenRouter (only when an OpenRouter API key is configured)</h3>
+        <p>When AI is on, these requests go to OpenRouter&apos;s API, which passes them to the configured AI model&apos;s provider:</p>
         <ul>
           <li>
             Ask my notes: your question, and the five passages from your notes that best match it, with their file
@@ -195,7 +195,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           Your email, password, display name and quiz history are not sent. Photos of handwritten notes are not sent
           either (OCR runs on the server), but the recognised text of a photo you saved is treated like any other
-          note. Anthropic handles what it receives under its own terms and privacy policy.
+          note. OpenRouter and the model provider handle what they receive under their own terms and privacy policies.
         </p>
         <h3>YouTube (only when a YouTube API key is configured)</h3>
         <ul>
@@ -323,7 +323,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         In a PostgreSQL database and a file folder on the server run by <Placeholder>{CONTACT}</Placeholder>, located
-        in <Placeholder>[server location]</Placeholder>. Data sent to Anthropic or YouTube (see section 5) is handled
+        in <Placeholder>[server location]</Placeholder>. Data sent to OpenRouter or YouTube (see section 5) is handled
         on their servers.
       </p>
     ),
@@ -356,7 +356,7 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       intro={
         <p>
-          This page explains, in plain language, what Adaptive Study OS stores about you, why, who else can see it,
+          This page explains, in plain language, what PrepPilot stores about you, why, who else can see it,
           and what you can do about it. It describes how the app&apos;s code actually behaves.
         </p>
       }

@@ -92,6 +92,8 @@ class Topic(TimestampMixin, Base):
     difficulty: Mapped[int] = mapped_column(SmallInteger, default=2)  # 1 easy … 3 hard
     # Percentage of exam marks. NULL means "unknown" — the planner uses a labelled fallback.
     weightage: Mapped[float | None] = mapped_column(Numeric(5, 2, asdecimal=False))
+    # How `weightage` was set if not typed in: "ai_estimate" or "even_split". NULL otherwise.
+    weightage_source: Mapped[str | None] = mapped_column(String(20))
     estimated_minutes: Mapped[int] = mapped_column(Integer, default=60)
     status: Mapped[TopicStatus] = mapped_column(
         str_enum(TopicStatus), default=TopicStatus.NOT_STARTED

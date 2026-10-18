@@ -1,4 +1,4 @@
-# Adaptive Study OS — Product & Engineering Specification
+# PrepPilot — Product & Engineering Specification
 
 ## Role
 
@@ -61,7 +61,7 @@ Before implementation, provide a brief architecture and milestone plan. Then pro
 
 ## 1. Product vision
 
-Adaptive Study OS is a personalized exam preparation system that helps students prepare for upcoming examinations using their syllabus, exam schedule, current knowledge, available study time, and learning behavior.
+PrepPilot is a personalized exam preparation system that helps students prepare for upcoming examinations using their syllabus, exam schedule, current knowledge, available study time, and learning behavior.
 
 The system should continuously perform this loop:
 

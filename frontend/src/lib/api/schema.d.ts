@@ -241,6 +241,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/syllabus/import-csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Csv
+         * @description Build the syllabus from a CSV (one topic per row). All-or-nothing: if any row is invalid,
+         *     nothing is saved and the problems are listed by line number. Topics with no weightage get an
+         *     estimate (AI per chapter, or an even split if AI is unavailable), labelled as an estimate.
+         */
+        post: operations["import_csv_syllabus_import_csv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subjects": {
         parameters: {
             query?: never;
@@ -1642,6 +1664,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/study-streak": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study Streak
+         * @description Days the student studied (their timezone), the current streak and the longest streak.
+         */
+        get: operations["study_streak_study_streak_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1934,6 +1976,19 @@ export interface components {
             /** Mastery Trend */
             mastery_trend: components["schemas"]["MasteryPoint"][];
         };
+        /** Body_import_csv_syllabus_import_csv_post */
+        Body_import_csv_syllabus_import_csv_post: {
+            /**
+             * File
+             * @description A .csv with subject, chapter and topic columns.
+             */
+            file: string;
+            /**
+             * Estimate Weightage
+             * @default true
+             */
+            estimate_weightage?: boolean;
+        };
         /** Body_read_handwritten_notes_vision_handwritten_notes_post */
         Body_read_handwritten_notes_vision_handwritten_notes_post: {
             /**
@@ -2184,6 +2239,31 @@ export interface components {
             f1_mean: number;
             /** F1 Std */
             f1_std: number;
+        };
+        /** CsvImportOut */
+        CsvImportOut: {
+            /** Subjects Created */
+            subjects_created: number;
+            /** Chapters Created */
+            chapters_created: number;
+            /** Topics Created */
+            topics_created: number;
+            /**
+             * Topics Skipped
+             * @description Topics already in the syllabus (same name).
+             */
+            topics_skipped: number;
+            /**
+             * Weightage Estimated
+             * @description Topics given an estimated weightage.
+             * @default 0
+             */
+            weightage_estimated?: number;
+            /**
+             * Weightage Method
+             * @description ai, even_split or mixed; null if nothing was estimated.
+             */
+            weightage_method?: string | null;
         };
         /** DailyPoint */
         DailyPoint: {
@@ -2835,6 +2915,11 @@ export interface components {
             topic_id: string;
             /** Topic Name */
             topic_name: string;
+            /**
+             * Chapter Id
+             * Format: uuid
+             */
+            chapter_id: string;
             /** Chapter Name */
             chapter_name: string;
             /**
@@ -4224,6 +4309,17 @@ export interface components {
             /** Done */
             done: boolean;
         };
+        /** StreakOut */
+        StreakOut: {
+            /** Current Streak */
+            current_streak: number;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Studied Today */
+            studied_today: boolean;
+            /** Days */
+            days: string[];
+        };
         /** StudentOut */
         StudentOut: {
             user: components["schemas"]["UserOut"];
@@ -4579,6 +4675,8 @@ export interface components {
             difficulty: number;
             /** Weightage */
             weightage: number | null;
+            /** Weightage Source */
+            weightage_source?: string | null;
             /** Estimated Minutes */
             estimated_minutes: number;
             status: components["schemas"]["TopicStatus"];
@@ -5297,6 +5395,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SampleImportOut"];
+                };
+            };
+        };
+    };
+    import_csv_syllabus_import_csv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_csv_syllabus_import_csv_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CsvImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -8007,6 +8138,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    study_streak_study_streak_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreakOut"];
                 };
             };
         };

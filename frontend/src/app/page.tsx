@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/marketing/site-header";
 export const ensureStatic = "navigation";
 
 export const metadata: Metadata = {
-  title: { absolute: "Adaptive Study OS" },
+  title: { absolute: "PrepPilot" },
   description:
     "A study plan for board exams that adapts to what you can actually show you know. A CBSE Class 12 AI capstone project.",
 };
@@ -64,7 +64,7 @@ const FEATURES = [
 const PRIVACY_POINTS = [
   "Your data is used to build and adapt your plan, and nothing else. There are no ads, no analytics and no tracking cookies.",
   "Passwords are stored only as Argon2id hashes, and you can sign out any device from your account page.",
-  "Note text goes to Anthropic's API, and video searches to YouTube, only if the server has those services turned on. Otherwise the app shows “Demo mode” and nothing leaves the server.",
+  "Note text goes to OpenRouter's API, and video searches to YouTube, only if the server has those services turned on. Otherwise the app shows “Demo mode” and nothing leaves the server.",
   "Sharing is off unless you make a link, and photos of handwritten notes are not kept unless you choose to save them.",
 ];
 
@@ -86,7 +86,7 @@ export default function Home() {
                 A study plan that adapts to what you can actually show you know.
               </h1>
               <p className="max-w-[52ch] text-lg text-muted-foreground">
-                Adaptive Study OS turns your syllabus, exam dates and free hours into a day-wise plan, then
+                PrepPilot turns your syllabus, exam dates and free hours into a day-wise plan, then
                 moves your time towards the topics your quiz answers say you haven&apos;t learned yet.
               </p>
               <HeroActions />

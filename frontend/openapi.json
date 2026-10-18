@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Adaptive Study OS API",
+    "title": "PrepPilot API",
     "description": "Adaptive, personalized exam preparation. See SPEC.md in the repository.",
     "version": "0.1.0"
   },
@@ -430,6 +430,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SampleImportOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/syllabus/import-csv": {
+      "post": {
+        "tags": [
+          "syllabus"
+        ],
+        "summary": "Import Csv",
+        "description": "Build the syllabus from a CSV (one topic per row). All-or-nothing: if any row is invalid,\nnothing is saved and the problems are listed by line number. Topics with no weightage get an\nestimate (AI per chapter, or an even split if AI is unavailable), labelled as an estimate.",
+        "operationId": "import_csv_syllabus_import_csv_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_csv_syllabus_import_csv_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -4190,6 +4232,28 @@
           }
         }
       }
+    },
+    "/study-streak": {
+      "get": {
+        "tags": [
+          "streak"
+        ],
+        "summary": "Study Streak",
+        "description": "Days the student studied (their timezone), the current streak and the longest streak.",
+        "operationId": "study_streak_study_streak_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreakOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4985,6 +5049,26 @@
         ],
         "title": "BehaviorOut"
       },
+      "Body_import_csv_syllabus_import_csv_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A .csv with subject, chapter and topic columns."
+          },
+          "estimate_weightage": {
+            "type": "boolean",
+            "title": "Estimate Weightage",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_csv_syllabus_import_csv_post"
+      },
       "Body_read_handwritten_notes_vision_handwritten_notes_post": {
         "properties": {
           "image": {
@@ -5628,6 +5712,53 @@
           "f1_std"
         ],
         "title": "CrossValidation"
+      },
+      "CsvImportOut": {
+        "properties": {
+          "subjects_created": {
+            "type": "integer",
+            "title": "Subjects Created"
+          },
+          "chapters_created": {
+            "type": "integer",
+            "title": "Chapters Created"
+          },
+          "topics_created": {
+            "type": "integer",
+            "title": "Topics Created"
+          },
+          "topics_skipped": {
+            "type": "integer",
+            "title": "Topics Skipped",
+            "description": "Topics already in the syllabus (same name)."
+          },
+          "weightage_estimated": {
+            "type": "integer",
+            "title": "Weightage Estimated",
+            "description": "Topics given an estimated weightage.",
+            "default": 0
+          },
+          "weightage_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weightage Method",
+            "description": "ai, even_split or mixed; null if nothing was estimated."
+          }
+        },
+        "type": "object",
+        "required": [
+          "subjects_created",
+          "chapters_created",
+          "topics_created",
+          "topics_skipped"
+        ],
+        "title": "CsvImportOut"
       },
       "DailyPoint": {
         "properties": {
@@ -7245,6 +7376,11 @@
             "type": "string",
             "title": "Topic Name"
           },
+          "chapter_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Chapter Id"
+          },
           "chapter_name": {
             "type": "string",
             "title": "Chapter Name"
@@ -7372,6 +7508,7 @@
           "status",
           "topic_id",
           "topic_name",
+          "chapter_id",
           "chapter_name",
           "subject_id",
           "question_id",
@@ -10961,6 +11098,38 @@
         ],
         "title": "StepOut"
       },
+      "StreakOut": {
+        "properties": {
+          "current_streak": {
+            "type": "integer",
+            "title": "Current Streak"
+          },
+          "longest_streak": {
+            "type": "integer",
+            "title": "Longest Streak"
+          },
+          "studied_today": {
+            "type": "boolean",
+            "title": "Studied Today"
+          },
+          "days": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_streak",
+          "longest_streak",
+          "studied_today",
+          "days"
+        ],
+        "title": "StreakOut"
+      },
       "StudentOut": {
         "properties": {
           "user": {
@@ -11894,6 +12063,17 @@
               }
             ],
             "title": "Weightage"
+          },
+          "weightage_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weightage Source"
           },
           "estimated_minutes": {
             "type": "integer",

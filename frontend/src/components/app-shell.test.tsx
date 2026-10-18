@@ -32,6 +32,7 @@ describe("AppShell", () => {
     mockApi([
       { path: "/api/auth/me", body: { id: "u1", email: "asha@example.com", display_name: "Asha" } },
       { path: "/api/providers/status", body: [] },
+      { path: "/api/study-streak", body: { current_streak: 3, longest_streak: 5, studied_today: true, days: [] } },
     ]);
     render(
       <AuthProvider>
@@ -42,6 +43,8 @@ describe("AppShell", () => {
     );
     expect(await screen.findByText("Asha")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
+    // The streak counter is on every signed-in page (one in the header on phones, one on wide screens).
+    expect((await screen.findAllByRole("button", { name: /Study streak: 3 days/ })).length).toBeGreaterThan(0);
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
     expect(within(footer).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");

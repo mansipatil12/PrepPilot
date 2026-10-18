@@ -1,6 +1,6 @@
 # Data Science Methodology report
 
-Unit 2 of our syllabus teaches the **Data Science Methodology**, a set of 10 stages for solving a problem with data. This chapter goes through each stage and says what we actually did in Adaptive Study OS.
+Unit 2 of our syllabus teaches the **Data Science Methodology**, a set of 10 stages for solving a problem with data. This chapter goes through each stage and says what we actually did in PrepPilot.
 
 The stages are usually grouped like this:
 

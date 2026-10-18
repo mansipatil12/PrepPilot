@@ -5,13 +5,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ErrorBlock, PageHeader, PageSkeleton } from "@/components/common";
+import { ExamsEditor } from "@/components/exams-editor";
+import { PlanCalendar } from "@/components/plan-calendar";
 import { PlanChanges } from "@/components/plan-changes";
-import { TaskCard } from "@/components/task-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage, type Schemas } from "@/lib/api/client";
-import { dateLabel, minutesLabel, todayIso } from "@/lib/format";
+import { dateLabel } from "@/lib/format";
 import { syncPlan, useQuery, type Query } from "@/lib/queries";
 
 type Plan = Schemas["PlanOut"];
@@ -27,10 +28,55 @@ const planQuery: Query<Plan> = {
   },
 };
 
+/** Exam dates live on the study plan: the plan works back from them. */
+function ExamDates({
+  open,
+  changed,
+  generating,
+  onToggle,
+  onChange,
+  onRegenerate,
+}: {
+  open: boolean;
+  changed: boolean;
+  generating: boolean;
+  onToggle: () => void;
+  onChange: () => void;
+  onRegenerate: () => void;
+}) {
+  if (!open && !changed) return null;
+  return (
+    <section id="exams" aria-labelledby="exam-dates-heading" className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="exam-dates-heading" className="text-lg font-semibold">
+          Exam dates
+        </h2>
+        <Button variant="ghost" size="sm" onClick={onToggle}>
+          Close
+        </Button>
+      </div>
+      {open && <ExamsEditor onChange={onChange} />}
+      {changed && (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            Exam dates changed. Regenerate the plan so it works back from the new dates.
+            <Button size="sm" onClick={onRegenerate} disabled={generating}>
+              {generating ? "Planning…" : "Regenerate plan"}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+    </section>
+  );
+}
+
 export function PlannerView() {
   const plan = useQuery(planQuery);
   const [generating, setGenerating] = useState(false);
-  const [showPast, setShowPast] = useState(false);
+  // Links such as /planner#exams (the old Exams page, dashboard prompts) open the panel. The page
+  // only renders this after the plan has loaded in the browser, so reading the hash is safe.
+  const [showExams, setShowExams] = useState(() => typeof window !== "undefined" && window.location.hash === "#exams");
+  const [examsChanged, setExamsChanged] = useState(false);
 
   async function generate() {
     setGenerating(true);
@@ -41,6 +87,7 @@ export function PlannerView() {
       return;
     }
     plan.setData(data);
+    setExamsChanged(false);
     toast.success(`Plan version ${data.version} ready`);
   }
 
@@ -64,16 +111,35 @@ export function PlannerView() {
   }
 
   const generateButton = (
-    <Button onClick={generate} disabled={generating}>
-      {generating ? "Planning…" : plan.data ? "Regenerate plan" : "Generate my plan"}
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => setShowExams((v) => !v)} aria-expanded={showExams} aria-controls="exams">
+        Exam dates
+      </Button>
+      <Button onClick={generate} disabled={generating}>
+        {generating ? "Planning…" : plan.data ? "Regenerate plan" : "Generate my plan"}
+      </Button>
+    </div>
+  );
+  const examDates = (
+    <ExamDates
+      open={showExams}
+      changed={examsChanged}
+      generating={generating}
+      onToggle={() => {
+        setShowExams(false);
+        setExamsChanged(false);
+      }}
+      onChange={() => setExamsChanged(true)}
+      onRegenerate={generate}
+    />
   );
 
   if (plan.loading && !plan.data) return <PageSkeleton title="Study plan" />;
   if (plan.errorCode === "no_plan" || plan.errorCode === "profile_required") {
     return (
       <>
-        <PageHeader title="Study plan" />
+        <PageHeader title="Study plan" actions={generateButton} />
+        {examDates}
         <Card>
           <CardHeader>
             <CardTitle>No plan yet</CardTitle>
@@ -83,7 +149,11 @@ export function PlannerView() {
               makes it much more accurate.
             </CardDescription>
           </CardHeader>
-          <div className="px-4 pb-4">{generateButton}</div>
+          <div className="px-4 pb-4">
+            <Button onClick={generate} disabled={generating}>
+              {generating ? "Planning…" : "Generate my plan"}
+            </Button>
+          </div>
         </Card>
       </>
     );
@@ -91,8 +161,6 @@ export function PlannerView() {
   if (plan.error) return <ErrorBlock message={plan.error} onRetry={plan.reload} />;
 
   const data = plan.data as Plan;
-  const today = todayIso();
-  const days = data.days.filter((d) => showPast || d.date >= today);
   const { feasibility } = data;
 
   return (
@@ -102,6 +170,8 @@ export function PlannerView() {
         description={`Version ${data.version} · ${dateLabel(data.start_date)} to ${dateLabel(data.end_date)}`}
         actions={generateButton}
       />
+
+      {examDates}
 
       {!feasibility.feasible && (
         <Alert role="alert" className="border-warn/40 bg-warn-bg text-warn">
@@ -133,29 +203,7 @@ export function PlannerView() {
         data.changes && <p className="text-sm text-muted-foreground">What changed: {data.changes}</p>
       )}
 
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
-        Show past days
-      </label>
-
-      {days.length === 0 && <p className="text-muted-foreground">Nothing scheduled from today. Regenerate to plan ahead.</p>}
-      {days.map((day) => (
-        <section key={day.date} aria-labelledby={`day-${day.date}`} className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id={`day-${day.date}`} className="text-lg font-semibold">
-              {day.date === today ? "Today" : dateLabel(day.date, { weekday: "long" })}
-            </h2>
-            <span className="text-sm text-muted-foreground">
-              {minutesLabel(day.planned_minutes)} of {minutesLabel(day.capacity_minutes)} available
-            </span>
-          </div>
-          <div className="flex flex-col gap-2">
-            {day.tasks.map((t) => (
-              <TaskCard key={t.id} task={t} onChanged={replaceTask} />
-            ))}
-          </div>
-        </section>
-      ))}
+      <PlanCalendar plan={data} onChanged={replaceTask} />
     </div>
   );
 }

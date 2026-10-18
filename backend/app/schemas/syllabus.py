@@ -75,6 +75,7 @@ class TopicOut(BaseModel):
     description: str | None
     difficulty: int
     weightage: float | None
+    weightage_source: str | None = None
     estimated_minutes: int
     status: TopicStatus
     position: int
@@ -154,6 +155,17 @@ class ExamUpdate(BaseModel):
     name: Name150 | None = None
     exam_date: date | None = None
     notes: LongText | None = None
+
+
+class CsvImportOut(BaseModel):
+    subjects_created: int
+    chapters_created: int
+    topics_created: int
+    topics_skipped: int = Field(description="Topics already in the syllabus (same name).")
+    weightage_estimated: int = Field(default=0, description="Topics given an estimated weightage.")
+    weightage_method: str | None = Field(
+        default=None, description="ai, even_split or mixed; null if nothing was estimated."
+    )
 
 
 class SampleImportOut(BaseModel):

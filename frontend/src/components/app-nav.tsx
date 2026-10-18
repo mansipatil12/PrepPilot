@@ -1,16 +1,11 @@
 "use client";
 
 import {
-  ArchiveIcon,
-  CalendarCheckIcon,
-  CalendarClockIcon,
   CalendarDaysIcon,
-  ChartLineIcon,
   ClipboardCheckIcon,
   FileTextIcon,
   FlaskConicalIcon,
   LayoutDashboardIcon,
-  LifeBuoyIcon,
   ListTreeIcon,
   MessageSquareTextIcon,
   NotebookPenIcon,
@@ -40,9 +35,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboardIcon },
       { href: "/planner", label: "Study plan", Icon: CalendarDaysIcon },
-      { href: "/exams", label: "Exam dates", Icon: CalendarClockIcon },
       { href: "/revision", label: "Revision", Icon: RepeatIcon },
-      { href: "/rescue", label: "Exam rescue", Icon: LifeBuoyIcon },
     ],
   },
   {
@@ -61,14 +54,11 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/assessments", label: "Diagnostics", Icon: ClipboardCheckIcon },
       { href: "/mistakes", label: "Mistake notebook", Icon: NotebookPenIcon },
       { href: "/mock-tests", label: "Mock tests", Icon: TimerIcon },
-      { href: "/past-papers", label: "Past papers", Icon: ArchiveIcon },
     ],
   },
   {
     title: "Insights",
     items: [
-      { href: "/weekly", label: "Weekly review", Icon: CalendarCheckIcon },
-      { href: "/analytics", label: "Analytics", Icon: ChartLineIcon },
       { href: "/model-lab", label: "Model Lab", Icon: FlaskConicalIcon },
     ],
   },

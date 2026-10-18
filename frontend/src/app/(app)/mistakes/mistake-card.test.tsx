@@ -11,6 +11,7 @@ const MISTAKE = {
   status: "open" as const,
   topic_id: "t1",
   topic_name: "Friction",
+  chapter_id: "c1",
   chapter_name: "Laws of Motion",
   subject_id: "s1",
   question_id: "q1",

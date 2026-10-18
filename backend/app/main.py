@@ -20,6 +20,7 @@ from app.api.routes import (
     ml,
     notes,
     planning,
+    streak,
     students,
     syllabus,
     system,
@@ -52,7 +53,7 @@ def create_app() -> FastAPI:
     configure_logging(settings.log_level)
 
     app = FastAPI(
-        title="Adaptive Study OS API",
+        title="PrepPilot API",
         version="0.1.0",
         description="Adaptive, personalized exam preparation. See SPEC.md in the repository.",
         lifespan=lifespan,
@@ -106,6 +107,7 @@ def create_app() -> FastAPI:
         ml,
         notes,
         vision,
+        streak,
     ):
         app.include_router(module.router)
     return app

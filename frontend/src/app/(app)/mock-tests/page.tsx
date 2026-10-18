@@ -25,14 +25,13 @@ export default function MockTestsPage() {
   });
   const [subjectId, setSubjectId] = useState("");
   const [minutes, setMinutes] = useState(30);
-  const [preferPast, setPreferPast] = useState(true);
   const [starting, setStarting] = useState(false);
 
   async function start() {
     if (!window.confirm(`The ${minutes}-minute timer starts as soon as you begin. Ready?`)) return;
     setStarting(true);
     const { data: mock, error } = await api.POST("/mock-tests", {
-      body: { subject_id: subjectId || null, minutes, prefer_past_papers: preferPast },
+      body: { subject_id: subjectId || null, minutes, prefer_past_papers: false },
     });
     setStarting(false);
     if (error || !mock) {
@@ -50,12 +49,7 @@ export default function MockTestsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Mock tests"
-        description={
-          <>
-            Timed, exam-style practice across the syllabus, weighted by exam weightage. Add questions from real papers in{" "}
-            <Link href="/past-papers" className="underline underline-offset-4">Past papers</Link>.
-          </>
-        }
+        description="Timed, exam-style practice across the syllabus, weighted by exam weightage."
       />
       <Card>
         <CardHeader>
@@ -85,10 +79,6 @@ export default function MockTestsPage() {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={preferPast} onChange={(e) => setPreferPast(e.target.checked)} />
-            Prefer past-paper questions
           </label>
           <Button onClick={start} disabled={starting}>
             {starting ? "Preparing…" : "Start"}

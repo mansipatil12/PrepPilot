@@ -1,6 +1,6 @@
 # Practical-file programs: CBSE Class 12 AI (843), session 2026-27
 
-This folder holds the practical-file programs for the Adaptive Study OS capstone: Jupyter notebooks (Python), step-by-step Orange Data Mining guides, Excel activities and a data story.
+This folder holds the practical-file programs for the PrepPilot capstone: Jupyter notebooks (Python), step-by-step Orange Data Mining guides, Excel activities and a data story.
 
 The official practical file needs **at least 6 Python programs, at least 3 Orange programs and at least 1 data story** that uses all the steps of data storytelling, with screenshots of the steps and outputs. This folder has 8 Python programs (including the data story), 6 Orange programs and 3 optional extras.
 

@@ -81,6 +81,7 @@ def _topic_out(
         description=topic.description,
         difficulty=topic.difficulty,
         weightage=topic.weightage,
+        weightage_source=topic.weightage_source,
         estimated_minutes=topic.estimated_minutes,
         status=topic.status,
         position=topic.position,

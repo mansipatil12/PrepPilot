@@ -8,7 +8,7 @@ export const ensureStatic = "navigation";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The rules for using Adaptive Study OS, and what its AI can and can't promise.",
+  description: "The rules for using PrepPilot, and what its AI can and can't promise.",
 };
 
 const SECTIONS: LegalSection[] = [
@@ -17,7 +17,7 @@ const SECTIONS: LegalSection[] = [
     title: "What this is",
     body: (
       <p>
-        Adaptive Study OS is a CBSE Class 12 Artificial Intelligence capstone project built by three students. It is
+        PrepPilot is a CBSE Class 12 Artificial Intelligence capstone project built by three students. It is
         run by <Placeholder>{CONTACT}</Placeholder> for learning and demonstration, not as a commercial service. By
         creating an account you agree to these terms and to the <Link href="/privacy">Privacy Policy</Link>.
       </p>
@@ -131,7 +131,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Use"
-      intro={<p>The rules for using Adaptive Study OS, written to be short and readable.</p>}
+      intro={<p>The rules for using PrepPilot, written to be short and readable.</p>}
       sections={SECTIONS}
     />
   );

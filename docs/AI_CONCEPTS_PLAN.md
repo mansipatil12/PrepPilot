@@ -1,6 +1,6 @@
-# Capstone plan: Adaptive Study OS for CBSE Class 12 AI (843)
+# Capstone plan: PrepPilot for CBSE Class 12 AI (843)
 
-This plan turns Adaptive Study OS into a CBSE Class 12 Artificial Intelligence capstone for a **team of 3**. It has been checked against the official **2026-27 curriculum** ([843-AI-XII.pdf](https://cbseacademic.nic.in/web_material/Curriculum27/SrSec/843-AI-XII.pdf)) and the **CBSE-IBM AI Projects Cookbook** project guidelines ([pages 3–15](https://cbseacademic.nic.in/web_material/Curriculum25/publication/srsec/843_AI_Projects_Cookbook.pdf)).
+This plan turns PrepPilot into a CBSE Class 12 Artificial Intelligence capstone for a **team of 3**. It has been checked against the official **2026-27 curriculum** ([843-AI-XII.pdf](https://cbseacademic.nic.in/web_material/Curriculum27/SrSec/843-AI-XII.pdf)) and the **CBSE-IBM AI Projects Cookbook** project guidelines ([pages 3–15](https://cbseacademic.nic.in/web_material/Curriculum25/publication/srsec/843_AI_Projects_Cookbook.pdf)).
 
 ## 1. What the marks are for
 

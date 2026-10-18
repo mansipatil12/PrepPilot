@@ -26,6 +26,7 @@ const FILTERS: { key: Filter; label: string }[] = [
 export function MistakesView() {
   const [filter, setFilter] = useState<Filter>("unresolved");
   const [subjectId, setSubjectId] = useState("");
+  const [chapterId, setChapterId] = useState("");
   const data = useResource(async () => {
     const [mistakes, patterns, subjects] = await Promise.all([
       api.GET("/mistakes"),
@@ -41,11 +42,25 @@ export function MistakesView() {
   if (data.error) return <ErrorBlock message={data.error} onRetry={data.reload} />;
   const { mistakes, patterns, subjects } = data.data!;
 
+  const matchesStatus = (m: Mistake) =>
+    filter === "all" || (filter === "unresolved" ? m.status !== "resolved" : m.status === filter);
+
+  // Chapters of the chosen subject that have mistakes under the current status filter, with counts.
+  const chapterCounts = new Map<string, { id: string; name: string; count: number }>();
+  for (const m of mistakes) {
+    if (!subjectId || m.subject_id !== subjectId || !matchesStatus(m)) continue;
+    const entry = chapterCounts.get(m.chapter_id) ?? { id: m.chapter_id, name: m.chapter_name, count: 0 };
+    chapterCounts.set(m.chapter_id, { ...entry, count: entry.count + 1 });
+  }
+  const chapters = [...chapterCounts.values()].sort((x, y) => x.name.localeCompare(y.name));
+  // A chapter that no longer has mistakes under the status filter stops filtering.
+  const activeChapter = chapterCounts.has(chapterId) ? chapterId : "";
+
   const visible = mistakes.filter(
     (m) =>
-      (filter === "all" ||
-        (filter === "unresolved" ? m.status !== "resolved" : m.status === filter)) &&
-      (!subjectId || m.subject_id === subjectId),
+      matchesStatus(m) &&
+      (!subjectId || m.subject_id === subjectId) &&
+      (!activeChapter || m.chapter_id === activeChapter),
   );
 
   async function replace(updated: Mistake) {
@@ -124,7 +139,10 @@ export function MistakesView() {
           Subject
           <select
             value={subjectId}
-            onChange={(e) => setSubjectId(e.target.value)}
+            onChange={(e) => {
+              setSubjectId(e.target.value);
+              setChapterId(""); // chapters belong to a subject
+            }}
             className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
           >
             <option value="">All</option>
@@ -135,6 +153,23 @@ export function MistakesView() {
             ))}
           </select>
         </label>
+        {subjectId && chapters.length > 0 && (
+          <label className="flex items-center gap-2 text-sm">
+            Chapter
+            <select
+              value={activeChapter}
+              onChange={(e) => setChapterId(e.target.value)}
+              className="h-8 max-w-64 rounded-lg border border-input bg-transparent px-2 text-sm"
+            >
+              <option value="">All chapters</option>
+              {chapters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {mistakes.length === 0 ? (

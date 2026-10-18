@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { ErrorBlock, LoadingBlock, MasteryBadge, SelfRating } from "@/components/common";
 import { InlineAdd } from "@/components/inline-add";
+import { CsvImport } from "@/components/syllabus/csv-import";
 import { TopicDialog } from "@/components/syllabus/topic-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,7 +72,7 @@ export function SyllabusEditor({ onChange }: { onChange?: () => void }) {
       {subjects.length === 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Start with a sample syllabus or build your own</CardTitle>
+            <CardTitle>Upload your syllabus, use a sample, or build your own</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm text-muted-foreground">
             <p>
@@ -86,6 +87,15 @@ export function SyllabusEditor({ onChange }: { onChange?: () => void }) {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{subjects.length === 0 ? "Upload your syllabus (CSV)" : "Add more from a CSV"}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CsvImport onImported={refresh} />
+        </CardContent>
+      </Card>
 
       {subjects.map((subject) => (
         <Card key={subject.id}>
@@ -180,7 +190,19 @@ export function SyllabusEditor({ onChange }: { onChange?: () => void }) {
                               {topic.weightage == null ? (
                                 <span className="text-muted-foreground">Unknown</span>
                               ) : (
-                                `${topic.weightage}%`
+                                <>
+                                  {topic.weightage_source ? "~" : ""}
+                                  {topic.weightage}%
+                                  {topic.weightage_source && (
+                                    <Badge
+                                      variant="outline"
+                                      className="ml-1.5"
+                                      title="Estimated when you imported the syllabus, not official. Edit the topic to set your own."
+                                    >
+                                      {topic.weightage_source === "ai_estimate" ? "AI estimate" : "Even split"}
+                                    </Badge>
+                                  )}
+                                </>
                               )}
                             </td>
                             <td className="py-2 pr-3">{minutesLabel(topic.estimated_minutes)}</td>

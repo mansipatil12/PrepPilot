@@ -176,3 +176,19 @@ def test_dashboard_summarises_progress(client):
     physics = next(s for s in dash["subjects"] if s["name"] == "Physics")
     assert physics["topics_total"] == 6 and physics["average_mastery"] is None
     assert subject(syllabus, "Physics")["id"] == physics["id"]
+
+
+def test_study_streak_counts_the_days_you_studied(client):
+    ready_student(client)
+    assert client.get("/study-streak").json() == {
+        "current_streak": 0,
+        "longest_streak": 0,
+        "studied_today": False,
+        "days": [],
+    }
+    plan = _generate(client)
+    today_tasks = [t for t in _all_tasks(plan) if t["date"] == TODAY.isoformat()]
+    client.post(f"/study-tasks/{today_tasks[0]['id']}/complete", json={})
+    streak = client.get("/study-streak").json()
+    assert streak["days"] == [TODAY.isoformat()]
+    assert streak["studied_today"] is True and streak["current_streak"] == 1

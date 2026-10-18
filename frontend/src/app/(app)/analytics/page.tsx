@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { AnalyticsView } from "./analytics-view";
-
-export const metadata: Metadata = { title: "Analytics" };
-
+/** Analytics now lives on the dashboard. */
 export default function AnalyticsPage() {
-  return <AnalyticsView />;
+  redirect("/dashboard#analysis");
 }

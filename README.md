@@ -1,6 +1,6 @@
-# Adaptive Study OS
+# PrepPilot
 
-Adaptive Study OS is a personalized exam-preparation platform. It builds a day-wise study plan from a student's syllabus, exam dates, available hours and *demonstrated* knowledge, and adapts the plan as new evidence comes in.
+PrepPilot is a personalized exam-preparation platform. It builds a day-wise study plan from a student's syllabus, exam dates, available hours and *demonstrated* knowledge, and adapts the plan as new evidence comes in.
 
 - **Spec:** [SPEC.md](SPEC.md)
 - **Build checklist / progress:** [CHECKLIST.md](CHECKLIST.md)
@@ -58,7 +58,7 @@ Delivery followed the priority order in the spec: **M0** foundation → **M1** P
 
 ## Interface
 
-- **Navigation:** pages are grouped by what the student is doing: **Plan** (dashboard, study plan, exam dates, revision, exam rescue), **Learn** (syllabus, lessons, materials, Ask my notes, handwritten notes), **Practice** (diagnostics, mistake notebook, mock tests, past papers), **Insights** (weekly review, analytics, Model Lab) and **Account** (settings, account and devices). It's a sidebar on wide screens and a **Menu** drawer on phones; the current page is marked with `aria-current`. Onboarding and lessons (`/learn/[id]`) are reached from inside their flows. The footer links to `/privacy` and `/terms`. The groups live in `frontend/src/components/app-nav.tsx`.
+- **Navigation:** pages are grouped by what the student is doing: **Plan** (dashboard, which also holds the weekly review and analytics; study plan with its exam dates; revision), **Learn** (syllabus, lessons, materials, Ask my notes, handwritten notes), **Practice** (diagnostics, mistake notebook, mock tests), **Insights** (Model Lab) and **Account** (settings, account and devices). It's a sidebar on wide screens and a **Menu** drawer on phones; the current page is marked with `aria-current`. Onboarding and lessons (`/learn/[id]`) are reached from inside their flows. The footer links to `/privacy` and `/terms`. The groups live in `frontend/src/components/app-nav.tsx`.
 - **Theme:** an "exercise book" look: notebook-paper surfaces, fountain-pen blue for text and actions, and a red margin rule beside the navigation. Light and dark palettes avoid pure black and white and keep text at WCAG AA contrast; chart colours are separate tokens tuned for each theme (`frontend/src/app/globals.css`). The **Light / Dark / System** switch sits under the navigation (and in the public pages' footer). [next-themes](https://github.com/pacocoursey/next-themes) stores the choice in `localStorage` under the key `theme`, and an inline script applies it before the first paint, so there's no flash. "System" follows the device setting.
 - **Reading comfort:** 16px body text with 1.6 line height, paragraphs capped at 75 characters, and animations turned off when the device asks for reduced motion. Body text is Atkinson Hyperlegible and headings are Literata, both self-hosted by `next/font` with size-matched fallbacks, so text doesn't jump when the fonts load.
 - **Loading:** the app shell and each page's header render straight away, with skeletons where data will go. No API call is made until the session is confirmed, so a signed-out visitor never sees anyone's data (`src/proxy.ts` redirects them before that). Reads are cached per tab and shared between pages (`src/lib/query-cache.ts`); any successful change clears the cache, so nothing stale is shown after an action. Hovering a nav link warms that page's data, and the dashboard prefetches Model Lab and Ask my notes once it's idle. Chart code (recharts) loads only after the page text.
@@ -164,7 +164,7 @@ All configuration comes from environment variables; see [.env.example](.env.exam
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated origins allowed to call the API directly |
 | `SESSION_TTL_HOURS` / `SESSION_COOKIE_SECURE` | `336` / `false` | Session lifetime; set secure cookies behind HTTPS |
 | `TRUSTED_PROXIES` | loopback | Proxies whose `X-Forwarded-For` is trusted |
-| `LLM_PROVIDER` / `ANTHROPIC_API_KEY` | `mock` | Language model for explanations (real provider planned for M4) |
+| `LLM_PROVIDER` (`mock`/`openrouter`/`anthropic`), `OPENROUTER_API_KEY`, `LLM_MODEL` | `mock` | Language model; `nvidia/nemotron-3.5-super-vl:free` via OpenRouter by default |
 | `VIDEO_SEARCH_PROVIDER` / `YOUTUBE_API_KEY` | `mock` | Video discovery (YouTube Data API v3 planned for M4) |
 | `QUESTION_PROVIDER` | `seeded` | Question source |
 

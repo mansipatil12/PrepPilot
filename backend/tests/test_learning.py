@@ -3,13 +3,21 @@
 External services are replaced by fakes; no network calls are made.
 """
 
+import json
+
 import httpx
 import pytest
 from pydantic import BaseModel
 
 from app.main import app
 from app.providers.base import Provenance, ProviderError
-from app.providers.llm import AnthropicLLMProvider, LLMCompletion, LLMProvider, MockLLMProvider
+from app.providers.llm import (
+    AnthropicLLMProvider,
+    LLMCompletion,
+    LLMProvider,
+    MockLLMProvider,
+    OpenRouterLLMProvider,
+)
 from app.providers.questions import SeededQuestionProvider
 from app.providers.registry import Providers, ProviderStatus, get_providers
 from app.providers.video_search import (
@@ -249,6 +257,33 @@ def test_anthropic_provider_uses_fallbacks_and_treats_refusal_as_failure(monkeyp
     with pytest.raises(ProviderError) as exc:
         provider.complete_structured("hi", Out)
     assert exc.value.reason == "refused"
+
+
+def test_openrouter_provider_parses_json_and_maps_errors():
+    import httpx
+
+    class Out(BaseModel):
+        x: int
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert request.headers["authorization"] == "Bearer k"
+        assert body["model"] == "m:free"
+        content = body["messages"][-1]["content"]
+        if "Schema" in content:
+            reply = {"choices": [{"message": {"content": '```json\n{"x": 7}\n```'}}]}
+        elif "boom" in content:
+            return httpx.Response(429)
+        else:
+            reply = {"choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}]}
+        return httpx.Response(200, json={**reply, "model": "m:free"})
+
+    provider = OpenRouterLLMProvider("k", "m:free", 5, transport=httpx.MockTransport(handler))
+    assert provider.complete("hi").text == "hello"
+    assert provider.complete_structured("hi", Out).x == 7
+    with pytest.raises(ProviderError) as exc:
+        provider.complete("boom")
+    assert exc.value.reason == "rate_limited"
 
 
 # --- Resources API -------------------------------------------------------------------------

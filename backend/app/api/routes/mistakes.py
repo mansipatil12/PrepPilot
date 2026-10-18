@@ -28,6 +28,7 @@ class MistakeOut(BaseModel):
     status: MistakeStatus
     topic_id: uuid.UUID
     topic_name: str
+    chapter_id: uuid.UUID
     chapter_name: str
     subject_id: uuid.UUID
     question_id: uuid.UUID

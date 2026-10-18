@@ -39,7 +39,6 @@ describe("ReadinessPanel", () => {
     expect(screen.getByText("Provisional")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument(); // no mastery number invented
     expect(screen.getByRole("status")).toHaveTextContent("High preparation risk");
-    expect(screen.getByRole("link", { name: "See recovery options" })).toHaveAttribute("href", "/rescue");
     expect(screen.getByText(/not a probability of passing/)).toBeInTheDocument();
   });
 });

@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { AppNav } from "@/components/app-nav";
+import { StreakChip } from "@/components/streak-chip";
+import { Logo } from "@/components/logo";
 import { ProviderNotice } from "@/components/provider-notice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b bg-paper/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
           <Brand />
+          <div className="flex items-center gap-2">
+          <StreakChip />
           <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <DialogPrimitive.Trigger render={<Button variant="outline" size="sm" />}>
               <MenuIcon aria-hidden />
@@ -83,7 +87,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </DialogPrimitive.Popup>
             </DialogPrimitive.Portal>
           </DialogPrimitive.Root>
+          </div>
         </header>
+
+        {/* Wide screens: a slim strip that stays at the top while scrolling. Phones: the chip is in the header. */}
+        <div className="sticky top-0 z-30 hidden justify-end px-6 py-1.5 lg:flex lg:px-10">
+          <StreakChip />
+        </div>
 
         <ProviderNotice />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 outline-none sm:px-6 lg:px-10">
@@ -97,8 +107,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Brand() {
   return (
-    <Link href="/dashboard" className="font-heading text-lg leading-tight font-semibold text-ink">
-      Adaptive Study OS
+    <Link href="/dashboard" aria-label="PrepPilot, dashboard" className="font-heading text-lg leading-tight font-semibold text-ink">
+      <Logo />
     </Link>
   );
 }

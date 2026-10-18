@@ -1,4 +1,4 @@
-# Adaptive Study OS — Build Checklist
+# PrepPilot — Build Checklist
 
 Build day: **2026-10-17**. Spec: [SPEC.md](SPEC.md) (section numbers in brackets).
 

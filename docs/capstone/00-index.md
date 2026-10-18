@@ -1,7 +1,7 @@
-# Adaptive Study OS: Capstone project documentation
+# PrepPilot: Capstone project documentation
 
 **Subject:** Artificial Intelligence (843), Class XII, session 2026-27
-**Project:** Adaptive Study OS, a study planner that learns from your quiz history
+**Project:** PrepPilot, a study planner that learns from your quiz history
 **SDG:** 4, Quality Education (targets 4.1 and 4.4)
 **Team:** Student A, Student B, Student C
 

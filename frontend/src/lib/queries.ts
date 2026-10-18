@@ -29,6 +29,9 @@ export const queries = {
   subjects: query("subjects", () => api.GET("/subjects")),
   exams: query("exams", () => api.GET("/exams")),
   assessments: query("assessments", () => api.GET("/assessments")),
+  weekly: query("weekly-review", () => api.GET("/weekly-review")),
+  behavior: query("analytics/behavior", () => api.GET("/analytics/behavior")),
+  streak: query("study-streak", () => api.GET("/study-streak")),
   student: query("students/me", () => api.GET("/students/me")),
 };
 
@@ -74,7 +77,7 @@ export const pageQueries = {
 
 /** Data each page needs first, warmed when its link is hovered or focused. */
 const ROUTE_DATA: Record<string, Query<unknown>[]> = {
-  "/dashboard": [queries.readiness, queries.predictions],
+  "/dashboard": [queries.readiness, queries.predictions, queries.weekly, queries.behavior, queries.streak],
   "/model-lab": [queries.modelReport],
   "/ask": [queries.materials],
   "/handwritten": [queries.syllabus],

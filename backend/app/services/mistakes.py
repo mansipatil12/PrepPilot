@@ -231,6 +231,7 @@ def list_entries(
                 "status": entry.status,
                 "topic_id": topic.id,
                 "topic_name": topic.name,
+                "chapter_id": chapter.id,
                 "chapter_name": chapter.name,
                 "subject_id": chapter.subject_id,
                 "question_id": q.id,

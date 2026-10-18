@@ -39,9 +39,11 @@ class Settings(BaseSettings):
     )
 
     # External providers. "mock" is always available; others need credentials.
-    llm_provider: Literal["mock", "anthropic"] = "mock"
+    llm_provider: Literal["mock", "openrouter", "anthropic"] = "mock"
+    openrouter_api_key: str | None = None
     anthropic_api_key: str | None = None
-    llm_model: str = "claude-opus-5-5"
+    # Default suits OpenRouter; use e.g. "claude-opus-5-5" with LLM_PROVIDER=anthropic.
+    llm_model: str = "nvidia/nemotron-3.5-super-vl:free"
 
     video_search_provider: Literal["mock", "youtube"] = "mock"
     youtube_api_key: str | None = None

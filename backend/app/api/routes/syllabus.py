@@ -1,10 +1,11 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession, Now, Today, get_owned_or_404
+from app.core.config import get_settings
 from app.core.errors import AppError
 from app.models import Chapter, Subject, Topic
 from app.models.enums import ConfidenceKind
@@ -14,6 +15,7 @@ from app.schemas.syllabus import (
     ChapterSummary,
     ChapterUpdate,
     ConfidenceIn,
+    CsvImportOut,
     MasteryDetailOut,
     PrerequisitesIn,
     SampleImportOut,
@@ -34,6 +36,7 @@ from app.services.syllabus import (
     set_prerequisites,
     topic_out,
 )
+from app.services.syllabus_csv import import_syllabus_csv
 
 router = APIRouter(tags=["syllabus"])
 
@@ -63,6 +66,26 @@ def import_sample(
 ) -> SampleImportOut:
     """Load the demo syllabus and its curated question bank (no AI needed)."""
     return import_sample_syllabus(db, user.id, providers.questions)
+
+
+@router.post("/syllabus/import-csv", response_model=CsvImportOut)
+def import_csv(
+    user: CurrentUser,
+    db: DbSession,
+    file: Annotated[
+        UploadFile, File(description="A .csv with subject, chapter and topic columns.")
+    ],
+    providers: Annotated[Providers, Depends(get_providers)],
+    estimate_weightage: Annotated[bool, Form()] = True,
+) -> CsvImportOut:
+    """Build the syllabus from a CSV (one topic per row). All-or-nothing: if any row is invalid,
+    nothing is saved and the problems are listed by line number. Topics with no weightage get an
+    estimate (AI per chapter, or an even split if AI is unavailable), labelled as an estimate."""
+    max_bytes = get_settings().max_upload_mb * 1024 * 1024
+    data = file.file.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise AppError(413, "too_large", f"The file can be up to {get_settings().max_upload_mb} MB")
+    return import_syllabus_csv(db, user.id, data, providers.llm, estimate_weightage)
 
 
 # --- Subjects ------------------------------------------------------------------------------
@@ -173,6 +196,8 @@ def update_topic(
             record_confidence(
                 db, user.id, topic.id, ConfidenceKind.SELF_RATING, state.self_rating, now
             )
+    if "weightage" in changes and changes["weightage"] != topic.weightage:
+        topic.weightage_source = None  # the student set it, so it is no longer an estimate
     for key, value in changes.items():
         if value is None and key not in {"weightage", "description"}:
             continue  # only weightage (→ unknown) and description may be cleared

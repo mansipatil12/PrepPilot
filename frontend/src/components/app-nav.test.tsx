@@ -17,8 +17,9 @@ describe("NAV_GROUPS", () => {
 
   it("links every protected page except the ones reached from inside a flow", () => {
     const protectedRoots = config.matcher.map((m) => m.replace("/:path*", ""));
-    // Onboarding runs once after sign-up; a lesson opens from Lessons.
-    const reachedFromFlows = ["/onboarding", "/learn"];
+    // Onboarding runs once after sign-up; a lesson opens from Lessons; /exams redirects to the
+    // study plan, and /weekly and /analytics to dashboard tabs.
+    const reachedFromFlows = ["/onboarding", "/learn", "/exams", "/weekly", "/analytics"];
     expect(new Set(hrefs)).toEqual(new Set(protectedRoots.filter((r) => !reachedFromFlows.includes(r))));
   });
 });

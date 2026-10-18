@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Schemas } from "@/lib/api/client";
 import { daysLeftLabel, percent } from "@/lib/format";
@@ -60,13 +58,6 @@ export function ReadinessPanel({ showRiskCard = true }: { showRiskCard?: boolean
                 <li key={`${s.key}-${s.subject_id ?? ""}`}>{s.message}</li>
               ))}
             </ul>
-            {risk.recovery_recommended && (
-              <div>
-                <Link href="/rescue" className={buttonVariants({ size: "sm" })}>
-                  See recovery options
-                </Link>
-              </div>
-            )}
           </CardContent>
         </Card>
       )}

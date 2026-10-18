@@ -1,7 +1,7 @@
 [project]
 name = "adaptive-study-os-backend"
 version = "0.1.0"
-description = "Adaptive Study OS API"
+description = "PrepPilot API"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.0",
@@ -21,6 +21,7 @@ dependencies = [
     "python-multipart>=0.0.32",
     "scikit-learn>=1.9.1",
     "sqlalchemy>=2",
+    "tzdata>=2026.5",
     "uvicorn[standard]>=0.54.0",
 ]
 

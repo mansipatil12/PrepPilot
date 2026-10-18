@@ -29,13 +29,13 @@ describe("Model Lab", () => {
     expect(screen.getByRole("note")).toHaveTextContent("Synthetic data");
     expect(screen.getByText("These students are simulated")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Formula vs trained models" })).toBeInTheDocument();
-    expect(await screen.findByRole("img", { name: /How each model scores/ })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: /How each model scores/ }, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Results by student group: Neural network (MLP)" })).toBeInTheDocument();
     expect(screen.getByRole("rowheader", { name: "weak students" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Best model: Neural network (MLP)" })).toBeInTheDocument();
     expect(screen.getByText(/compared with 0\.75 for the rule-based formula \(\+0\.07\)/)).toBeInTheDocument();
     expect(screen.getByText("TP ÷ (TP + FP)")).toBeInTheDocument();
-  });
+  }, 20_000); // the charts load lazily, which is slow when the whole suite runs in parallel
 
   it("labels the confusion matrix in plain words for the selected model", async () => {
     mockApi([{ path: "/api/ml/model-report", body: REPORT }]);

@@ -1,7 +1,10 @@
+import json
+import re
 from abc import ABC, abstractmethod
 from typing import TypeVar
 
-from pydantic import BaseModel
+import httpx
+from pydantic import BaseModel, ValidationError
 
 from app.providers.base import Provenance, ProviderError
 
@@ -135,3 +138,99 @@ class AnthropicLLMProvider(LLMProvider):
         if parsed is None:
             raise ProviderError(self.name, "complete_structured", "invalid_structured_output")
         return parsed
+
+
+class OpenRouterLLMProvider(LLMProvider):
+    """Any model on OpenRouter (OpenAI-compatible chat completions API).
+
+    Structured output: the Pydantic JSON schema is put in the prompt and the reply is parsed and
+    validated, because not every OpenRouter model (notably the free ones) supports native
+    schema-constrained output. Callers re-validate with their own stricter models before saving.
+    """
+
+    name = "openrouter"
+    is_mock = False
+    BASE_URL = "https://openrouter.ai/api/v1"
+    REASONING_HEADROOM = 4096
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timeout: float,
+        transport: httpx.BaseTransport | None = None,
+    ):
+        self.model = model
+        self.client = httpx.Client(
+            base_url=self.BASE_URL,
+            timeout=timeout,
+            transport=transport,
+            headers={"Authorization": f"Bearer {api_key}", "X-Title": "PrepPilot"},
+        )
+
+    def _chat(self, operation: str, system: str, prompt: str, max_tokens: int) -> tuple[str, str]:
+        try:
+            res = self.client.post(
+                "/chat/completions",
+                json={
+                    "model": self.model,
+                    # Reasoning models spend part of the budget thinking before they answer.
+                    "max_tokens": max_tokens + self.REASONING_HEADROOM,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": prompt},
+                    ],
+                },
+            )
+        except httpx.TimeoutException as exc:
+            raise ProviderError(self.name, operation, "timeout") from exc
+        except httpx.HTTPError as exc:
+            raise ProviderError(self.name, operation, "connection_error") from exc
+        if res.status_code == 429:
+            raise ProviderError(self.name, operation, "rate_limited")
+        if res.status_code >= 400:
+            raise ProviderError(self.name, operation, f"http_{res.status_code}")
+        try:
+            choice = res.json()["choices"][0]
+            text = choice["message"]["content"] or ""
+            model = res.json().get("model") or self.model
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ProviderError(self.name, operation, "invalid_response") from exc
+        if choice.get("finish_reason") == "length":
+            raise ProviderError(self.name, operation, "output_truncated")
+        if not text.strip():
+            raise ProviderError(self.name, operation, "empty_response")
+        return text, model
+
+    def complete(
+        self, prompt: str, *, system: str | None = None, max_tokens: int = 2048
+    ) -> LLMCompletion:
+        text, model = self._chat(
+            "complete", system or "You are a careful, concise study assistant.", prompt, max_tokens
+        )
+        return LLMCompletion(
+            text=text, provider=self.name, model=model, provenance=Provenance.GENERATED
+        )
+
+    def complete_structured(
+        self, prompt: str, output: type[ModelT], *, system: str | None = None
+    ) -> ModelT:
+        schema = json.dumps(output.model_json_schema())
+        full_prompt = (
+            f"{prompt}\n\nRespond with ONLY a single JSON object that matches this JSON Schema. "
+            f"No markdown fences, no commentary.\nSchema: {schema}"
+        )
+        text, _ = self._chat(
+            "complete_structured",
+            system or "You are a careful, concise study assistant.",
+            full_prompt,
+            16000,
+        )
+        # Tolerate ```json fences or stray prose around the object.
+        match = re.search(r"\{.*\}", text, re.DOTALL)
+        try:
+            return output.model_validate_json(match.group(0) if match else text)
+        except (ValidationError, ValueError) as exc:
+            raise ProviderError(
+                self.name, "complete_structured", "invalid_structured_output"
+            ) from exc

@@ -1,18 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { PageHeader } from "@/components/common";
-import { ExamsEditor } from "@/components/exams-editor";
-
-export const metadata: Metadata = { title: "Exams" };
-
+/** Exam dates now live on the study plan. */
 export default function ExamsPage() {
-  return (
-    <>
-      <PageHeader
-        title="Exams"
-        description="Set the next exam date for each subject. After changing dates, regenerate your plan."
-      />
-      <ExamsEditor />
-    </>
-  );
+  redirect("/planner#exams");
 }

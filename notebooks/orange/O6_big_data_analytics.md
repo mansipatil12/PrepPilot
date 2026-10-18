@@ -68,7 +68,7 @@ File ──► Feature Statistics                                   (descriptive
 
 1. Add **Select Rows** (Data group). Condition: `baseline_mastery` **is below** `0.4`.
 2. Connect **Select Rows → Data Table** and sort by `topic`. These are answers given while the app thought the student was weak on the topic.
-3. In Adaptive Study OS, the **planner** is the prescriptive part: it puts low-mastery topics first in the study plan.
+3. In PrepPilot, the **planner** is the prescriptive part: it puts low-mastery topics first in the study plan.
 
 📸 **Take a screenshot here:** Select Rows and the filtered Data Table.
 

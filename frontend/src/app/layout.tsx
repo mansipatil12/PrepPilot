@@ -26,7 +26,7 @@ const heading = Literata({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Adaptive Study OS", template: "%s · Adaptive Study OS" },
+  title: { default: "PrepPilot", template: "%s · PrepPilot" },
   description: "Personalized, adaptive exam preparation.",
 };
 
